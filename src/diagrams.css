@@ -1,0 +1,63 @@
+/* Each picture is sized by its own panel, even when the code is beside it. */
+#labDiagram{container-type:inline-size}
+.lab-map{
+  display:flex;justify-content:center;align-items:center;
+  height:84px;gap:6px;gap:clamp(4px,1.6cqi,12px);
+  text-align:center;color:var(--text);font-size:14px;line-height:1.2;
+  font-weight:800;font-variant-numeric:tabular-nums
+}
+.lab-map .lab-hot{color:var(--green)}
+.lab-tile{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  border:1.5px solid var(--border);border-radius:12px;
+  flex:1 1 0;min-width:0;max-width:100px;height:64px;
+  background:var(--soft);color:var(--text)
+}
+.lab-tile.lab-hot{border-color:var(--green);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green)}
+.lab-tile strong{font:700 21px/1.1 var(--mono);color:var(--ink);white-space:nowrap}
+.lab-hot strong{color:inherit}
+.lab-sign{font-size:17px;font-weight:900;white-space:nowrap}
+.lab-sign.lab-hot{background:var(--tint);border-radius:4px;box-shadow:0 0 0 3px var(--tint)}
+.lab-apples{display:flex;align-items:center;height:9px;gap:1px}
+.lab-apples i{width:7px;height:7px;border-radius:50% 50% 60% 60%;background:var(--amber);position:relative}
+.lab-apples i::before{content:"";position:absolute;right:0;top:-2px;background:var(--green);width:4px;height:2px;border-radius:3px 0}
+.lab-boats{flex:1;max-width:355px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}
+.lab-boats svg{width:100%;height:40px;fill:currentColor}
+.lab-dock{color:var(--sub)}
+.lab-across{color:var(--green)}
+.lab-aboard,.lab-dock.lab-hot{color:var(--amber)}
+.lab-empty{display:inline-block;border:2px dashed var(--border);padding:9px;color:var(--sub);border-radius:10px}
+.lab-flow{width:100%;height:82px;max-width:326px}
+.lab-feed,.lab-exit>path{stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.lab-exit.lab-hot>path{stroke-width:2.5}
+.lab-node{color:var(--text)}
+.lab-node path,.lab-node rect{fill:var(--soft);stroke:var(--sub);stroke-width:1.2}
+.lab-node.lab-hot path,.lab-node.lab-hot rect{fill:var(--tint);stroke:var(--green);stroke-width:2.2}
+.lab-flow text{fill:currentColor;text-anchor:middle;font-size:14px;font-weight:850}
+.lab-flow .lab-exit>text{font-size:12px}
+.lab-stairs{height:80px;width:30%;max-width:110px}
+.lab-row{fill:var(--amber)}
+.lab-lit{fill:var(--green)}
+.lab-off{fill:var(--border)}
+.lab-next{fill:var(--soft);stroke:var(--amber);stroke-width:1.1}
+.lab-hot .lab-lit{fill:var(--amber)}
+.lab-copy{fill:var(--purple)}
+.lab-half .lab-copy{opacity:.28}
+.lab-stairs+.lab-tile,.lab-empty+.lab-tile{flex:0 0 110px;max-width:110px}
+.lab-stairs+.lab-tile strong,.lab-empty+.lab-tile strong{font-size:17px}
+@container (max-width:390px){
+  .lab-map{font-size:12px}
+  .lab-sign{font-size:14px}
+  .lab-tile{max-width:76px;border-radius:9px}
+  .lab-tile strong{font-size:18px}
+  .lab-apples i{width:5px;height:6px}
+  .lab-stairs+.lab-tile,.lab-empty+.lab-tile{flex-basis:94px}
+  .lab-stairs+.lab-tile strong,.lab-empty+.lab-tile strong{font-size:15px}
+  .lab-empty{font-size:11px;padding:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .lab-tile.lab-hot strong{animation:lab-arrive .25s ease-out both}
+  .lab-aboard,.lab-hot .lab-lit{animation:lab-light .25s ease-out both}
+}
+@keyframes lab-arrive{from{transform:translateY(-3px) scale(.94)}to{transform:translateY(0) scale(1)}}
+@keyframes lab-light{from{opacity:.45}to{opacity:1}}

@@ -197,5 +197,5 @@ const Art=(()=>{
       ],{duration:480,direction:reverse?'reverse':'normal'});
     }
   }
-  return {scene:library(false),welcome:library(true),definitions,avatar,update};
+  return {scene:library(false),welcome:library(true),definitions,avatar,update,puppets:{kit,prof,pip}};
 })();

@@ -1,0 +1,65 @@
+#badge{width:auto;min-width:19px;padding-inline:4px}
+#startLesson{white-space:normal;text-align:left;line-height:1.35;padding-block:10px}
+#startLesson .ico{flex-shrink:0}
+#coverage,.available .moduleTitle small:last-child{color:var(--green)}
+.available .moduleTitle small:last-child{background:var(--tint)}
+.lessonLink.complete .checkCircle,.lessonLink .bookmark{color:var(--green)}
+.lessonLink .bookmark{width:16px;fill:var(--green)}
+#lessonFooter{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:24px 0 6px}
+#lessonFooter a{display:flex;gap:8px;align-items:center;font-size:15px}
+#lessonFooter a:last-child{text-align:right;justify-content:flex-end}
+#lessonFooter a:first-child{white-space:nowrap}
+#bridge code{font-size:.88em;color:var(--green);overflow-wrap:anywhere}
+.activity .lessonTop strong{font-weight:850;color:var(--green)}
+.activity .crumb{flex-wrap:wrap}
+.activity .arrayHead h2{line-height:1.25}
+.activity #edit{white-space:nowrap}
+.activity #method:disabled{opacity:1;color:#d9f5ea;background:#1e3b42;border-color:#365259;cursor:default;padding-right:12px}
+.activity #method:disabled+.ico{display:none}
+.activity #live{flex-wrap:wrap}
+.activity .var{border-radius:8px;min-width:fit-content;gap:2cqw}
+.activity #live span{color:#8ee2c3}
+.activity #code{justify-content:safe center;line-height:1.85}
+.activity .line code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:87cqw}
+.activity .line{min-width:0;align-items:baseline}
+.activity .line .comment{white-space:nowrap}
+.activity .solve{color:#ffcc83}
+.activity #scene{background:#88d8eb}
+.activity #scene[data-story=solve]{background:#232659}
+.activity #scene[data-story=computer]{background:#f9a264}
+.activity #scene:before{background:inherit}
+@media(min-width:741px){.activity #scene{aspect-ratio:720/280}}
+.activity #scene[data-actor] .speech{top:5%;left:3%;right:auto;max-width:40%}
+.activity #scene[data-actor=pip] .speech:after{left:80%;transform:rotate(-18deg)}
+.activity #scene[data-actor=kit] .speech:after{left:80%;bottom:-11px;transform:rotate(-20deg)}
+.activity #art svg{display:block}
+.activity .titleGroup h1{font-size:clamp(24px,2.5vw,34px);letter-spacing:-.9px}
+@media(min-width:951px) and (max-height:825px){
+  .activity #code{line-height:1.6}
+  .activity .lessonTop p{font-size:15px}
+  .activity .titleGroup h1{font-size:28px}
+}
+@media(max-width:950px){
+  .activity #code{justify-content:start;line-height:1.6}
+  .activity .titleGroup{flex-wrap:wrap}
+  .activity #live{gap:5px}
+  .activity .var{padding:6px 10px}
+}
+@media(max-width:740px){
+  .activity #scene{aspect-ratio:2.02;overflow:hidden}
+  .activity #art{top:auto;bottom:0;aspect-ratio:720/280}
+  .activity #scene[data-actor] .speech{max-width:69%;top:5px;left:7px;padding:6px 9px;font-size:clamp(11px,3.4vw,13px)}
+  .activity .titleGroup h1{font-size:clamp(20px,5.8vw,27px)}
+  .activity .crumb span,.activity .crumb .right:last-of-type{display:none}
+  .activity #code{height:10.2em}
+  .activity .var{padding:5px;gap:4px}
+  #lessonFooter a{font-size:13px}
+  .activity .approach select{font-size:12px;max-width:52vw}
+  #bridge code{font-size:12px}
+}
+@media(max-width:410px){
+  .activity .arrayHead h2{font-size:14px}
+  .activity #live .var{font-size:10.5px;padding-inline:4px}
+  .lessonLink{gap:8px}
+  .lessonLink .easy{font-size:12px;padding-inline:8px}
+}

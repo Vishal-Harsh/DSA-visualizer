@@ -23,7 +23,7 @@ frame.onload=async()=>{
     }
     nextLink.click();await tick();
     check(visible('#home') && !visible('#welcome') && d.querySelectorAll('.module').length===20 && visible('#search'),'Next opens all 20 topics with search');
-    press('#home .lessonLink');await tick();
+    press('#home .lessonLink[href="#lesson"]');await tick();
     check(visible('#play') && visible('#scene') && visible('.line.current'),'The sheet opens the visualizer with the story and a real line selected');
     const initial=get('#message').textContent;
     press('#next');press('#next');
@@ -52,7 +52,7 @@ frame.onload=async()=>{
     check(get('#revision .lessonLink'),'Saved lesson appears in revision');
     press('[href="#home"]');await tick();input('#search','binary search');
     check(get('#home .lessonLink') && d.querySelectorAll('.module').length===2,'Searching finds the lesson and the related tree topic');
-    press('#home .lessonLink');await tick();
+    press('#home .lessonLink[href="#lesson"]');await tick();
     press('#done');press('#save');
     press('#edit');press('[data-preset="0"]');press('#apply');
     get('#method').value='binary';get('#method').dispatchEvent(new Event('change',{bubbles:true}));
@@ -79,6 +79,102 @@ frame.onload=async()=>{
     check(get('#pageNo').textContent==='3' && get('.line.current[data-line="8"]') && get('#message').textContent.includes('−1'),'Ordered scan stops at 3 when looking for 2');
     press('[data-view="dry"]');
     check(get('#dryRows tr:last-child').textContent.includes('−1'),'Ordered scan records its early return in the dry run');
+
+    press('[href="#home"]');await tick();input('#search','');
+    const choose=(selector,value)=>{
+      get(selector).value=value;
+      get(selector).dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const pressed=selector=>get(selector).getAttribute('aria-pressed')==='true';
+    const fits=()=>d.documentElement.scrollWidth<=361;
+    const labs=[
+      // Lesson, editable field, second example input and answer, default and alternative methods.
+      ['myth','a','6','6','compare'],
+      ['computer','cups','1','3','bill'],
+      ['thinking','people','0','0','cross','divide'],
+      ['flow','h','120','true','branch'],
+      ['solve','n','0','0','count','pair']
+    ];
+    frame.width=360;frame.height=800;await tick(120);
+    check(visible('#home') && fits(),'The full sheet fits a 360px phone');
+    const base=get('progress').value;
+    for(const [id,key,example,answer,primary,alternative] of labs){
+      const verify=(ok,msg)=>check(ok,id+' · '+msg);
+      const link='#home .lessonLink[href="#learn/'+id+'"]';
+      verify(visible(link),'sheet has a lesson link');
+      press(link);await tick();
+      const current=line=>visible('.line.current[data-line="'+line+'"]');
+      verify(visible('#play') && visible('#scene') && visible('#labDiagram') && get('#labDiagram').childElementCount &&
+        visible('#live') && get('#live').textContent.trim() && current(2) && fits(),'story, diagram, live values and first Java instruction fit at 360px');
+      const start=get('#message').textContent;
+      press('#next');
+      const second=get('#message').textContent;
+      verify(current(3) && second!==start && get('#scrub').value==='1','Next updates the line, message and position');
+      press('#prev');
+      verify(current(2) && get('#message').textContent===start && get('#scrub').value==='0','Previous restores the first step');
+      choose('#speed','2');press('#play');
+      for(let t=0;t<40 && get('#scrub').value==='0';t++)await tick();
+      if(get('#play').textContent.trim()==='Pause')press('#play');
+      verify(+get('#scrub').value>0 && !current(2),'Play advances the Java trace');
+      press('#reset');
+      verify(get('#method').value===primary && current(2),'Reset returns to the first instruction');
+      if(alternative){
+        const length=get('#scrub').max;
+        choose('#method',alternative);
+        verify(get('#method').value===alternative && +get('#scrub').max<+length && current(2) && fits(),'changing approach builds a shorter trace');
+        choose('#method',primary);
+        verify(get('#scrub').max===length,'original method can be restored');
+      }
+      const field='#labFields input#lab-'+key;
+      press('#edit');
+      verify(visible(field),'the input editor belongs to this activity');
+      input(field,'999');press('#apply');
+      verify(visible('dialog[open]') && get('#error').textContent.trim(),'out-of-range input is rejected');
+      press('[data-example="1"]');
+      verify(get(field).value===example,'the second example fills the input');
+      press('#apply');input('#scrub',get('#scrub').max);
+      verify(!get('dialog[open]') && get('.line.current').textContent.includes('return') && get('#message').textContent.includes(answer) && fits(),
+        'scrubbing the new example reaches its return value');
+      for(const [view,target] of [['explain','.study-source'],['topic','.study-boxes'],['exam','details'],['quiz','[data-study="answer"]'],['dry','.study-trace']]){
+        press('[data-view="'+view+'"]');
+        verify(visible('#reading '+target) && fits(),view+' is readable without page overflow at 360px');
+        if(view==='topic'){
+          press('[data-study="hint"]');press('[data-study="pick"][data-index="0"]');
+          verify(visible('#study-order ol li:nth-child(2)'),'the ordering challenge accepts the first instruction');
+          press('[data-study="restart"]');
+        }
+        if(view==='quiz'){
+          verify(!get('#study-quiz .feedback'),'quiz starts independently');
+          press('[data-study="answer"]');
+          verify(visible('#study-quiz .feedback') && get('#study-quiz .feedback').textContent.trim() && fits(),'a quiz answer gets feedback');
+          press('[data-study="reset"]');
+          verify(!get('#study-quiz .feedback'),'quiz can be reset');
+        }
+      }
+      const rows=d.querySelectorAll('.study-trace tbody tr');
+      verify(rows.length===+get('#scrub').max+1 && rows[rows.length-1].cells[rows[0].cells.length-2].textContent.trim()===answer,
+        'dry run includes every step and the expected result');
+      const note=rows[1].lastElementChild.textContent;
+      press('.study-trace [data-step="1"]');
+      verify(current(3) && visible('#labDiagram') && get('#scrub').value==='1' && get('#message').textContent.includes(note),
+        'the dry run returns to the matching animation step');
+      const before=get('progress').value;
+      verify(!pressed('#done') && !pressed('#save'),'completion and revision are independent of other lessons');
+      press('#done');press('#save');
+      verify(pressed('#done') && pressed('#save') && get('progress').value===before+1,'Done and Revise later record this lesson');
+      // Keep the first lesson marked while testing the others to detect shared state.
+      if(id!=='myth'){
+        press('#done');press('#save');
+        verify(!pressed('#done') && !pressed('#save') && get('progress').value===before,'both flags reset without losing the first lesson');
+      }
+      press('[href="#home"]');await tick();
+      verify(visible('#home') && fits(),'returns to the sheet');
+    }
+    press('#home .lessonLink[href="#learn/myth"]');await tick();
+    check(pressed('#done') && pressed('#save') && get('progress').value===base+1,'First lesson kept its own progress');
+    press('#done');press('#save');choose('#speed','1');
+    press('[href="#home"]');await tick();
+    check(visible('#home') && get('progress').value===base,'Back on the sheet with all test progress cleared');
     log.textContent+='PASS';
   }catch(e){log.textContent+='FAIL '+e.message;}
 };

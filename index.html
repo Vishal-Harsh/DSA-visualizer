@@ -637,6 +637,191 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
   .greeting p{max-width:280px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+
+/* Study tabs use the same cards and theme variables as the player. */
+.study{overflow-wrap:anywhere}
+.study :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.study .btn{max-width:100%;white-space:normal;padding-block:9px;line-height:1.35}
+.study .btn .ico,.study .link .ico{flex-shrink:0}
+.study .link{display:inline-flex;align-items:center;white-space:normal}
+.study-jump{min-height:36px;min-width:44px;gap:6px}
+.study-jump:hover{text-decoration:underline}
+.study-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
+.study-row:last-child{margin-bottom:0}
+.study-row p{margin:0}
+.study-split{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.study-split>*{min-width:0}
+.study-method{display:flex;align-items:start;flex-direction:column;border-top:2px solid var(--border)}
+.study-method h3{margin-top:10px}
+.study-method small{display:inline-block;color:var(--green);background:var(--tint);font-size:13px;margin-left:6px;padding:1px 8px;border-radius:12px}
+.study-method p{margin:4px 0 13px}
+.study-method button{margin-top:auto}
+.study-example{border-top:1px solid var(--border);padding-top:12px}
+.study-example b{display:inline-block;width:4em}
+.study-example p{margin:5px 0 12px}
+.study-source{background:var(--soft);border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.7}
+.study-source code{padding:0;background:none}
+.study-coach{display:flex;align-items:center;gap:12px;margin:16px 0}
+.study-coach>span{flex:none;width:50px}
+.study-coach svg{display:block;width:100%;height:auto}
+.study-coach p,.study .feedback{padding:12px 14px;border-radius:12px;background:var(--info);color:var(--ink)}
+.study-coach p{margin:0}
+.study-boxes{display:flex;gap:14px;flex-wrap:wrap;font:500 14px/1.6 var(--mono)}
+.study-boxes dt{text-align:center;color:var(--ink)}
+.study-boxes dd{display:flex;flex-wrap:wrap;gap:3px}
+.study-boxes dd>span{min-width:55px;max-width:100%;text-align:center;border:2px solid var(--border);border-radius:9px;padding:8px;background:var(--soft)}
+.study-boxes small{display:block;color:var(--sub)}
+.study-trace{max-height:62vh;scroll-padding-top:52px;margin:15px 0;border-radius:12px;border:1px solid var(--border)}
+.study-trace table{margin:0;border-collapse:separate}
+.study-trace thead th{position:sticky;top:0;z-index:2}
+.study-trace th:first-child{position:sticky;left:0}
+.study-trace tbody th{background:var(--surface);z-index:1;padding-block:4px}
+.study-trace td:not(:last-child){font-family:var(--mono);font-size:.92em;min-width:4em}
+.study-trace td:last-child{min-width:16em}
+.study-trace tr.here th{background:var(--tint);box-shadow:inset 3px 0 var(--green)}
+.study-trace tbody tr:hover{background:var(--soft)}
+.study-empty{color:var(--sub)}
+.study .study-pick{display:flex;width:100%;margin:8px 0;justify-content:start;text-align:left}
+.study .question .btn{flex:1 1 180px}
+.study .question .btn:disabled:not(.yes):not(.no){opacity:1;color:var(--sub)}
+@media(max-width:560px){
+  .study .question .btn{flex-basis:100%;justify-content:start;text-align:left}
+  .study-coach{align-items:start;gap:8px}
+  .study-coach>span{width:38px}
+  .study-source{font-size:14px;padding:12px}
+  .study-trace{margin-inline:-8px}
+  .study-jump{min-height:40px}
+}
+
+/* Each picture is sized by its own panel, even when the code is beside it. */
+#labDiagram{container-type:inline-size}
+.lab-map{
+  display:flex;justify-content:center;align-items:center;
+  height:84px;gap:6px;gap:clamp(4px,1.6cqi,12px);
+  text-align:center;color:var(--text);font-size:14px;line-height:1.2;
+  font-weight:800;font-variant-numeric:tabular-nums
+}
+.lab-map .lab-hot{color:var(--green)}
+.lab-tile{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  border:1.5px solid var(--border);border-radius:12px;
+  flex:1 1 0;min-width:0;max-width:100px;height:64px;
+  background:var(--soft);color:var(--text)
+}
+.lab-tile.lab-hot{border-color:var(--green);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green)}
+.lab-tile strong{font:700 21px/1.1 var(--mono);color:var(--ink);white-space:nowrap}
+.lab-hot strong{color:inherit}
+.lab-sign{font-size:17px;font-weight:900;white-space:nowrap}
+.lab-sign.lab-hot{background:var(--tint);border-radius:4px;box-shadow:0 0 0 3px var(--tint)}
+.lab-apples{display:flex;align-items:center;height:9px;gap:1px}
+.lab-apples i{width:7px;height:7px;border-radius:50% 50% 60% 60%;background:var(--amber);position:relative}
+.lab-apples i::before{content:"";position:absolute;right:0;top:-2px;background:var(--green);width:4px;height:2px;border-radius:3px 0}
+.lab-boats{flex:1;max-width:355px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}
+.lab-boats svg{width:100%;height:40px;fill:currentColor}
+.lab-dock{color:var(--sub)}
+.lab-across{color:var(--green)}
+.lab-aboard,.lab-dock.lab-hot{color:var(--amber)}
+.lab-empty{display:inline-block;border:2px dashed var(--border);padding:9px;color:var(--sub);border-radius:10px}
+.lab-flow{width:100%;height:82px;max-width:326px}
+.lab-feed,.lab-exit>path{stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.lab-exit.lab-hot>path{stroke-width:2.5}
+.lab-node{color:var(--text)}
+.lab-node path,.lab-node rect{fill:var(--soft);stroke:var(--sub);stroke-width:1.2}
+.lab-node.lab-hot path,.lab-node.lab-hot rect{fill:var(--tint);stroke:var(--green);stroke-width:2.2}
+.lab-flow text{fill:currentColor;text-anchor:middle;font-size:14px;font-weight:850}
+.lab-flow .lab-exit>text{font-size:12px}
+.lab-stairs{height:80px;width:30%;max-width:110px}
+.lab-row{fill:var(--amber)}
+.lab-lit{fill:var(--green)}
+.lab-off{fill:var(--border)}
+.lab-next{fill:var(--soft);stroke:var(--amber);stroke-width:1.1}
+.lab-hot .lab-lit{fill:var(--amber)}
+.lab-copy{fill:var(--purple)}
+.lab-half .lab-copy{opacity:.28}
+.lab-stairs+.lab-tile,.lab-empty+.lab-tile{flex:0 0 110px;max-width:110px}
+.lab-stairs+.lab-tile strong,.lab-empty+.lab-tile strong{font-size:17px}
+@container (max-width:390px){
+  .lab-map{font-size:12px}
+  .lab-sign{font-size:14px}
+  .lab-tile{max-width:76px;border-radius:9px}
+  .lab-tile strong{font-size:18px}
+  .lab-apples i{width:5px;height:6px}
+  .lab-stairs+.lab-tile,.lab-empty+.lab-tile{flex-basis:94px}
+  .lab-stairs+.lab-tile strong,.lab-empty+.lab-tile strong{font-size:15px}
+  .lab-empty{font-size:11px;padding:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .lab-tile.lab-hot strong{animation:lab-arrive .25s ease-out both}
+  .lab-aboard,.lab-hot .lab-lit{animation:lab-light .25s ease-out both}
+}
+@keyframes lab-arrive{from{transform:translateY(-3px) scale(.94)}to{transform:translateY(0) scale(1)}}
+@keyframes lab-light{from{opacity:.45}to{opacity:1}}
+
+#badge{width:auto;min-width:19px;padding-inline:4px}
+#startLesson{white-space:normal;text-align:left;line-height:1.35;padding-block:10px}
+#startLesson .ico{flex-shrink:0}
+#coverage,.available .moduleTitle small:last-child{color:var(--green)}
+.available .moduleTitle small:last-child{background:var(--tint)}
+.lessonLink.complete .checkCircle,.lessonLink .bookmark{color:var(--green)}
+.lessonLink .bookmark{width:16px;fill:var(--green)}
+#lessonFooter{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:24px 0 6px}
+#lessonFooter a{display:flex;gap:8px;align-items:center;font-size:15px}
+#lessonFooter a:last-child{text-align:right;justify-content:flex-end}
+#lessonFooter a:first-child{white-space:nowrap}
+#bridge code{font-size:.88em;color:var(--green);overflow-wrap:anywhere}
+.activity .lessonTop strong{font-weight:850;color:var(--green)}
+.activity .crumb{flex-wrap:wrap}
+.activity .arrayHead h2{line-height:1.25}
+.activity #edit{white-space:nowrap}
+.activity #method:disabled{opacity:1;color:#d9f5ea;background:#1e3b42;border-color:#365259;cursor:default;padding-right:12px}
+.activity #method:disabled+.ico{display:none}
+.activity #live{flex-wrap:wrap}
+.activity .var{border-radius:8px;min-width:fit-content;gap:2cqw}
+.activity #live span{color:#8ee2c3}
+.activity #code{justify-content:safe center;line-height:1.85}
+.activity .line code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:87cqw}
+.activity .line{min-width:0;align-items:baseline}
+.activity .line .comment{white-space:nowrap}
+.activity .solve{color:#ffcc83}
+.activity #scene{background:#88d8eb}
+.activity #scene[data-story=solve]{background:#232659}
+.activity #scene[data-story=computer]{background:#f9a264}
+.activity #scene:before{background:inherit}
+@media(min-width:741px){.activity #scene{aspect-ratio:720/280}}
+.activity #scene[data-actor] .speech{top:5%;left:3%;right:auto;max-width:40%}
+.activity #scene[data-actor=pip] .speech:after{left:80%;transform:rotate(-18deg)}
+.activity #scene[data-actor=kit] .speech:after{left:80%;bottom:-11px;transform:rotate(-20deg)}
+.activity #art svg{display:block}
+.activity .titleGroup h1{font-size:clamp(24px,2.5vw,34px);letter-spacing:-.9px}
+@media(min-width:951px) and (max-height:825px){
+  .activity #code{line-height:1.6}
+  .activity .lessonTop p{font-size:15px}
+  .activity .titleGroup h1{font-size:28px}
+}
+@media(max-width:950px){
+  .activity #code{justify-content:start;line-height:1.6}
+  .activity .titleGroup{flex-wrap:wrap}
+  .activity #live{gap:5px}
+  .activity .var{padding:6px 10px}
+}
+@media(max-width:740px){
+  .activity #scene{aspect-ratio:2.02;overflow:hidden}
+  .activity #art{top:auto;bottom:0;aspect-ratio:720/280}
+  .activity #scene[data-actor] .speech{max-width:69%;top:5px;left:7px;padding:6px 9px;font-size:clamp(11px,3.4vw,13px)}
+  .activity .titleGroup h1{font-size:clamp(20px,5.8vw,27px)}
+  .activity .crumb span,.activity .crumb .right:last-of-type{display:none}
+  .activity #code{height:10.2em}
+  .activity .var{padding:5px;gap:4px}
+  #lessonFooter a{font-size:13px}
+  .activity .approach select{font-size:12px;max-width:52vw}
+  #bridge code{font-size:12px}
+}
+@media(max-width:410px){
+  .activity .arrayHead h2{font-size:14px}
+  .activity #live .var{font-size:10.5px;padding-inline:4px}
+  .lessonLink{gap:8px}
+  .lessonLink .easy{font-size:12px;padding-inline:8px}
+}
 </style>
 </head>
 <body data-page="welcome">
@@ -654,7 +839,7 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
     </a>
     <nav aria-label="Course">
       <a href="#home"><i data-icon="grid"></i>Learning path</a>
-      <a href="#lesson"><i data-icon="book"></i>Lesson</a>
+      <a href="#lesson" id="openLesson"><i data-icon="book"></i>Lesson</a>
       <a href="#revision"><i data-icon="bookmark"></i>Revision<span id="badge" hidden>1</span></a>
     </nav>
     <div class="topTools">
@@ -699,7 +884,7 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
       <button data-view="quiz"><i data-icon="quiz"></i>Quick quiz</button>
       <button data-view="topic"><i data-icon="book"></i>Topic guide</button>
     </div>
-    <section id="watch" aria-label="Search visualizer">
+    <section id="watch" aria-label="Algorithm visualizer">
       <div class="studio">
         <div class="stage card">
           <div id="scene">
@@ -709,11 +894,12 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
           <button id="skip">Skip story<i data-icon="skip"></i></button>
           <section class="diagram">
             <div class="arrayHead">
-              <h2><i data-icon="array"></i>Array</h2>
+              <h2><i data-icon="array"></i><span id="diagramName">Array</span></h2>
               <span class="goal"><i data-icon="target"></i>Target <strong id="goal"></strong></span>
               <button id="edit"><i data-icon="edit"></i>Edit input</button>
             </div>
             <div id="cells" aria-label="Array values with indices below"></div>
+            <div id="labDiagram" hidden></div>
             <div id="caption" role="status"><i data-icon="bulb"></i><span id="message"></span></div>
           </section>
         </div>
@@ -721,7 +907,7 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
           <div class="codeTop">
             <h2><i data-icon="java"></i>Java</h2>
             <label class="approach">
-              <select id="method" aria-label="Search approach">
+              <select id="method" aria-label="Approach">
                 <option value="linear">Linear search</option><option value="ordered">Ordered scan</option><option value="binary" selected>Binary search</option>
               </select>
               <i data-icon="down"></i>
@@ -748,19 +934,20 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
       <div id="bridge" class="card"></div>
     </section>
     <section id="reading" class="reading" hidden></section>
+    <div id="lessonFooter"></div>
   </section>
   <section id="home" hidden>
     <div class="banner card">
       <div><div class="eyebrow">Striver’s A2Z · Java</div><h1>Your learning path</h1>
-        <p>Start with the sample lesson. Watch Kit find a page in a book, then try searching your own numbers.</p>
-        <a class="btn green" href="#lesson"><i data-icon="play"></i>Open binary search</a>
+        <p id="pathMessage"></p>
+        <a class="btn green" id="startLesson" href="#learn/myth"></a>
       </div>
       <div id="cover"></div>
     </div>
     <div class="listHead"><h2>All topics <span>20</span></h2><label class="searchBox"><i data-icon="search"></i><input id="search" type="search" aria-label="Search topics or questions" placeholder="Search topics or questions"></label>
-      <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Concept</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
     </div>
-    <p>1 lesson available · 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a>. Basic, Core and Pro appear here as Easy, Medium and Hard.</p>
+    <p><b id="coverage"></b> of 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a> are playable. Concepts include a practice story for the linked article.</p>
     <div id="modules"></div>
   </section>
   <section id="revision" hidden></section>
@@ -768,11 +955,14 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 <dialog id="editor" aria-labelledby="editTitle">
   <form id="custom">
     <div class="dialogHead"><h2 id="editTitle">Try your own input</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div id="labFields"></div>
+    <div id="searchFields">
     <label for="numbers">Sorted array</label><input id="numbers" autocomplete="off" maxlength="145">
     <p>Use 1 to 15 whole numbers, smallest to largest. Separate them with a comma or a space.</p>
     <label for="target">Target number</label><input id="target" maxlength="8" autocomplete="off">
     <p>Choose a number between −99999 and 99999. If it appears twice, any matching position counts.</p>
     <div class="presets"><button type="button" data-preset="0">Example</button><button type="button" data-preset="1">Missing target</button><button type="button" data-preset="2">One number</button></div>
+    </div>
     <div role="alert" id="error"></div>
     <button class="btn green" id="apply" type="submit">Use this input<i data-icon="arrow"></i></button>
   </form>
@@ -1119,7 +1309,7 @@ const Art=(()=>{
       ],{duration:480,direction:reverse?'reverse':'normal'});
     }
   }
-  return {scene:library(false),welcome:library(true),definitions,avatar,update};
+  return {scene:library(false),welcome:library(true),definitions,avatar,update,puppets:{kit,prof,pip}};
 })();
 
 const Lesson=(()=>{
@@ -1274,6 +1464,1215 @@ const Lesson=(()=>{
   return {bridge,render,answer,resetQuiz:()=>{answers={}}};
 })();
 
+const FundamentalNotes = {
+  myth: {
+    intro: 'Can you solve a coding problem before you know much Java? Try telling Kit how to pick the fuller basket. If a friend can follow your steps for any two baskets, you already have an algorithm. Java gives you a way to tell a computer those steps.',
+    analogy: 'A shopper can follow the same shopping list in two languages. The words change, but the shopper still brings home the same things. A useful first draft of a program is a list of steps in your own words.',
+    think: [
+      'Call the counts in the first and second baskets a and b. Each can be any whole number from 0 to 9.',
+      'We want one count, the most apples Kit can take by picking just one basket.',
+      'Pretend the first basket wins for now. Keep its count in a variable called best.',
+      'If the second basket holds more than best, replace best with its count. A tie leaves the first choice in place.',
+      'Try 3 and 7. The saved count starts at 3 and changes to 7, so Kit takes 7 apples.'
+    ],
+    patterns: [
+      'Words like “more”, “largest” and “highest” often mean you need to compare values.',
+      'When you must choose just one item, ask what you would remember about the best choice so far.'
+    ],
+    mistakes: [
+      'Adding both counts answers how many apples there are altogether. Check that your result is the count in one basket.',
+      'A test using greater than or equal to would switch baskets on a tie. Use b > best to keep the first choice when the counts match.'
+    ],
+    words: [
+      ['Algorithm', 'A clear sequence of steps that finishes with an answer.'],
+      ['Data structure', 'A way to arrange information so you can use it. An array, for instance, keeps values in numbered positions.'],
+      ['DSA', 'Data structures and algorithms. They describe how to organise information and how to work with it.'],
+      ['Logic', 'The reasoning behind a rule, such as changing your choice only when you find more apples.'],
+      ['Pseudocode', 'A plan written in short, precise instructions that people can follow.'],
+      ['Syntax', 'The rules for writing instructions in a particular programming language.'],
+      ['Variable', 'A name for a value the program remembers. Java uses int for whole numbers in a fixed range.'],
+      ['Assignment', 'Storing a value under a name. In best = a, Java copies the value of a into best.'],
+      ['Return', 'Finish the current task and give its answer back to the part of the program that asked for it.']
+    ],
+    exam: 'An algorithm describes the logic of a solution. Pseudocode expresses that logic without depending on the syntax of a particular language. To find the greater of two counts, save the first, replace it only if the second is larger, and return the saved count. The same comparison works in Java, Python and C++.',
+    viva: [
+      ['How could you test the idea without a computer?', 'Act it out with three pairs of baskets. Try the first basket fuller, the second fuller and both equal. For each pair, check the count you would give back.'],
+      ['If the result is 5, can you tell which basket Kit picked?', 'A count alone does not identify a basket. If both hold 5, you need the tie rule or a separate record of which basket won.']
+    ],
+    quiz: [
+      ['Kit sees 4 apples and 9 apples. What count should come back?', ['4', '9', '13'], 1, 'Kit can take only one basket. The second one holds more, so best changes from 4 to 9.'],
+      ['Both baskets hold 6 apples. What happens to the first choice?', ['It stays selected', 'It is replaced', 'Kit takes both'], 0, 'Six is equal to six, so the test for strictly more apples fails. The saved count stays 6.'],
+      ['You rewrite these steps in another programming language. What can stay the same?', ['Every punctuation mark', 'The spelling of every command', 'The rule for comparing counts'], 2, 'The two languages may have different writing rules. Both can express “change the choice only when the second count is larger”.']
+    ],
+    pseudo: [
+      'Read the two counts a and b.',
+      'Set best to a.',
+      'If b is greater than best, set best to b.',
+      'Give back best.'
+    ],
+    bridge: [
+      ['the two apple counts', 'a and b, the numbers given to the method'],
+      ['the count Kit remembers', 'best, the number saved so far'],
+      ['checking the second basket', 'b > best, the test for a better choice'],
+      ['telling Kit how many apples to take', 'return best']
+    ]
+  },
+  computer: {
+    intro: 'A computer follows instructions in order. At Kit’s juice stand, you give the till a number of cups. The till works out the bill and gives a number back. Writing the instructions that make this happen is programming.',
+    analogy: 'Imagine a recipe book, a worktop and a cook. Storage keeps the recipe for tomorrow. RAM is the worktop holding what you need right now. The CPU carries out each instruction, like a cook following the recipe.',
+    think: [
+      'Take one order for 1 to 6 cups. The number of cups is the input.',
+      'Each cup costs 2 coins. Multiply the cup count by 2 and store this first price in cost.',
+      'The whole order uses one tray. Add 1 coin once and keep the answer in total.',
+      'Return total as the output. For 3 cups, that means 6 coins for juice plus 1 for the tray, giving 7.'
+    ],
+    patterns: [
+      'When you see a price “per item”, multiply that price by the number of items.',
+      'When a fee applies “per order”, count how many orders there are. A single order pays the fee once.'
+    ],
+    mistakes: [
+      'Multiplying the tray fee by the number of cups overcharges a shared tray. Add the fee after multiplying the juice price.',
+      'Returning cost gives only the price of the juice. Check the last instruction sends back total, which includes the tray.'
+    ],
+    words: [
+      ['Computer', 'An electronic device that accepts information, follows instructions and produces results.'],
+      ['Hardware', 'Physical parts of a computer, such as a keyboard, a processor and a screen.'],
+      ['Software', 'Programs and instructions that tell hardware what to do. The billing app is software.'],
+      ['CPU', 'Central processing unit. It carries out instructions, including arithmetic and comparisons.'],
+      ['RAM', 'Random access memory. It holds information in use while a program runs and normally loses it when power is removed.'],
+      ['Storage', 'A place such as a drive that can keep a saved program or receipt even when the power is off.'],
+      ['Operating system', 'The main software that starts programs and manages resources such as memory and devices.'],
+      ['Input, processing and output', 'What you give a program, what it does with that information and what it gives back.'],
+      ['Method', 'A named block of Java instructions that can receive information and give back a result.']
+    ],
+    exam: 'Programming is the process of writing instructions that a computer can execute. The operating system loads a program from storage into working memory. The CPU carries out its instructions. A billing method takes the number of cups as input, multiplies it by 2, adds a single tray fee of 1, and returns the total as output.',
+    viva: [
+      ['What happens when you open the billing app?', 'The operating system makes the saved program available in RAM and gives it time on the CPU. It can then take an order and calculate the price.'],
+      ['Does returning the total save a receipt?', 'No. Returning passes the number back to the program that asked for it. Keeping a receipt after power is removed requires a separate save to storage.']
+    ],
+    quiz: [
+      ['What does Kit enter before the till calculates anything?', ['The final bill', 'The number of cups', 'The price with the tray'], 1, 'The cup count is the input. Both prices come from calculations that use it.'],
+      ['How much do 4 cups on one tray cost?', ['8 coins', '12 coins', '9 coins'], 2, 'Four cups cost 4 × 2 = 8 coins. One shared tray costs 1 more coin, making 9.'],
+      ['Which part carries out the multiplication?', ['CPU', 'Screen', 'Keyboard'], 0, 'The CPU executes the arithmetic instruction. The keyboard can enter a count and the screen can display the result.']
+    ],
+    pseudo: [
+      'Read cups.',
+      'Set cost to cups times 2.',
+      'Set total to cost plus 1.',
+      'Give back total.'
+    ],
+    bridge: [
+      ['the number on Kit’s order slip', 'cups, the input to the method'],
+      ['pricing the drinks', 'cups * unit, stored in cost'],
+      ['charging once for the tray', 'cost + 1, stored in total'],
+      ['handing back the bill', 'return total']
+    ]
+  },
+  thinking: {
+    intro: 'How many trips will the ferry need? Before writing code, decide what counts as a trip, what information you have and what a correct answer looks like. Solve one small example by hand, then look for steps that work for any allowed group.',
+    analogy: 'Kit has 7 passengers and 3 seats. The first crossing takes 3 people, the second takes 3 and the last takes 1. We count only crossings carrying passengers to the other side. The empty returns do not count.',
+    think: [
+      'Name the inputs people and seats. We allow 0 to 12 passengers and 1 to 4 seats. The answer is the fewest loaded crossings.',
+      'Start with everyone waiting and zero trips. If nobody is waiting, the answer is already 0.',
+      'Fill as many seats as possible. Subtract the number of seats from the waiting count, stopping at zero if the group was smaller than the boat.',
+      'Count one trip. Repeat until nobody is waiting. With 7 people and 3 seats, the waiting count goes from 7 to 4 to 1 to 0.',
+      'Look for a shortcut. Whole-number division counts complete boatloads. A nonzero remainder means one more crossing. For 7 divided by 3, there are 2 full loads and 1 person left, so the answer is 3.'
+    ],
+    patterns: [
+      'Questions about the fewest boxes, vans or tables often have the same rule when every item uses one space and each container has the same capacity.',
+      'If each step removes the same number until a group runs out, try dividing to count full groups and checking the remainder.'
+    ],
+    mistakes: [
+      'Dividing 7 by 3 with whole numbers gives 2. Check for a remainder before giving the answer, or one person will still be waiting.',
+      'Allowing zero seats would leave the waiting count unchanged forever. Require at least one seat before starting.'
+    ],
+    words: [
+      ['Problem', 'The general question we need to answer for every allowed input.'],
+      ['Instance', 'One particular example of the problem, such as 7 people and 3 seats.'],
+      ['Constraint', 'A rule that limits the allowed inputs. Here seats must be between 1 and 4.'],
+      ['Decomposition', 'Breaking a task into smaller jobs, such as loading the boat, counting the trip and checking who remains.'],
+      ['Abstraction', 'Keeping only the details that matter. Counts are enough here because everyone uses one seat.'],
+      ['Pattern recognition', 'Spotting a rule you can reuse, such as dividing items into equal-sized groups.'],
+      ['Loop', 'Instructions that repeat while a condition stays true. A condition is a question with a yes or no answer.'],
+      ['Remainder', 'The amount left after forming all possible complete groups. Java uses % to find it.'],
+      ['Efficiency', 'How much work and extra memory a solution needs as its inputs grow.']
+    ],
+    exam: 'Computational thinking turns a problem into clear steps. Identify the inputs, output and constraints, split the task into smaller parts, and keep the details that affect the answer. For a ferry of fixed capacity, each full trip carries as many passengers as possible. Divide the people by the seats and add one trip when the remainder is positive. Check zero passengers and exact multiples.',
+    viva: [
+      ['Why is filling the ferry each time a good choice?', 'No trip can carry more than the seat count. Filling every trip except possibly the last reaches that limit and leaves the smallest possible group behind. No plan can use fewer loaded crossings.'],
+      ['What is the difference between a correct solution and an efficient one?', 'Both the repeated crossings and division give the right answer. A simulation does one round per trip. With fixed-size Java integers, division and a remainder check take a fixed number of operations.']
+    ],
+    quiz: [
+      ['The ferry has 4 seats and 0 passengers. How many loaded trips?', ['0', '1', '4'], 0, 'The waiting count starts at zero. The check fails immediately, so no crossing is counted.'],
+      ['Eight people share a boat with 4 seats. How many trips?', ['1', '3', '2'], 2, 'Two groups of four fill the boat exactly. There is no remainder, so a third trip would be empty.'],
+      ['Which change can affect the number of crossings?', ['Changing the boat’s colour', 'Adding another seat', 'Renaming the passengers'], 1, 'Capacity changes how many people can leave together. With 4 passengers, changing from 3 seats to 4 cuts the number of trips from 2 to 1.']
+    ],
+    pseudo: [
+      'Read people and seats.',
+      'Set left to people and trips to 0.',
+      'While left is greater than 0, repeat the next two steps.',
+      'Reduce left by seats, keeping 0 if the difference would be negative.',
+      'Add 1 to trips and check left again.',
+      'When nobody is waiting, give back trips.'
+    ],
+    bridge: [
+      ['the size of the whole group', 'people, the starting passenger count'],
+      ['the ferry’s capacity', 'seats, the most people per trip'],
+      ['the passengers still waiting', 'left, updated with Math.max(0, left - seats) to keep the larger of zero and the difference'],
+      ['a mark for each loaded crossing', 'trips++, which increases trips by 1']
+    ]
+  },
+  flow: {
+    intro: 'A flowchart draws the steps of a plan with shapes and arrows. Pseudocode writes the same plan in words. Kit’s ride has one rule, so draw a question with two exits. Can you predict which exit a rider exactly 120 cm tall will take?',
+    analogy: 'Imagine following signs at a park. At the measuring post, a sign asks whether you reach the 120 cm line. One arrow leads to the ride and the other leads to a shorter ride. You follow just one arrow.',
+    think: [
+      'Read the rider’s height h in whole centimetres from 80 to 170.',
+      'Draw a diamond for the question “Is h at least 120?” The words “at least” include 120.',
+      'The Yes arrow leads to the answer true, meaning the rider can enter. The No arrow leads to false.',
+      'Finish after giving the answer. Trace heights 119, 120 and 121 to see exactly where the path changes.'
+    ],
+    patterns: [
+      'Look for “if”, “at least” and “otherwise”. They tell you where to draw a decision with labelled exits.',
+      'Look for “repeat” or “for each”. These can require an arrow back to an earlier check. Here we check one rider once.'
+    ],
+    mistakes: [
+      'Using h > 120 would turn away a rider exactly on the line. Include equality with h >= 120.',
+      'Leaving the two arrows unlabelled makes the path hard to follow. Write Yes and No next to the matching exits and take only one.'
+    ],
+    words: [
+      ['Flowchart', 'A picture that uses connected shapes to describe the steps of a task.'],
+      ['Oval', 'Marks a start or an end.'],
+      ['Parallelogram', 'A slanted box for receiving input or giving output.'],
+      ['Rectangle', 'A box for an action, such as calculating or storing a value.'],
+      ['Diamond', 'A decision point with a question inside. The answer selects an outgoing arrow.'],
+      ['Control flow', 'The order in which a program carries out instructions. Arrows show this order in a flowchart.'],
+      ['Sequence', 'Following instructions one after another in order.'],
+      ['Selection', 'Choosing one path according to the result of a test. Each path is called a branch.'],
+      ['Iteration', 'Repeating a set of steps. A loop needs a way to stop.'],
+      ['Pseudocode', 'A written description of an algorithm using familiar words such as read, if and return.'],
+      ['Boolean', 'A value with two possibilities, true and false. Java calls this type boolean.'],
+      ['Assignment', 'Putting a value into a variable. A comparison such as h >= 120 asks a question and leaves h unchanged.']
+    ],
+    exam: 'A flowchart represents an algorithm with standard shapes joined by arrows. Pseudocode describes the same logic in structured words. In a height check, read h and use a decision diamond for h ≥ 120. Return true on the Yes branch and false on the No branch. Both paths end after one decision.',
+    viva: [
+      ['Why can the code return false without writing another test?', 'Returning true ends the method immediately. The only way to reach the remaining answer is for the height check to fail.'],
+      ['How would you check a whole queue?', 'Ask whether a rider is waiting. If yes, take the next rider, check their height and report one result. Go back to the queue check. Stop when the queue is empty.']
+    ],
+    quiz: [
+      ['Which shape holds the height question?', ['Oval', 'Rectangle', 'Diamond'], 2, 'A diamond signals a decision. The result of its test tells you which arrow to follow.'],
+      ['The height is exactly 120 cm. What does the method return?', ['true', 'false', '120'], 0, 'The minimum is included. A height of 120 passes the test, and the answer is a boolean.'],
+      ['What does the arrow from the No exit mean?', ['Read the same height again', 'Follow the path for a rider below 120 cm', 'Follow both paths'], 1, 'The answer to “at least 120?” is No for every smaller height. That branch gives the answer false.']
+    ],
+    pseudo: [
+      'Read h in centimetres.',
+      'If h is at least 120, give back true and stop.',
+      'Otherwise give back false and stop.'
+    ],
+    bridge: [
+      ['the height on the measuring post', 'h, the height in centimetres'],
+      ['checking the minimum height line', 'h >= 120, a comparison that includes equality'],
+      ['opening the ride gate', 'return true'],
+      ['keeping the ride gate closed', 'return false']
+    ]
+  },
+  solve: {
+    intro: 'How many lights does Kit need for a staircase? The first row holds one star, the next holds two, and each new row adds one more star than the last. A flowchart can count every row with one arrow that goes back to a question.',
+    analogy: 'Picture a stage crew opening a box of star lights. Kit hangs the lights for one step and writes the new total on a clipboard. Pip moves a marker to the next step. Professor Acorn checks whether any steps remain.',
+    think: [
+      'Read the number of rows n, from 0 to 6. Each row needs as many lights as its row number.',
+      'Start the row marker at 1. Set sum to 0 because no lights have been hung yet.',
+      'Ask whether row is at most n. If it is, add row lights to sum.',
+      'Move the marker forward by 1 and go back to the same question. The first row beyond n makes the check fail.',
+      'For 3 rows the totals are 1, 3 and 6. The next row would be 4, which is too far, so give back 6.',
+      'For a shortcut, fit an upside-down copy of the staircase next to the first. Together they make n rows of n + 1 stars. Divide the rectangle’s total by 2 to count one staircase.'
+    ],
+    patterns: [
+      'When a task asks for a total across several rows or days, draw one box to add the current contribution and another to move forward.',
+      'When the amounts are exactly 1, 2, 3 through n, two matching staircases form a rectangle. This gives a direct calculation.'
+    ],
+    mistakes: [
+      'A check using row < n would skip the last row. Use row <= n so the final row gets its lights.',
+      'If row never changes, a positive n keeps the loop running. Put the move to the next row before the arrow back to the check.'
+    ],
+    words: [
+      ['Initialisation', 'Giving a variable its starting value before it is used.'],
+      ['Counter', 'A variable that tracks which step comes next. Here row starts at 1.'],
+      ['Running total', 'A value that collects amounts as you go. It is also called an accumulator. Here its name is sum.'],
+      ['Loop condition', 'The question that decides whether to repeat the actions. Here it asks if row is at most n.'],
+      ['Update', 'A change to a stored value. The instruction row++ increases row by 1.'],
+      ['Dry run', 'Following the steps by hand with sample values and recording each change.'],
+      ['Termination', 'The point where the algorithm finishes. The loop here stops when row grows past n.'],
+      ['Edge case', 'An input near a limit that may reveal an error. Zero rows is an example.']
+    ],
+    exam: 'To find the sum of the first n positive integers, read n, set row to 1 and sum to 0. While row ≤ n, add row to sum and increase row by 1. Draw the return arrow to the decision diamond. Its No branch outputs sum and ends. The loop makes n additions. The formula n × (n + 1) / 2 gives the same total directly.',
+    viva: [
+      ['Why does the total start at 0 when the row starts at 1?', 'The first row is numbered 1, but nothing has been added yet. Before each check, sum counts exactly the lights on all earlier rows.'],
+      ['Why is dividing by 2 safe in the formula?', 'One of two consecutive whole numbers is even. Their product is therefore divisible by 2. Multiply before dividing so Java does not drop part of an odd number.']
+    ],
+    quiz: [
+      ['There are 0 rows. What happens at the first check?', ['Add 1 light', 'Stop with 0 lights', 'Keep repeating'], 1, 'The row marker starts at 1. The test 1 ≤ 0 fails, so the starting total of 0 is returned.'],
+      ['The first two rows are lit. What is the total just after adding row 3?', ['6', '3', '9'], 0, 'Rows 1 and 2 already have 3 lights together. Adding the 3 lights on the new row brings the total to 6.'],
+      ['For 4 rows, which value of row first makes the loop stop?', ['3', '4', '5'], 2, 'The check includes row 4. After lighting it, the marker advances to 5 and the decision then takes the No branch.']
+    ],
+    pseudo: [
+      'Read n.',
+      'Set row to 1 and sum to 0.',
+      'While row is at most n, repeat the next two steps.',
+      'Add row to sum.',
+      'Increase row by 1 and go back to the check.',
+      'When row is past n, give back sum.'
+    ],
+    bridge: [
+      ['the number of steps to light', 'n, the last row number'],
+      ['Pip’s marker', 'row, the number of the next row to light'],
+      ['the count on the clipboard', 'sum, the number of lights added so far'],
+      ['hanging one row of stars', 'sum += row, which adds the row number to the total'],
+      ['moving to the next step', 'row++, which adds 1 to row']
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports=FundamentalNotes;
+
+'use strict';
+// A guided exercise belongs to a sheet article. Its input limits keep each
+// object count small enough to draw and let us verify the entire input space.
+const CourseLabs=(()=>{
+  const notes=typeof module!=='undefined'?require('./fundamental-notes.js'):FundamentalNotes;
+  const constant='O(1) time. The same small number of operations works for every input.';
+  const fixed='O(1) extra space. A fixed number of variables holds the working values.';
+  function program(id,name,idea,time,space,signature,body,run){
+    const lines=[
+      ['class '+signature[0]+' {','A class is a named container. The instructions for this exercise go inside it.'],
+      ['  static '+signature[1]+' solve('+signature[2]+') {','Call solve with the values in parentheses. Static means we can call it on the class. It returns '+(signature[1]==='int'?'a whole number.':'true or false.')],
+      ...body.map(([code,why])=>['    '+code,why]),
+      ['  }','End the solve method. A method is a named set of instructions.'],
+      ['}','End the class.']
+    ].map(([code,why])=>({code,why}));
+    function trace(input){
+      const frames=[];
+      function record(line,phase,actor,speech,note,vars,result){
+        frames.push({line,phase,actor,speech,note,vars:{...vars},result});
+      }
+      run({...input},record);
+      return frames;
+    }
+    return {id,name,idea,time,space,lines,trace};
+  }
+  function article(id,title,slug,task,diagram,fields,cases,methods,tags){
+    const url='https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/'+slug+'?source=strivers-a2z-dsa-sheet';
+    const examples=cases.map(([values,output,why,label])=>({values,output:String(output),why,label,
+      input:Object.entries(values).map(([k,v])=>k+' = '+v).join(', ')}));
+    return {id,title,url,task,diagram,fields,examples,methods,tags,notes:notes[id],module:0,level:'Concept',group:'Fundamentals of Programming',href:'#learn/'+id};
+  }
+  function parse(lab,data){
+    const values={};
+    for(const [key,label,min,max] of lab.fields){
+      const text=String(data[key]).trim();
+      if(!/^-?\d+$/.test(text)||Number(text)<min||Number(text)>max)
+        throw Error(label+' needs a whole number from '+min+' to '+max+'.');
+      values[key]=Number(text);
+    }
+    return values;
+  }
+  const labs=[
+    article('myth','Breaking The Myth','breaking-the-myth-dsa-is-language-independent',
+      'Kit can take one apple basket. Compare the counts a and b and return the larger count. Keep A if they tie.',
+      'Compare two counts',[['a','Apples in A',0,9],['b','Apples in B',0,9]],
+      [[{a:3,b:5},5,'B has two more apples than A.','Example'],[{a:6,b:2},6,'A already has more.','A wins'],[{a:4,b:4},4,'Both have four, so keep A.','Tie'],[{a:0,b:0},0,'A count of zero is valid.','Empty']],
+      [program('compare','Compare once','Start with A as the best choice. Only change it if B is larger. With two numbers, one comparison is enough.',constant,fixed,
+        ['Baskets','int','int a, int b'],[
+          ['int best = a; // Try A first','Create a box named best for a whole number. Copy the count in a into it.'],
+          ['if (b > best) {','Run the next instruction only when b is strictly bigger than best. A tie fails this test.'],
+          ['  best = b; // B has more','Replace the number in best with b. Neither basket changes.'],
+          ['}','Finish the choice. Both paths meet here.'],
+          ['return best;','Send the winning count back and stop.']
+        ],(v,step)=>{
+          const {a,b}=v;
+          v.best=null;
+          step(2,'start','kit','Which basket has more apples?',`We have ${a} in A and ${b} in B.`,v);
+          v.best=a;
+          step(3,'pick','prof','Try A first.',`Copy ${a} from a into best.`,v);
+          step(4,'check','kit','Should I switch to B?',`${b} > ${a} is ${b>a} — ${b>a?'switch to B':a===b?'a tie keeps A':'keep A'}.`,v);
+          if(b>v.best){
+            v.best=b;
+            step(5,'swap','prof','B has more!',`Replace ${a} in best with ${b}.`,v);
+          }
+          step(7,'end','pip','Return the count!',`Return ${v.best}, the number in basket ${b>a?'B':'A'}.`,v,v.best);
+        })],'basket apples maximum algorithm language independent decision'),
+    article('computer','Programming and What Are Computers?','programming-and-computers',
+      'Help Kit pay for juice. Each cup costs 2 coins. Add 1 coin for a single tray shared by the whole order. Return the total.',
+      'Input to output',[['cups','Cups of juice',1,6]],
+      [[{cups:3},7,'Three cups cost 6 coins. One tray makes 7.','Example'],[{cups:1},3,'The tray is still needed for one cup.','One cup'],[{cups:6},13,'Six cups cost 12, with just one tray.','Full tray']],
+      [program('bill','Calculate bill','Separate the price per cup from the price per order. Multiplication gives the cost of all cups at once.',constant,fixed,
+        ['JuiceBill','int','int cups'],[
+          ['int unit = 2; // One cup','Store the price of one cup in the whole-number variable unit.'],
+          ['int cost = cups * unit;','The star means multiply. Multiply the number of cups by the price of each one.'],
+          ['int total = cost + 1; // One tray','The plus sign adds the one-time tray fee to the cost of the drinks.'],
+          ['return total;','Give the caller the bill including the tray.']
+        ],(v,step)=>{
+          Object.assign(v,{unit:null,cost:null,total:null});
+          step(2,'start','kit','How much is my order?',`The input is ${v.cups} cup${v.cups===1?'':'s'} of juice.`,v);
+          v.unit=2;
+          step(3,'load','prof','Two coins for one cup.', 'Store 2 as the price per cup.',v);
+          v.cost=v.cups*v.unit;
+          step(4,'process','kit','I’ll pay for the cups first.',`Multiply ${v.cups} by 2 to get ${v.cost} coins for juice.`,v);
+          v.total=v.cost+1;
+          step(5,'output','pip','Just one tray!',`Add 1 to ${v.cost} to get ${v.total} coins in total.`,v);
+          step(6,'end','prof','Here’s the bill!',`Return ${v.total} coins as the output.`,v,v.total);
+        })],'juice bill cups input process output computer hardware'),
+    article('thinking','How to Think Like a Programmer','how-to-think-like-a-programmer',
+      'Kit runs a ferry. Each passenger needs one seat. Given the number of people and seats per trip, find the fewest trips to carry everyone across.',
+      'Ferry trips',[['people','People waiting',0,12],['seats','Seats per trip',1,4]],
+      [[{people:7,seats:3},3,'Two groups of three and one last person need three trips.','Example'],[{people:0,seats:3},0,'Nobody is waiting.','Empty dock'],[{people:8,seats:4},2,'Two full trips leave no one behind.','Exact fit'],[{people:1,seats:4},1,'One person still needs a crossing.','One rider']],
+      [program('cross','One trip at a time','Break the problem into trips. Board as many people as fit, then count one crossing. Repeat until the dock is empty.',
+        'O(⌈people / seats⌉) time for a nonempty dock. Round up the division because even one leftover person needs a trip. An empty dock takes one check.',fixed,
+        ['FerryLoop','int','int people, int seats'],[
+          ['int left = people;','Copy the number waiting so the original input stays unchanged.'],
+          ['int trips = 0;','Start counting at zero because the ferry has not moved.'],
+          ['while (left > 0) {','A while loop repeats its block as long as the question inside the parentheses is true. Check before boarding.'],
+          ['  left = Math.max(0, left - seats);','Math.max picks the larger value. If the last group is small, this keeps the number left at zero.'],
+          ['  trips++; // Count this crossing','The two plus signs increase trips by exactly one.'],
+          ['}','Return to the test at the top of the loop.'],
+          ['return trips;','Once nobody is left, send back the trip count.']
+        ],(v,step)=>{
+          Object.assign(v,{left:null,trips:null});
+          step(2,'start','kit','Can everyone get across?',`The ferry has ${v.seats} seat${v.seats===1?'':'s'} for a group of ${v.people}.`,v);
+          v.left=v.people;
+          step(3,'start','prof','Count the people waiting.',`Copy ${v.people} into left.`,v);
+          v.trips=0;
+          step(4,'start','pip','We haven’t sailed yet.', 'Start trips at 0.',v);
+          for(;;){
+            step(5,'check','kit','Anyone still waiting?',`${v.left} > 0 is ${v.left>0} — ${v.left>0?'board another group':'stop boarding'}.`,v);
+            if(v.left<=0)break;
+            const old=v.left;
+            v.left=Math.max(0,v.left-v.seats);
+            step(6,'board','prof',old<v.seats?'A small group can sail.':'All seats filled!',`${old-v.left} ${old-v.left===1?'person boards':'people board'}, leaving ${v.left} on the dock.`,v);
+            ++v.trips;
+            step(7,'sail','kit','Across we go!',`Increase trips to ${v.trips} after this crossing.`,v);
+          }
+          step(9,'end','pip','The dock is clear!',`Return ${v.trips} passenger trip${v.trips===1?'':'s'}.`,v,v.trips);
+        }),
+        program('divide','Divide and round up','Count all full groups with one division. Check for a remainder, the people who cannot fill a group. This saves a loop over trips.',constant,fixed,
+        ['FerryGroups','int','int people, int seats'],[
+          ['int trips = people / seats;','With two nonnegative whole numbers, Java division drops the fractional part. This counts only full boats.'],
+          ['if (people % seats != 0) {','The % operator gives the remainder after division. The symbol != means different from. Check for any riders left.'],
+          ['  trips++; // Last partial boat','Add exactly one trip for the smaller group.'],
+          ['}','The extra trip is skipped if all groups were full.'],
+          ['return trips;','Give back the total including the smaller group if there was one.']
+        ],(v,step)=>{
+          v.trips=null;
+          step(2,'start','prof','Let’s group them first.',`Split ${v.people} people into groups of ${v.seats}.`,v);
+          v.trips=Math.trunc(v.people/v.seats);
+          step(3,'board','kit','How many full boats?',`Whole-number division gives ${v.trips} full groups.`,v);
+          const r=v.people%v.seats;
+          step(4,'check','pip','Check for a smaller group!',`The remainder is ${r}, so ${r?'one more trip is needed':'all groups are full'}.`,v);
+          if(r){
+            ++v.trips;
+            step(5,'sail','kit','One last trip!',`Add one for the final group of ${r}.`,v);
+          }
+          step(7,'end','prof','Every group is counted.',`Return ${v.trips} as the minimum number of trips.`,v,v.trips);
+        })],'ferry boat people seats decomposition division loop remainder'),
+    article('flow','Flowcharts and Pseudocode','flowcharts-and-pseudocode',
+      'Kit wants to ride the roller coaster. Return true if Kit is at least 120 cm tall. Return false otherwise.',
+      'Decision path',[['h','Height in cm',80,170]],
+      [[{h:128},true,'128 is above the line.','Example'],[{h:120},true,'At least includes the exact limit.','On the line'],[{h:119},false,'One centimetre below is too short.','Just below']],
+      [program('branch','Yes or no','Draw two exits for the question “120 cm or taller?” Only one exit can be taken. A single comparison decides.',constant,fixed,
+        ['RideGate','boolean','int h'],[
+          ['if (h >= 120) {','Compare the height to 120. The symbol >= means greater than or equal to.'],
+          ['  return true; // May ride','A boolean is either true or false. Return true and stop if the test passed.'],
+          ['}','The remaining path is for heights below 120.'],
+          ['return false; // Too short','Only a failed test can reach this instruction. Return false and stop.']
+        ],(v,step)=>{
+          step(2,'start','kit','Am I tall enough?',`Read the height of ${v.h} cm.`,v);
+          const pass=v.h>=120;
+          step(3,'check','pip','Exactly 120 counts!',`${v.h} ≥ 120 is ${pass}, so follow the ${pass?'yes':'no'} arrow.`,v);
+          if(pass)step(4,'yes','kit','I can ride!', 'Return true and stop before the other exit.',v,true);
+          else step(6,'no','prof','Let’s try another ride.', 'Return false because the height is below 120 cm.',v,false);
+        })],'height roller coaster if condition boolean branch flowchart'),
+    article('solve','Flowchart Problem-Solving','flowchart-problem-solving',
+      'Light a staircase with n rows. Row 1 has one star, row 2 has two and each new row adds one more star. How many stars do we need in total?',
+      'Stars in each row',[['n','Number of rows',0,6]],
+      [[{n:4},10,'The four rows use 1 + 2 + 3 + 4 stars.','Example'],[{n:0},0,'No rows need no stars.','Empty'],[{n:1},1,'The first row is also the last.','One row'],[{n:6},21,'The last row adds six to fifteen.','Six rows']],
+      [program('count','Add each row','Keep a running sum, a number that remembers the total so far. Add each row once.','O(n) time. We add exactly n rows and check the loop n + 1 times.',fixed,
+        ['StairRows','int','int n'],[
+          ['int row = 1; // First row','Start at row 1 because it has one star.'],
+          ['int sum = 0;','Before the first row is lit, the total is zero.'],
+          ['while (row <= n) {','Keep going while the row is smaller than or equal to n. Equality lets the last row run.'],
+          ['  sum += row; // Light one row','The symbol += adds the value on the right to the old sum and stores the new total.'],
+          ['  row++;','Move to the next row by increasing row by one.'],
+          ['}','Go back and test the new row number.'],
+          ['return sum;','The loop has ended. Return the total stars lit.']
+        ],(v,step)=>{
+          Object.assign(v,{row:null,sum:null});
+          step(2,'start','kit','How many stars will we need?',`The staircase has ${v.n} row${v.n===1?'':'s'}.`,v);
+          v.row=1;
+          step(3,'start','prof','Start at the first row.', 'Set row to 1.',v);
+          v.sum=0;
+          step(4,'start','pip','Nothing is lit yet.', 'Set sum to 0 before adding any stars.',v);
+          for(;;){
+            step(5,'check','kit','Is there another row?',`${v.row} ≤ ${v.n} is ${v.row<=v.n} — ${v.row<=v.n?'light this row':'stop here'}.`,v);
+            if(v.row>v.n)break;
+            const old=v.sum;
+            v.sum+=v.row;
+            step(6,'add','prof',`Light row ${v.row}!`,`Add ${v.row} to ${old} to get ${v.sum} star${v.sum===1?'':'s'}.`,v);
+            ++v.row;
+            step(7,'advance','kit','Let’s move up one.',`Set row to ${v.row} and keep sum at ${v.sum}.`,v);
+          }
+          step(9,'end','pip','Every row counted!',`Return ${v.sum} as the total.`,v,v.sum);
+        }),
+        program('pair','Pair the stairs','Imagine a second upside-down staircase. Each of n paired rows has n + 1 stars. Divide the rectangle by two for one staircase. This replaces all the loop repetitions.',constant,fixed,
+        ['StairPairs','int','int n'],[
+          ['return n * (n + 1) / 2; // Half','Multiply the number of rows by the paired width, then divide by two. One of two consecutive numbers is even, so the division is exact. For this exercise n is at most 6.']
+        ],(v,step)=>{
+          step(2,'start','kit','What if we pair two sets?',`Two matching staircases make a rectangle with ${v.n} rows of ${v.n+1}.`,v);
+          const count=v.n*(v.n+1)/2;
+          step(3,'end','prof','Take half the rectangle.',`Return ${v.n} × ${v.n+1} ÷ 2 = ${count} star${count===1?'':'s'}.`,v,count);
+        })],'stairs sum stars series loop counting formula')
+  ];
+  return {labs,parse};
+})();
+if(typeof module!=='undefined')module.exports=CourseLabs;
+
+// One frame drives the entire picture, including partially loaded boats and
+// completed rows of lights. Rewinding never requires replaying earlier frames.
+const FundamentalArt = (() => {
+  const times = (n, draw) => Array.from({length:n}, (_, i) => draw(i)).join('');
+  const group = (key, markup) => `<g data-fx="${key}">${markup}</g>`;
+  const at = (x,y,markup,scale=1) => `<g transform="translate(${x} ${y}) scale(${scale})">${markup}</g>`;
+  const oval = (x,y,w,h) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#3f304e" opacity=".18"/>`;
+  const sparkle = `<path class="spark" fill="#fffbae" stroke="#ffbb31" stroke-width="1.6" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>`;
+  const label = (name, x,y, size=20, color='#fff9dd') =>
+    `<text data-fx="${name}" x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="900" text-anchor="middle"/>`;
+  const badge = (name,w,color='#22475a') => `<rect x="${-w/2}" y="-16" width="${w}" height="32" rx="13" stroke="#fff8d6" stroke-width="2.6" fill="${color}"/>${label(name,0,7)}`;
+  const gradient = (id,top,bottom) => `<linearGradient id="fa-${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
+
+  function kit(accessory='') {
+    const arms = [-1,1].map(d => at(48*d,73,
+      group(d===-1?'L':'R',`<g transform="scale(${d} 1)" stroke="#76351f" stroke-width="3.8">
+      <path d="M-5-10Q6-15 34-9V11Q-3 17-5 6" fill="#139e87"/>
+      <path d="M30-8Q37-17 44-10Q59-12 58 1Q58 15 31 11Z" fill="url(#cream)"/></g>`))).join('');
+    return group('kit',`<g class="kit">
+      <g stroke="#743720" stroke-width="4">
+        <path d="M27 94Q69 48 97 76Q101 123 42 108" fill="url(#fur)"/>
+        <path d="M87 67Q96 69 97 76Q96 94 81 100L77 92L85 92L78 82Z" fill="url(#cream)" stroke="none"/>
+        ${[-1,1].map(d=>`<g transform="scale(${d} 1)"><path d="M12 83V122H47V86Z" fill="#573e52"/><path d="M12 114Q59 105 54 128H12Z" fill="#ffecc9"/></g>`).join('')}
+      </g>${Art.puppets.kit}${arms}${accessory}</g>`);
+  }
+  const prof = () => group('prof',`<g class="prof">${Art.puppets.prof}</g>`);
+  const pip = () => group('pip',`<g class="pip">${Art.puppets.pip}</g>`);
+  const sky = `<rect width="720" height="280" fill="url(#fa-sky)"/>
+    <circle cx="495" cy="57" r="47" fill="#fffbd3" opacity=".5"/><circle cx="495" cy="57" r="35" fill="#fff4ac"/>
+    ${[[28,88,1.5],[209,64,.67],[354,39,1],[547,87,.82],[668,60,.7]].map(([x,y,s])=>at(x,y,
+      '<path d="M-56 0Q-62-15-38-17Q-36-37-14-29Q5-63 31-23Q53-23 51-10Q68-10 67 0Z" fill="#fffdf3" opacity=".85"/>',s)).join('')}
+    <path d="M0 132Q72 63 200 144Q284 55 398 133Q493 73 590 133Q682 68 720 110V280H0Z" fill="#7cbdb2"/>
+    <path d="M0 146Q124 95 301 155Q450 96 563 152Q640 113 720 118V280H0Z" fill="#acd882"/>`;
+
+  const apple = `<path d="M0-6Q-11-12-11-1Q-10 11-1 8Q10 12 11-1Q11-11 0-6Z" fill="url(#fa-red)" stroke="#9c3b34" stroke-width="1.7"/>
+    <path d="M0-6Q2-11 8-11Q7-5 0-6" fill="#57a334" stroke="#2e6f3f"/>
+    <ellipse cx="-5" cy="-3" rx="2.4" ry="1.7" fill="#ffcf9a"/>`;
+  function orchard() {
+    const tree = `<path d="M-15 0L-10-97H10L18 0Z" fill="#91633d"/>
+      <path d="M-59-70Q-105-84-65-119Q-82-154-36-157Q-10-207 29-160Q83-167 67-127Q111-97 62-66Q6-40-59-70" fill="#549e59"/>
+      <path d="M-60-95Q-90-135-46-135Q-35-176-7-155Q21-190 52-147Q96-125 50-101Q16-124-3-103Q-39-118-60-95Z" fill="#96cb58"/>
+      ${at(10,-98,apple)}${at(-38,-85,apple,.8)}${at(43,-132,apple)}`;
+    const basket = key => group(key,`
+      ${group(key+'glow',`<rect x="-62" y="-94" width="124" height="140" rx="21" fill="#fff59b" stroke="#fffbe5" stroke-width="5"/>
+        ${at(-59,-86,sparkle,1.6)}${at(58,-36,sparkle)}${at(26,-99,sparkle,.85)}`)}
+      <path d="M-55-72Q-55-82-47-82H47Q55-82 55-72L46 33H-46Z" fill="#ffe7a8" stroke="#965232" stroke-width="4"/>
+      ${times(9,i=>at((i%3-1)*30,-15-Math.floor(i/3)*24,group(key+i,apple),1.17))}
+      <g stroke="#955231" stroke-width="3"><path d="M-53-3H53L45 34H-45Z" fill="#dd8b43"/>
+        <path d="M-48 11H48M-46 23H46M-37 8L-35 28M37 8L35 28" stroke="#ffca6d"/>
+        <rect x="-58" y="-3" width="116" height="10" rx="4" fill="#fcc767"/></g>
+      ${at(0,18,badge(key+'count',62))}`);
+    return `${sky}${at(19,193,tree,1.18)}${at(694,177,tree,1.33)}
+      <path d="M0 176Q309 139 720 173V280H0Z" fill="#93c454"/>
+      <path d="M0 206Q249 164 720 192V280H0Z" fill="#f8da93"/>
+      <path d="M0 260Q133 199 222 280M485 280Q655 214 720 245V280Z" fill="#b2d45e"/>
+      ${times(13,i=>at((i*119)%675+20,262-i*9%21,'<path d="M-4 5L-8-4L0 1L5-8L5 4" fill="#77ae42"/><circle r="4.7" fill="#fff9df"/><circle r="2.1" fill="#ffc541"/>'))}
+      ${oval(76,230,55,11)}${oval(360,240,76,10)}${oval(216,244,60,10)}${oval(504,244,60,10)}
+      ${prof()}${kit()}${basket('a')}${basket('b')}${pip()}`;
+  }
+  function choose({move,face,write,show},p,{a,b,best}) {
+    const test=p==='check', side=best==null?0:best===a?-1:1;
+    move('prof',73,176,.70,test?-8:1);
+    move('pip',test?574:632,test?107:146,.74,test?-15:7);
+    move('kit',360+side*27,141,.78,test?5:side*3);
+    face(p==='end'?'joy':test?'think':'',side===-1?2:-53,side===1?-2:53);
+    for(const [i,key] of ['a','b'].entries()) {
+      const d=i*2-1, up=d===side, value=i?b:a;
+      move(key,360+d*(up?131:149),up?184:208,up?1.07:1,up?d*3:0);
+      show(key+'glow',up);
+      write(key+'count',key+' '+value);
+      for(let j=0;j<9;j++) show(key+j,j<value);
+    }
+  }
+
+  function juice() {
+    const glass = `<path d="M-10-32L-12-44L-5-50" fill="none" stroke="#bc4170" stroke-width="4"/>
+      <circle cx="12" cy="-33" r="10" fill="#fff5b2" stroke="#e97621" stroke-width="2"/>
+      <path d="M5-33H19M12-40V-26M7-38L17-28M7-28L17-38" stroke="#ffa62c" stroke-width="2.7"/>
+      <path d="M-15-34H15L11 0H-11Z" fill="#fff4d9" stroke="#99582e" stroke-width="2"/>
+      <path d="M-12-28H12L9-2H-9Z" fill="url(#fa-orange)"/><path d="M-7-24L-6-12" stroke="#fff9d8" stroke-width="3"/>`;
+    return `${sky}
+      <path d="M0 0H26V251H0ZM694 0H720V251H694Z" fill="#ba6e4a"/>
+      <path d="M0 0H720V51H0Z" fill="#733f34" opacity=".22"/>
+      ${times(12,i=>at(i*60,0,`<path d="M0 0H60V38C58 64 2 64 0 38Z" fill="${i%2?'#ff9652':'#fff1cc'}"/><path d="M0 35H60" stroke="#9c4329" stroke-width="3" opacity=".14"/>`))}
+      ${times(2,i=>at(i?673:51,175,`<path d="M0 5Q-48-45-38-67Q-11-57 0 5Q-7-73 9-83Q29-54 0 5Q23-55 44-50Q38-13 0 5" fill="#3d9b63"/>
+        <path d="M-28 0H28L20 44H-20Z" fill="#cf7147"/><circle cx="-12" cy="-10" r="16" fill="#ffad37"/><circle cx="9" cy="-12" r="15" fill="#ff852c"/>`))}
+      ${prof()}${kit()}
+      <path d="M0 183H720V280H0Z" fill="#ffc577"/><path d="M0 259H720V280H0Z" fill="#ac5832"/>
+      <path d="M0 189H720M0 255H720" stroke="#ffe0a6" stroke-width="6"/>
+      ${oval(360,221,104,11)}
+      ${group('order',`<path d="M-45-19H45V20L34 15L22 20L10 15L0 20L-10 15L-22 20L-34 15L-45 20Z" fill="#fff9e8" stroke="#8e6543" stroke-width="2"/>${label('cups',0,6,17,'#65392b')}`)}
+      <g stroke="#21525a" stroke-width="4">
+        <rect x="293" y="93" width="134" height="88" rx="16" fill="#70d6bf"/>
+        <rect x="304" y="104" width="112" height="54" rx="10" fill="#194657"/>
+        <path d="M293 169H427L446 200V218H274V200Z" fill="#3bada3"/>
+        <rect x="274" y="200" width="172" height="19" rx="6" fill="#278581"/>
+        <path d="M307 210H413" stroke-linecap="round"/>
+      </g>
+      ${label('screen',360,140,26,'#ddffac')}
+      ${times(6,i=>at(303+i*23,185,`<rect x="-9" y="-9" width="18" height="15" fill="#185967" rx="4"/>
+        ${group('key'+i,`<rect x="-9" y="-12" width="18" height="13" fill="${i<4?'#f8efcd':'#ffb74f'}" stroke="#21525a" stroke-width="1.5" rx="4"/>`)}`))}
+      ${group('tray',`${oval(0,5,131,10)}<rect x="-125" y="-3" width="250" height="12" rx="6" fill="#f3895a" stroke="#9a4429" stroke-width="3"/>
+        ${times(6,i=>group('cup'+i,glass))}`)}
+      ${group('receipt',`<path d="M-51 0H51V49L41 44L30 49L20 44L10 49L0 44L-10 49L-20 44L-30 49L-41 44L-51 49Z" fill="#fff9e8" stroke="#976943" stroke-width="2"/>
+        <circle cx="-24" cy="21" r="13" fill="#ffdb57" stroke="#d17828" stroke-width="2"/>
+        <path d="M-27 15H-23V27" fill="none" stroke="#9a5520" stroke-width="3"/>
+        ${label('due',16,30,24,'#65392b')}${at(56,14,sparkle)}`)}
+      ${pip()}`;
+  }
+  function ring({move,face,write},p,{cups,cost,total}) {
+    const typing=p==='load'||p==='process', ready=total!=null, taken=p==='end';
+    move('prof',121,143,.73,typing?6:0);
+    move('kit',typing?480:529,133,.73,typing?-6:4);
+    face(taken?'joy':typing?'think':'',typing?0:-41,taken?-26:48);
+    move('pip',ready?614:626,ready?110:143,.71,typing?-14:6);
+    move('order',p==='start'?222:360,p==='start'?137:76,1,p==='start'?-8:0);
+    write('cups',cups+(cups===1?' cup':' cups'));
+    write('screen',ready?total:p==='start'?'0':cost==null?cups+' × 2':cost+' + 1');
+    for(let i=0;i<6;i++) move('key'+i,0,typing&&i===(p==='load'?5:4)?5:0);
+    move('tray',taken?570:149,241);
+    for(let i=0;i<6;i++) move('cup'+i,(i-(cups-1)/2)*39,-3,1,0,i<cups);
+    move('receipt',360,210,ready?1:0.01,0,ready);
+    write('due',total??'');
+  }
+
+  function ferry() {
+    const dock = `<g stroke="#83482e" stroke-width="3"><rect x="21" y="217" width="17" height="39" rx="4" fill="#bc7246"/>
+      <rect x="134" y="217" width="17" height="39" rx="4" fill="#bc7246"/>
+      <path d="M0 146H149L164 213H0" fill="#ffd28d"/>
+      <path d="M0 166H153M0 190H159" stroke="#d18e63"/>
+      <path d="M0 213H164V231H0" fill="#db8648"/></g>`;
+    const chick = i => `<path d="M-6 0H-2M2 0H6" stroke="#bf5525" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-13-12Q-13-25-3-25L-4-29L1-26L4-29L5-25Q14-23 13-10Q13-2 1-2Q-14-2-13-12Z" fill="${['#ffdf5d','#fca994','#ffefc0','#aee4fc'][i%4]}" stroke="#794427" stroke-width="2"/>
+      <circle cx="-5" cy="-15" r="1.9" fill="#382539"/><circle cx="5" cy="-15" r="1.9" fill="#382539"/>
+      <path d="M-4-11L0-13L4-11L0-8Z" fill="#e76a2d"/>`;
+    const cap=`<path d="M-42-43Q-72-88-31-84Q0-101 30-84Q73-89 42-43Z" fill="#fff5e7" stroke="#183b5e" stroke-width="4"/>
+      <path d="M-42-55H42Q38-30 0-35Q-38-30-42-55" fill="#18415e"/><circle cx="0" cy="-66" r="10" fill="#ffc45b"/>`;
+    return `${sky}<path d="M0 140Q260 137 720 141V280H0Z" fill="url(#fa-lake)"/>
+      ${times(36,i=>at(19+(i*137)%687,154+(i*83)%122,`<path d="M-11 0H10" stroke="#ccfcf3" stroke-width="3" opacity=".48" stroke-linecap="round"/>`))}
+      ${at(335,129,`<path d="M0 0V-62L37 0Z" fill="#ff9676"/><path d="M-5-6H-28L-5-48Z" fill="#fffef2"/>
+        <path d="M-39 4H43L29 17H-26Z" fill="#557993"/>`,.75)}
+      ${dock}<g transform="translate(720) scale(-1 1)">${dock}</g>
+      ${prof()}${pip()}
+      ${group('ferry',`
+        ${oval(0,42,115,10)}
+        <g stroke="#384456" stroke-width="3">
+          <path d="M-99 10V-29H-42V10" fill="#53c0ae"/>
+          <path d="M-30 0V-63M80 0V-63" stroke="#b26932" stroke-width="5"/>
+          <path d="M-48-53L-33-73H82L99-53Z" fill="#c95342"/>
+          ${times(5,i=>at(i*29-33,-53,`<path d="M-14 0H14Q14 18 0 15Q-14 18-14 0Z" fill="${i%2?'#fff9cb':'#ff8767'}" stroke-width="2"/>`))}
+          ${times(4,i=>group('seat'+i,'<rect x="-13" y="-26" width="26" height="33" rx="6" fill="#fff4bf" stroke-width="2"/>'))}
+        </g>
+        ${kit(cap)}
+        <g stroke="#273e5a" stroke-width="3">
+          <path d="M-117 0H116Q104 42 72 42H-73Q-100 40-117 0" fill="#e96f4b"/>
+          <path d="M-108 16H109L102 26H-102Z" fill="#fff9ed" stroke="none"/>
+          <rect x="-121" y="-4" width="242" height="10" rx="4" fill="#ffa757"/>
+          <circle cx="-69" cy="21" r="14" fill="#fff9ed"/><circle cx="-69" cy="21" r="7" fill="#dd6546"/>
+          <circle cx="70" cy="21" r="10" fill="#5ebbd5"/>
+        </g>${at(0,22,badge('trips',87))}`)}
+      ${times(12,i=>group('passenger'+i,chick(i)))}
+      ${group('wake',`<path d="M-46 0Q-32-11-18 0Q-3-11 10 0Q20-6 29 0" stroke="#e1ffff" stroke-width="5" fill="none"/>
+        <circle cx="-31" cy="-17" r="4" fill="#e1ffff"/><circle cx="-48" cy="-8" r="3" fill="#e1ffff"/>`)}
+      ${at(82,245,badge('wait',61))}${at(638,245,badge('land',61))}`;
+  }
+  function cross({move,write,face},p,v) {
+    const {people,seats}=v, trips=v.trips??0, shortcut=!('left' in v);
+    // The division shortcut groups full boats in one calculation.
+    const moved=shortcut?Math.min(people,trips*seats):people-(v.left??people);
+    const board=p==='board'&&!shortcut, sail=p==='sail';
+    const landed=board?trips*seats:sail?Math.max(0,trips-1)*seats:moved;
+    const right=sail||(people>0&&moved===people&&!board);
+    const x=right?431:289, y=193;
+    const seat=i=>(i-(seats-1)/2)*29+25;
+    move('prof',306,69,.54,right?5:-6);
+    move('pip',612,95,.65,sail?10:-8);
+    move('ferry',x,y);
+    move('kit',-76,-43,.355,sail?7:0);
+    face(p==='end'?'joy':p==='check'?'think':'',sail?-16:-45,board?-14:42);
+    for(let i=0;i<4;i++) move('seat'+i,seat(i),0,1,0,i<seats);
+    for(let i=0;i<12;i++) {
+      const aboard=i>=landed&&i<moved;
+      const px=aboard?x+seat(i-landed):(i<landed?584:25)+(i%4)*36;
+      const py=aboard?y-2:151+Math.floor(i/4)*30;
+      move('passenger'+i,px,py,aboard?.91:1,0,i<people);
+    }
+    move('wake',x-103,y+38,1,0,sail);
+    write('wait',!shortcut&&v.left==null?'–':people-moved);
+    write('land',landed);
+    write('trips',v.trips==null?'–':trips+(trips===1?' trip':' trips'));
+  }
+
+  function park() {
+    return `${sky}
+      ${at(133,119,`<g stroke="#9a6373" fill="none">
+        <path d="M-33 89L0 0L33 89" stroke-width="7"/>
+        <circle r="75" stroke-width="6"/><circle r="63" stroke-width="3"/>
+        ${times(10,i=>`<g transform="rotate(${i*36})"><path d="M0 0V-75" stroke-width="3"/>
+          <g transform="translate(0 -75) rotate(${-i*36})"><rect x="-13" y="-4" width="26" height="22" rx="8" fill="${['#f29072','#ffd96f','#95dbcd'][i%3]}" stroke-width="2"/>
+          <path d="M-9 0H9V8H-9Z" fill="#fffae7" stroke="none"/></g></g>`)}
+        <circle r="14" fill="#ffd463" stroke-width="3"/></g>`)}
+      <g fill="none" stroke="#8c7790">
+        ${times(10,i=>`<path d="M${474+i*28} 200V${143-76*Math.sin(i*.32)}" stroke-width="4"/>`)}
+        <path d="M430 146C562 196 515-17 646 72Q686 105 732 107" stroke="#c96161" stroke-width="13"/>
+        <path d="M430 146C562 196 515-17 646 72Q686 105 732 107" stroke="#fff0a6" stroke-width="5" stroke-dasharray="6 8"/>
+      </g>
+      <path d="M0 192Q160 171 355 195Q602 174 720 187V280H0Z" fill="#95c557"/>
+      <path d="M70 280L312 182H488L717 280Z" fill="#fadd9d"/>
+      ${oval(95,237,62,10)}${prof()}
+      <path d="M420 248H444V40Q431 20 420 40Z" fill="#ffea9e" stroke="#905129" stroke-width="4"/>
+      ${times(18,i=>`<path d="M421 ${248-(i+1)*11}h${(i+1)%5?9:17}" stroke="#985535" stroke-width="2.5"/>`)}
+      <path d="M285 116H444" stroke="#ae4550" stroke-width="3" stroke-dasharray="8 5"/>
+      ${at(465,116,'<rect x="-31" y="-14" width="62" height="28" rx="12" fill="#a63d4d"/><text y="7" font-size="19" text-anchor="middle" font-weight="900" fill="#fff8db">120</text>')}
+      <path d="M412 248H451" stroke="#905129" stroke-width="8" stroke-linecap="round"/>
+      <g stroke="#783d38" stroke-width="3.5">
+        ${times(2,i=>at(509+165*i,225,`
+          <rect x="-11" y="-77" width="22" height="79" rx="5" fill="#fff6d7"/>
+          <path d="M-10-61L10-71V-58L-10-48ZM-10-35L10-45V-32L-10-22ZM-10-9L10-19V-6L-9 0Z" stroke="none" fill="#da5b52"/>
+          <circle cy="-80" r="14" fill="#ffcd46"/>`))}
+        ${at(665,170,group('gate',`<rect x="-145" y="-6" width="149" height="13" rx="6" fill="#fff2cf"/>
+          ${times(5,i=>`<path d="M${-135+27*i}-4h12l-5 9h-12Z" fill="#e57965" stroke="none"/>`)}`))}
+      </g>
+      ${group('arrow',`<path d="M0 0H55L42-13M55 0L42 13" fill="none" stroke="#187457" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`)}
+      ${group('shade',oval(0,0,67,10))}${kit()}
+      ${group('height',`<path d="M0 0h109" fill="none" stroke="#17666b" stroke-width="2.5"/>${at(-1,0,badge('cm',94))}`)}
+      ${pip()}`;
+  }
+  function measure({move,face,write},p,{h}) {
+    const yes=p==='yes',no=p==='no', test=p==='check', done=yes||no;
+    const x=yes?584:no?209:test?350:306, scale=h*1.1/217;
+    move('kit',x,248-scale*128,scale);
+    move('shade',x,248,scale);
+    move('prof',73,183,.70,no?-8:0);
+    move('pip',yes?481:578,yes?74:106,.57,done?9:-5);
+    face(yes?'joy':test?'think':'',no?17:-42,yes?-34:48);
+    move('gate',0,0,1,yes?88:0);
+    move('height',311,248-h*1.1,1,0,test);
+    move('arrow',yes?455:332,208,1,no?180:0,done);
+    write('cm',h+' cm');
+  }
+
+  function lights() {
+    const star='M0-13L4-5L13-4L7 3L8 11L0 7L-8 11L-7 3L-13-4L-4-5Z';
+    const bright=`<circle r="23" fill="url(#fa-shine)"/><path d="${star}" fill="#ffe877" stroke="#ffb22f" stroke-width="2"/><path d="M0-9L2-3L-4-1Z" fill="#fffde9"/>`;
+    return `<rect width="720" height="280" fill="url(#fa-night)"/>
+      <path d="M457 17Q426 61 481 68A34 34 0 1 1 457 17" fill="#fff4bd"/>
+      ${times(65,i=>at((i*159+103)%717,(i*49+7)%198,i%7?'<circle r="1.9" fill="#fff9df"/>':sparkle,.4+(i%5)*.15))}
+      <path d="M0 204L71 114L182 217L317 117L384 204L510 119L558 163L661 105L720 144V280H0Z" fill="#4b467f"/>
+      <path d="M0 226Q278 147 720 225V280H0Z" fill="#343063"/>
+      ${times(18,i=>at(37*i,228,`<path d="M-19 0L-10-16L-16-16L-5-35H-10L0-58L10-35H6L15-16H10L19 0" fill="#292752"/>`,.5+i%5*.17))}
+      <path d="M0 232Q153 197 301 238Q586 200 720 217V280H0Z" fill="#272349"/>
+      <path d="M94 250Q316 218 633 246Q469 268 94 250" fill="#46417e"/>
+      ${at(622,199,`<path d="M-14 0V55H14V0Z" stroke="#7b432d" stroke-width="4" fill="#c97843"/>
+        <rect x="-50" y="-34" width="100" height="69" rx="19" fill="#884734" stroke="#ffc062" stroke-width="4"/>
+        ${label('sum',0,19,34)}${at(0,-32,bright,1.35)}`)}
+      ${oval(83,246,65,11)}${prof()}${pip()}
+      ${times(6,i=>group('row'+i,`
+        <rect x="-17" y="-15" width="${35*i+34}" height="30" rx="8" fill="#494989" stroke="#a69ff1" stroke-width="2"/>
+        ${times(i+1,j=>at(j*35,0,`<path d="${star}" fill="#272551" stroke="#8981d6" stroke-width="1.7"/>${group('light'+i+j,bright)}`))}
+        ${group('mirror'+i,times(6-i,j=>at(35*(i+j+1),0,group("ghost"+i+j,`<path d="${star}" fill="#95e6f3" stroke="#6baacf" stroke-width="2"/>`))))}`))}
+      ${group('step',`<rect x="-46" y="-3" width="92" height="9" rx="4" fill="#a08aec" stroke="#e8d6ff" stroke-width="2"/>`)}
+      ${kit()}${group('wand',`<path d="M0 0L35-20" stroke="#fff2bd" stroke-width="5" stroke-linecap="round"/>${at(35,-20,sparkle)}`)}
+    `;
+  }
+  function lightRows({move,face,write},p,v,result) {
+    const formula=!('row' in v), {n}=v, last=p==='end', sum=v.sum??result;
+    const row=Math.max(1,Math.min(v.row??1,n)), y=231-32*(row-1);
+    const adding=p==='add', level=p==='start'&&v.row==null?0:row;
+    const x=level===0?216:313, fy=level===0?188:y-19;
+    move('kit',x,fy,.47,adding?5:0);
+    move('step',x,fy+60);
+    move('prof',76,185,.77,adding?6:-3);
+    move('pip',642,last?97:111,.74,last?12:-6);
+    move('wand',x+46,fy+34,adding?1.15:.78,adding?6:-20,n>0);
+    face(last?'joy':p==='check'?'think':'',adding?-45:-60,0);
+    write('sum',sum??'–');
+    for(let i=0;i<6;i++) {
+      move('row'+i,formula?299:395,231-32*i,1,0,i<n);
+      move('mirror'+i,last?35:0,last?-24:0,1,0,formula&&!last);
+      for(let j=0;j<6-i;j++) {
+        const ghost='ghost'+i+j;
+        move(ghost,0,0,1,0,i+j<n);
+      }
+      for(let j=0;j<=i;j++) {
+        const lit=formula||sum>=(i+1)*(i+2)/2;
+        move('light'+i+j,0,0,lit?1:0,0,lit);
+      }
+    }
+  }
+
+  const scenes={myth:orchard,computer:juice,thinking:ferry,flow:park,solve:lights};
+  const paint={myth:choose,computer:ring,thinking:cross,flow:measure,solve:lightRows};
+  function scene(id) {
+    return `<svg class="fundScene" viewBox="0 0 720 280" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        ${gradient('sky','#88d8eb','#fdf4cc')}${gradient('red','#ff9577','#dc3839')}
+        ${gradient('orange','#ffcc4d','#f78c20')}${gradient('lake','#69daca','#4487cf')}
+        ${gradient('night','#232659','#a787e8')}
+        <radialGradient id="fa-shine"><stop stop-color="#ffdd63" stop-opacity=".93"/><stop offset="1" stop-color="#ffdf80" stop-opacity="0"/></radialGradient>
+      </defs>
+      <style>
+        .fundScene [data-fx]{transform-box:view-box;transform-origin:0 0}
+        .fundScene[data-mood="joy"] .kit .joy,.fundScene[data-mood="think"] .kit .hmm{opacity:1}
+        .fundScene[data-mood="joy"] .kit .blink,.fundScene[data-mood="think"] .kit .smile{visibility:hidden}
+        .fundScene[data-mood="think"] .kit .head{transform:rotate(-6deg)}
+        .fundScene[data-mood="joy"] .kit .head{transform:translateY(-4px) rotate(4deg)}
+        @media (prefers-reduced-motion:no-preference){
+          .fundScene[data-motion="on"] [data-fx]{transition:transform .45s cubic-bezier(.22,.66,.26,1),opacity .3s ease}
+        }
+        @media (prefers-reduced-motion:reduce){
+          .fundScene *{animation:none!important;transition:none!important}
+        }
+      </style>
+      ${scenes[id]()}
+    </svg>`;
+  }
+  function update(root,id,frame,previous) {
+    const svg=root.querySelector('.fundScene');
+    const get=key=>root.querySelector(`[data-fx="${key}"]`);
+    const show=(key,visible)=>{get(key).style.opacity=visible?'1':'0';};
+    const write=(key,value)=>{get(key).textContent=value;};
+    function move(key,x,y,scale=1,angle=0,visible=true) {
+      const el=get(key);
+      el.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
+      el.style.opacity=visible?'1':'0';
+    }
+    function face(mood,left,right) {
+      svg.setAttribute('data-mood',mood);
+      move('L',0,0,1,left);
+      move('R',0,0,1,right);
+    }
+    svg.setAttribute('data-motion',previous?'on':'off');
+    paint[id]({move,face,show,write},frame.phase,frame.vars,frame.result);
+  }
+  return {scene,update};
+})();
+
+const Diagrams = (() => {
+  const safe = value => escapeHTML(String(value));
+  const many = (count, item) => Array.from({length:count}, (_, i) => item(i)).join('');
+  const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+  const hot = active => active ? ' lab-hot' : '';
+  const map = (label, content) =>
+    `<div class="lab-map" role="img" aria-label="${safe(label)}">${content}</div>`;
+  const tile = (title, value, active, picture = '') =>
+    `<div class="lab-tile${hot(active)}"><span>${safe(title)}</span><strong>${safe(value ?? '—')}</strong>${picture}</div>`;
+  const sign = (text, active = false) =>
+    `<span class="lab-sign${hot(active)}">${safe(text)}</span>`;
+
+  function compare({vars:{a,b,best}, line}){
+    const apples = n => `<div class="lab-apples">${many(n, () => '<i></i>')}</div>`;
+    const verdict = line < 4 ? '?' : b > a ? '<' : b === a ? '=' : '>';
+    const chosen = line === 3 || (line === 7 && b <= a) ? 'A' : line >= 5 ? 'B' : '';
+    return map(`Basket A holds ${a}. Basket B holds ${b}. ${best === null ? 'Compare the counts.' : `The saved count is ${best}.`}`,
+      tile('a', a, line <= 2 || line === 4 || chosen === 'A', apples(a))
+      + sign(verdict, line === 4)
+      + tile('b', b, line <= 2 || line === 4 || chosen === 'B', apples(b))
+      + sign('→')
+      + tile('best', best, line === 3 || line >= 5, apples(best ?? 0)));
+  }
+
+  function bill({vars:{cups,unit,cost,total}, line}){
+    const label = `${plural(cups,'cup')}. ${unit === null ? '' : `${unit} coins each.`} `
+      + `${cost === null ? '' : `Juice costs ${cost} coins.`} ${total === null ? '' : `With one tray, ${total} coins.`}`;
+    return map(label, tile('cups', cups, line === 2)
+      + sign('×', line === 4)
+      + tile('unit', unit, line === 3)
+      + sign('=', line === 4)
+      + tile('cost', cost, line === 4)
+      + sign('+1 →', line === 5)
+      + tile('total', total, line >= 5));
+  }
+
+  // Give each passenger one position. The hulls group seats, including empty
+  // seats on a partial crossing. A boarded group stays gold until trips++.
+  function ferry({vars:{people,seats,left,trips}, line}, divide){
+    const counted = Math.min(people, (trips ?? 0) * seats);
+    const aboard = !divide && line === 6 ? people - left - counted : 0;
+    const waiting = people - counted - aboard;
+    const groups = Math.ceil(people / seats);
+    const label = line === 2 ? `${people} waiting · ${plural(seats,'seat')} each`
+      : divide && line === 3 ? plural(trips, 'full boat')
+      : divide && line === 4 ? `${waiting} left over`
+      : aboard ? `${aboard} aboard · ${waiting} waiting`
+      : `${counted} across · ${waiting} waiting`;
+    const boats = many(groups, g => {
+      const first = g * seats;
+      const shade = first < counted ? 'lab-across' : first < counted + aboard ? 'lab-aboard' : 'lab-dock';
+      const checking = line === (divide ? 4 : 5) && first >= counted;
+      const width = seats * 14;
+      const x = g * (width + 4);
+      return `<g class="${shade}${hot(checking)}" transform="translate(${x} 0)">
+        ${many(seats, i => {
+          const cx = 7 + 14 * i;
+          return first + i >= people ?
+            `<circle cx="${cx}" cy="14" r="4" fill="none" stroke="currentColor" stroke-dasharray="2 2"/>` :
+            `<circle cx="${cx}" cy="6" r="4"/><path d="M${cx-5} 19v-3a5 5 0 0 1 10 0v3Z"/>`;
+        })}
+        <path d="M1 22H${width-1}l-3 5H4Z" fill="${shade === 'lab-dock' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </g>`;
+    });
+    const picture = groups ?
+      `<svg viewBox="0 0 ${groups * (14 * seats + 4) - 4} 30">${boats}</svg>` :
+      '<span class="lab-empty">Empty dock</span>';
+    return map(`${label}. ${trips === null ? 'Trips not counted yet.' : plural(trips,'trip') + ' counted.'}`,
+      `<div class="lab-boats">${picture}<span class="${hot([2,3,5,6].includes(line) || (divide && line === 4))}">${safe(label)}</span></div>`
+      + tile('trips',trips,divide ? [3,5,7].includes(line) : [4,7,9].includes(line)));
+  }
+
+  function branch({vars:{h}, line}){
+    const pass = h >= 120;
+    const checked = line !== 2;
+    const exit = yes => {
+      const cy = yes ? 19 : 63;
+      const path = checked && pass === yes;
+      return `<g class="lab-exit${hot(path)}">
+        <path d="M${yes ? '156 22' : '156 60'}H180V${cy}H225m-5 -4 5 4 -5 4" />
+        <text x="199" y="${cy-5}">${yes ? 'Yes' : 'No'}</text>
+        <g class="lab-node${hot(path && line !== 3)}">
+          <rect x="228" y="${cy-14}" width="63" height="28" rx="14"/>
+          <text x="259" y="${cy+5}">${yes}</text>
+        </g>
+      </g>`;
+    };
+    return map(`Input height ${h} cm. Is h at least 120? ${checked ? `Follow the ${pass ? 'Yes' : 'No'} arrow to ${pass}.` : 'Choose an exit.'}`,
+      `<svg class="lab-flow" viewBox="0 0 294 82">
+        <g class="lab-node${hot(!checked)}">
+          <path d="M10 25H72L64 57H2Z"/>
+          <text x="37" y="46">h = ${h}</text>
+        </g>
+        <path class="lab-feed" d="M71 41H88m-5 -4 5 4 -5 4"/>
+        <g class="lab-node${hot(line === 3)}">
+          <path d="M90 41L134 4L178 41L134 78Z"/>
+          <text x="134" y="46">h ≥ 120</text>
+        </g>
+        ${exit(true)}${exit(false)}
+      </svg>`);
+  }
+  function stairs({vars:{n,row,sum},line,result}, pair){
+    const finished = pair ? line === 3 : line === 9;
+    const lit = pair ? n : row == null ? 0 : row - (line === 6 ? 0 : 1);
+    const width = n + Number(pair);
+    const stars = many(n, i => {
+      const r = i + 1;
+      const current = r === row && !finished;
+      const star = (j, copy) => {
+        const shade = copy ? 'lab-copy' : r <= lit ? 'lab-lit' : current ? 'lab-next' : 'lab-off';
+        return `<path class="${shade}" transform="translate(${14*j} 0)" d="M7 1l1.9 3.9 4.3.6-3.1 3 .7 4.3L7 10.7l-3.8 2.1.7-4.3-3.1-3 4.3-.6Z"/>`;
+      };
+      return `<g transform="translate(0 ${14*i})" class="${hot(current)}">
+        ${current ? '<path class="lab-row" d="M0 2l6 5-6 5Z"/>' : ''}
+        <g transform="translate(8 0)">
+          ${many(r, j => star(j,false))}
+          ${pair ? many(width-r, j => star(j+r,true)) : ''}
+        </g>
+      </g>`;
+    });
+    const picture = n ?
+      `<svg class="lab-stairs${pair && finished ? ' lab-half' : ''}" viewBox="0 0 ${width*14+8} ${n*14}">${stars}</svg>` :
+      '<span class="lab-empty">No rows</span>';
+    if(pair){
+      const expression = `${n} × ${n+1}${finished ? ' ÷ 2' : ''}`;
+      const label = finished ? 'One staircase' : 'Paired rows';
+      return map(`${n} rows of ${n+1} positions. ${finished ? `One staircase has ${result} stars.` : 'Two staircases fill a rectangle.'}`,
+        picture + tile(label,expression,!finished) + sign('→') + tile('stars',result,finished));
+    }
+    const test = line === 5 ? `${row} ≤ ${n}?` : `n = ${n}`;
+    return map(`${n} rows. ${lit} lit. ${row == null ? '' : `Row ${row}.`} ${sum == null ? '' : plural(sum,'star') + ' counted.'}`,
+      picture + sign(test,line === 5 || line === 2) + tile('row',row,[3,5,7].includes(line))
+      + tile('sum',sum,[4,6,9].includes(line)));
+  }
+
+  function draw(lab,method,frame){
+    switch(lab.id){
+      case 'myth': return compare(frame);
+      case 'computer': return bill(frame);
+      case 'thinking': return ferry(frame,method.id === 'divide');
+      case 'flow': return branch(frame);
+      case 'solve': return stairs(frame,method.id === 'pair');
+      default: return '';
+    }
+  }
+
+  // Frame line numbers match the displayed Java, including setup steps
+  // that share a phase. Replaying a frame needs no previous animation state.
+  function bridge(lab,method,frame){
+    const {line,vars:v} = frame;
+    const describe = {
+      compare: () => ({
+        2: ['Kit counting the two baskets','solve(a, b)'],
+        3: ['remembering the count in A','best = a'],
+        4: [v.b === v.a ? 'checking if a tie beats A' : 'asking if basket B holds more','b > best'],
+        5: ['switching the choice to basket B','best = b'],
+        7: [`reporting ${plural(v.best,'apple')} from ${v.b > v.a ? 'B' : 'A'}`,'return best']
+      }),
+      bill: () => ({
+        2: [`ordering ${plural(v.cups,'cup')} of juice`,'solve(cups)'],
+        3: ['reading the price for one cup','unit = 2'],
+        4: ['pricing all the cups together','cost = cups * unit'],
+        5: ['adding one coin for the shared tray','total = cost + 1'],
+        6: [`handing Kit a bill for ${v.total} coins`,'return total']
+      }),
+      cross: () => ({
+        2: ['checking the crowd and the ferry size','solve(people, seats)'],
+        3: ['counting everyone on the dock','left = people'],
+        4: ['starting a fresh trip tally','trips = 0'],
+        5: [`checking the dock with ${plural(v.left,'rider')} waiting`,'left > 0'],
+        6: [`boarding ${plural(v.people - v.trips * v.seats - v.left,'rider')}`,'left = Math.max(0, left - seats)'],
+        7: [`ticking off crossing ${v.trips}`,'trips++'],
+        9: [`reporting ${plural(v.trips,'loaded trip')}`,'return trips']
+      }),
+      divide: () => ({
+        2: ['planning how to group the crowd','solve(people, seats)'],
+        3: ['counting only full boats','trips = people / seats'],
+        4: ['checking for riders outside the full groups','people % seats != 0'],
+        5: ['counting one last partly filled boat','trips++'],
+        7: [`announcing ${plural(v.trips,'trip')} in all`,'return trips']
+      }),
+      branch: () => ({
+        2: [`measuring Kit at ${v.h} cm`,'solve(h)'],
+        3: ['checking if Kit reaches the 120 cm line','h >= 120'],
+        4: ['opening the ride gate','return true'],
+        6: ['keeping the gate closed','return false']
+      }),
+      count: () => ({
+        2: [`planning lights for ${plural(v.n,'row')}`,'solve(n)'],
+        3: ['putting the marker at row 1','row = 1'],
+        4: ['starting with no stars lit','sum = 0'],
+        5: [`checking whether row ${v.row} exists`,'row <= n'],
+        6: [`lighting ${plural(v.row,'star')} on row ${v.row}`,'sum += row'],
+        7: [`moving the marker to number ${v.row}`,'row++'],
+        9: [`reporting ${plural(v.sum,'lit star')}`,'return sum']
+      }),
+      pair: () => ({
+        2: ['planning a matching set of stairs','solve(n)'],
+        3: ['taking half the stars in the rectangle','return n * (n + 1) / 2']
+      })
+    };
+    const [story,code] = describe[method.id]()[line];
+    return `In the story this was ${safe(story)}, in the code it is <code>${safe(code)}</code>.`;
+  }
+  return {draw,bridge};
+})();
+
+'use strict';
+
+const Study = (() => {
+  // Keep the learner's attempts across tab changes, independently for each lesson.
+  const attempts = new Map();
+  let active;
+  const safe = value => escapeHTML(String(value)).replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const card = (title, body, wide = false) => `<article class="card prose study${wide ? ' wide' : ''}">
+    <h2>${safe(title)}</h2>${body}</article>`;
+  const list = (items, tag = 'ul') => `<${tag}>${items.map(text => `<li>${safe(text)}</li>`).join('')}</${tag}>`;
+  const coach = (who, text) => `<div class="study-coach"><span aria-hidden="true">${Art.avatar(who)}</span><p>${safe(text)}</p></div>`;
+  const go = (view, name) => `<button class="btn" data-go="${view}">${name} ${icon('arrow')}</button>`;
+  const replay = (index, text) => `<button class="link study-jump" data-step="${index}" aria-label="Watch step ${index+1}">${icon('play')} ${text}</button>`;
+  const value = x => {
+    if (x == null) return '<span class="study-empty">—</span>';
+    if (Array.isArray(x)) return `[${x.map(value).join(', ')}]`;
+    return safe(x === '' ? '""' : x);
+  };
+
+  function approaches({lab, method}) {
+    return lab.methods.map(m => `<section class="study-method">
+      <h3>${safe(m.name)}${m.id === method.id ? ' <small>Selected</small>' : ''}</h3>
+      <p>${safe(m.idea)}</p>
+      <p><b>Time</b> · ${safe(m.time)}<br><b>Space</b> · ${safe(m.space)}</p>
+      <button class="btn" data-run="${safe(m.id)}">${icon('play')} Watch ${safe(m.name)}</button>
+    </section>`).join('');
+  }
+
+  function explain(state) {
+    const {lab, method, frames} = state;
+    const concept = lab.level === 'Concept';
+    const first = new Map();
+    frames.forEach(({line}, i) => { if (!first.has(line)) first.set(line, i); });
+    const source = /^https?:\/\//i.test(lab.url) ?
+      `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? 'Original article' : 'Original question'} ${icon('external')}</a>` : '';
+    return card('What do we need to do?', `<p>${safe(lab.task)}</p>${source}
+      ${concept ? '<p>The article explains the topic on the sheet. We created this practice activity to help you try the idea in Java.</p>' : ''}
+      <h3>How to think about it${baseMethod(lab)}</h3>${list(lab.notes.think, 'ol')}`)
+      + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
+        ${lab.examples.map(e => `<div class="study-example">
+          <div><b>Input</b> <code>${safe(e.input)}</code></div>
+          <div><b>Output</b> <code>${safe(e.output)}</code></div>
+          <p>${safe(e.why)}</p></div>`).join('')}`)
+      + card(lab.methods.length > 1 ? 'Compare the approaches' : 'How it works',
+        `<p>Time tells us how the work grows as the input gets bigger. Space tells us how much extra memory we need.</p>
+         <div class="study-split">${approaches(state)}</div>`, true)
+      + card(`Java · ${method.name}`, `<pre class="study-source"><code>${method.lines.map(l => safe(l.code)).join('\n')}</code></pre>
+        ${coach('kit', 'Which line will run next? Try predicting it before you press Next step.')}
+        ${go('watch', 'Back to the animation')}`)
+      + card('Line by line', `<p>Use the play buttons to see the first time each line runs with your input.</p>
+        <ol class="lineGuide">${method.lines.map(({code, why}, i) => `<li>
+          <code>${safe(code)}</code><p>${safe(why)}</p>
+          ${first.has(i+1) ? replay(first.get(i+1), `Step ${first.get(i+1)+1}`) : ''}</li>`).join('')}</ol>`);
+  }
+
+  function dry({method, frames, pos}) {
+    const keys = [...new Set(frames.flatMap(frame => Object.keys(frame.vars)))];
+    return card(`Dry run · ${method.name}`, `<p>A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
+      <div class="scrollTable study-trace" tabindex="0" role="region" aria-label="Dry run for your input">
+      <table><thead><tr><th scope="col">Step</th><th scope="col">Line</th>
+        ${keys.map(k => `<th scope="col">${safe(k)}</th>`).join('')}<th scope="col">Output</th><th scope="col">What happened?</th>
+      </tr></thead><tbody>${frames.map((f, i) => `<tr${i === pos ? ' class="here" aria-current="step"' : ''}>
+        <th scope="row">${replay(i, i+1)}</th><td>${safe(f.line)}</td>
+        ${keys.map(k => `<td>${value(f.vars[k])}</td>`).join('')}
+        <td>${value(f.result)}</td><td>${safe(f.note)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="study-row">${go('watch', 'Back to the animation')} ${go('quiz', 'Try the quiz')}</div>`, true);
+  }
+
+  function memory({method, frames, pos}) {
+    const frame = frames[pos];
+    const boxes = Object.entries(frame.vars).map(([name, x]) => `<div>
+      <dt>${safe(name)}</dt><dd>${Array.isArray(x) && x.length ? x.map((item,i) =>
+        `<span><small>[${i}]</small>${value(item)}</span>`).join('') : `<span>${value(x)}</span>`}</dd>
+    </div>`).join('');
+    return `<p>Each box holds a value. A dash means the variable has no value yet.</p>
+      <b>${safe(method.name)} · Step ${pos+1} of ${frames.length}</b>
+      <dl class="study-boxes">${boxes}</dl>
+      <code>${safe(method.lines[frame.line-1].code)}</code>
+      <p>${safe(frame.note)}</p>${replay(pos, 'Watch this step')}`;
+  }
+
+  // The plan follows the first method even when the learner compares alternatives.
+  const baseMethod = lab => lab.methods.length > 1 ? ` · ${safe(lab.methods[0].name)}` : '';
+
+  function topic(state) {
+    const {notes,methods} = state.lab;
+    const bridgeTitle = methods.length > 1 ? `From story to Java · ${methods[0].name}` : 'From story to Java';
+    return card('The big idea', `<p>${safe(notes.intro)}</p>${coach('prof', notes.analogy)}
+      <h3>Words to know</h3><dl>${notes.words.map(([term, meaning]) =>
+        `<dt>${safe(term)}</dt><dd>${safe(meaning)}</dd>`).join('')}</dl>`)
+      + card('Inside memory', memory(state))
+      + card('When to use it', `${list(notes.patterns)}<h3>Watch out for</h3>${list(notes.mistakes)}`)
+      + card(bridgeTitle, `<dl>${notes.bridge.map(([story, code]) =>
+        `<dt>${safe(story)}</dt><dd>${icon('arrow')} <code>${safe(code)}</code></dd>`).join('')}</dl>${go('explain','See the Java code')}`)
+      + (notes.pseudo.length > 1 ? card('Put the steps in order', `<p>Pseudocode is a plan written in everyday words. Pick the first instruction, then keep going in order.</p>
+        <div id="study-order">${order(state)}</div>`, true) : '');
+  }
+
+  function shuffled(size) {
+    const indices = Array.from({length:size}, (_, i) => i);
+    for (let i=size-1; i>0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [indices[i],indices[j]] = [indices[j],indices[i]];
+    }
+    if (size > 1 && indices.every((v,i) => v === i)) indices.push(indices.shift());
+    return indices;
+  }
+
+  function order({lab, attempt}) {
+    const {pseudo} = lab.notes;
+    const {next, choices, hint, retry} = attempt;
+    const done = next === pseudo.length;
+    const prompt = done ? 'You built the full plan. Now trace it in Java.' :
+      hint ? `Look for the instruction that starts with “${pseudo[next].split(/\s+/).slice(0,3).join(' ')}…”` :
+      retry ? 'That step comes later. What do you need to know before you can do it?' : `What comes at step ${next+1}?`;
+    return `<div class="study-split"><div><b>Your plan${baseMethod(lab)} · ${next} of ${pseudo.length}</b>
+      <ol>${pseudo.slice(0,next).map(step => `<li>${safe(step)}</li>`).join('')}${done ? '' : '<li>…</li>'}</ol>
+      </div><div>${coach(done ? 'prof' : 'pip', prompt)}
+      ${done ? `<button class="btn" data-run="${safe(lab.methods[0].id)}">${icon('play')} Watch the steps</button>` : choices.filter(i => i >= next).map(i =>
+        `<button class="btn study-pick" data-study="pick" data-index="${i}">${safe(pseudo[i])}</button>`).join('')}
+      </div></div><div class="study-row">
+        ${done ? '' : `<button class="btn" data-study="hint">${icon('bulb')} Hint</button>`}
+        <button class="btn" data-study="restart">${icon('reset')} Start over</button>
+      </div>`;
+  }
+
+  function exam({lab}) {
+    return card('A short exam answer', `<p>${safe(lab.notes.exam)}</p>
+        <details><summary>Show the steps in words${baseMethod(lab)}</summary>${list(lab.notes.pseudo, 'ol')}</details>
+        ${go('explain', 'Review the solution')}`)
+      + card('Practise out loud', `${coach('kit', 'Try saying your answer before opening each question.')}
+        ${lab.notes.viva.map(([q,a]) => `<details><summary>${safe(q)}</summary><p>${safe(a)}</p></details>`).join('')}
+        ${go('quiz', 'Try the quiz')}`);
+  }
+
+  function quiz({lab, attempt}) {
+    const {quiz:questions} = lab.notes;
+    const {answers} = attempt;
+    const score = questions.filter((q,i) => answers[i] === q[2]).length;
+    const finished = questions.every((_,i) => answers[i] != null);
+    return `<div class="study-row"><p role="status"><b>${score} of ${questions.length} correct</b> · ${finished ?
+      score === questions.length ? 'You got them all!' : 'Read the reasons, then give it another go.' : 'Choose one answer per question.'}</p>
+      <button class="btn" data-study="reset">${icon('reset')} Reset quiz</button></div>
+      ${questions.map(([q, choices, correct, why], i) => {
+        const picked = answers[i], locked = picked != null;
+        const feedback = picked === correct ? 'Well done!' : `The answer is “${choices[correct]}”.`;
+        return `<section class="question"><h3 id="study-q-${i}">${i+1}. ${safe(q)}</h3>
+          <div role="group" aria-labelledby="study-q-${i}">${choices.map((option,j) => {
+            const mark = !locked ? '' : j === correct ? 'yes' : j === picked ? 'no' : '';
+            return `<button class="btn ${mark}" data-study="answer" data-index="${i}" data-choice="${j}" ${locked ? 'disabled' : ''}>
+              ${mark ? icon(mark === 'yes' ? 'check' : 'x') : ''}${safe(option)}</button>`;
+          }).join('')}</div>
+          ${locked ? `<p class="feedback" tabindex="-1" data-reason="${i}"><b>${safe(feedback)}</b> ${safe(why)}</p>` : ''}
+        </section>`;
+      }).join('')}
+      ${finished ? `<div class="study-row">${go('exam','Practise exam answers')}<button class="btn" data-study="reset">Try again</button></div>` : ''}`;
+  }
+
+  function render(view, lab, method, frames, pos) {
+    if (!attempts.has(lab.id)) attempts.set(lab.id, {answers:[], next:0, choices:shuffled(lab.notes.pseudo.length)});
+    active = {lab, method, frames, pos, attempt:attempts.get(lab.id)};
+    if (view === 'quiz') return card('Quick quiz', `<div id="study-quiz">${quiz(active)}</div>`, true);
+    return ({explain, dry, topic, exam})[view](active);
+  }
+
+  function click(button) {
+    const {study, index, choice} = button.dataset;
+    if (!study || !active) return;
+    const {attempt, lab} = active;
+    const i = Number(index);
+    if (study === 'answer' || study === 'reset') {
+      if (study === 'reset') attempt.answers = [];
+      else if (attempt.answers[i] == null) attempt.answers[i] = Number(choice);
+      const box = $('#reading #study-quiz');
+      box.innerHTML = quiz(active);
+      box.querySelector(study === 'reset' ? '[data-study="answer"]' : `[data-reason="${i}"]`).focus();
+      return;
+    }
+
+    if (study === 'restart') {
+      attempt.next = 0;
+      attempt.choices = shuffled(lab.notes.pseudo.length);
+    }
+    attempt.hint = study === 'hint';
+    attempt.retry = study === 'pick' && i !== attempt.next;
+    if (study === 'pick' && !attempt.retry) attempt.next++;
+    const box = $('#reading #study-order');
+    box.innerHTML = order(active);
+    const prompt = box.querySelector('.study-coach p');
+    prompt.tabIndex = -1;
+    prompt.focus();
+  }
+
+  return {render, click};
+})();
+
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const paths={
@@ -1303,16 +2702,31 @@ const paths={
 const icon=name=>`<svg aria-hidden="true" class="ico ${name}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${paths[name]}"/></svg>`;
 $$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 document.body.insertAdjacentHTML('afterbegin',Art.definitions);
-$('#art').innerHTML=Art.scene;
+const searchOptions=$('#method').innerHTML;
 $('#welcomeArt').innerHTML=Art.welcome;
 $('#cover').innerHTML=Art.scene.replace(/ id="[^"]*"/g,'');
 $('#crew').innerHTML=Art.avatar('kit');
-const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],kit:['Kit','Student','I ask questions and turn the pages.'],pip:['Pip','Helper','I watch out for easy mistakes.']};
+const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],kit:['Kit','Student','I ask questions and try each idea.'],pip:['Pip','Helper','I watch out for easy mistakes.']};
 $('#cast').innerHTML=Object.entries(cast).map(([k,[name,role,words]])=>`<div>${Art.avatar(k)}<div><strong>${name} · ${role}</strong><p>${words}</p></div></div>`).join('');
 const presets=[{nums:[2,5,8,12,16,23,38,56,72],target:23},{nums:[-1,0,3,5,9,12],target:2},{nums:[4],target:4}];
 let {nums,target}=presets[0],method='binary',steps=[],pos=0,timer=0,playing=false,view='watch',prior=null,toastTimer;
-let prefs={done:false,save:false,dark:false};
+const searchLesson={
+  id:'search',href:'#lesson',level:'Easy',group:'Fundamentals',module:4,
+  title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
+  tags:'linear search ordered scan page book array binary search'
+};
+const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
+let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
+const selectedMethod=()=>lab.methods.find(m=>m.id===method);
+const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
 try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')); } catch { $('#storageWarning').hidden=false }
+// Older copies used a single boolean for the original search lesson.
+for(const key of ['save','done']){
+  const old=prefs[key];
+  prefs[key]=library.filter(l=>Array.isArray(old)?old.includes(l.id):old===true&&l===searchLesson).map(l=>l.id);
+}
+const marked=(key,item=current)=>prefs[key].includes(item.id);
+const nextUp=()=>library.find(l=>l.id===prefs.last&&!marked('done',l))||library.find(l=>!marked('done',l))||library[0];
 function notify(text){
   clearTimeout(toastTimer);$('#toast').textContent=text;
   toastTimer=setTimeout(()=>$('#toast').textContent='',2400);
@@ -1325,38 +2739,48 @@ function syncPrefs(){
   document.documentElement.dataset.theme=prefs.dark?'dark':'light';
   $('#theme').innerHTML=icon(prefs.dark?'sun':'moon');
   $('#theme').ariaLabel=$('#theme').title=prefs.dark?'Light mode':'Dark mode';
-  $('#done').innerHTML=icon('checkCircle')+(prefs.done?'Completed':'Mark as done');
-  $('#save').innerHTML=icon('bookmark')+(prefs.save?'Saved':'Revise later');
-  for(const key of ['done','save']) $('#'+key).setAttribute('aria-pressed',String(prefs[key]));
-  $('#total').textContent=$('progress').value=Number(prefs.done);
-  $('#badge').hidden=!prefs.save;
+  $('#done').innerHTML=icon('checkCircle')+(marked('done')?'Completed':'Mark as done');
+  $('#save').innerHTML=icon('bookmark')+(marked('save')?'Saved':'Revise later');
+  for(const key of ['done','save']) $('#'+key).setAttribute('aria-pressed',String(marked(key)));
+  $('#total').textContent=$('progress').value=prefs.done.length;
+  $('#badge').hidden=!prefs.save.length;
+  $('#badge').textContent=prefs.save.length;
+  $('#openLesson').href=(library.find(l=>l.id===prefs.last)||nextUp()).href;
 }
-for (const [id,key] of [['theme','dark'],['done','done'],['save','save']]){
-  $('#'+id).onclick=()=>{prefs[key]=!prefs[key];storePrefs()};
+$('#theme').onclick=()=>{prefs.dark=!prefs.dark;storePrefs()};
+for(const key of ['done','save']){
+  $('#'+key).onclick=()=>{
+    prefs[key]=marked(key)?prefs[key].filter(id=>id!==current.id):[...prefs[key],current.id];
+    storePrefs();
+    if(marked(key))notify(key==='done'?'Nice work! This lesson is complete.':'Saved for revision');
+  };
 }
 $('#crew').onclick=()=>{stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function syntax(src) {
   const [body,comment]=src.split('//');
-  return escapeHTML(body).replace(/\b(class|public|int|while|if|else|return|Solution|search|target|low|mid|high|i|\d+)\b/g,token=>{
-    const key=['class','public','int'].includes(token)?'type':['if','while','else','return'].includes(token)?'keyword':/^\d+$/.test(token)?'number':token;
+  return escapeHTML(body).replace(/\b(class|public|static|int|boolean|true|false|while|if|else|return|Solution|solve|search|target|low|mid|high|i|\d+)\b/g,token=>{
+    const key=['class','public','static','int','boolean'].includes(token)?'type':['if','while','else','return'].includes(token)?'keyword':/^\d+$/.test(token)?'number':token;
     return `<span class="${key}">${token}</span>`;
   })+(comment?`<span class="comment">//${comment}</span>`:'');
 }
 function rebuild(){
   stop();
-  steps=Search.trace(method,nums,target);
+  steps=lab?selectedMethod().trace(values):Search.trace(method,nums,target);
   $('#goal').textContent=target;
   $('#scrub').max=steps.length-1;
-  $('#code').innerHTML=Search.lines[method].map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${syntax(l)}</code></div>`).join('');
+  $('#code').innerHTML=javaLines().map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${syntax(l)}</code></div>`).join('');
+  if(!lab)buildArray();
+  prior=null;
+  showStep(0);
+}
+function buildArray(){
   const size=Math.max(...nums.map(n=>String(n).length));
   $('#cells').style.setProperty('--count',nums.length);
   $('#cells').style.setProperty('--digits',size);
   $('#cells').style.setProperty('--min',Math.max(32,11+size*9)+'px');
   $('#cells').innerHTML=nums.map((n,i)=>`<div class="cell" data-index="${i}"><div class="pointer"></div><div class="box">${n}</div><span>${i}</span></div>`).join('');
-  prior=null;
-  showStep(0);
 }
 function showStep(index){
   const reverse=index<pos;
@@ -1364,6 +2788,15 @@ function showStep(index){
   const s=steps[pos],bin=method==='binary',finished=s.result!==undefined;
   $('#speaker').textContent=cast[s.actor][0];
   $('#bubble').textContent=s.speech;
+  if(lab){
+    const active=selectedMethod();
+    $('#scene').dataset.actor=s.actor;
+    FundamentalArt.update($('#art'),lab.id,s,prior);
+    $('#labDiagram').innerHTML=Diagrams.draw(lab,active,s);
+  }else updateArray(s,bin,reverse);
+  highlight(s,bin,finished);
+}
+function updateArray(s,bin,reverse){
   Art.update(s,nums,target,prior,reverse);
   const low=s.low??s.i,high=s.high??nums.length-1;
   $$('.cell').forEach((node,i)=>{
@@ -1380,22 +2813,24 @@ function showStep(index){
   if(focus&&row.scrollWidth>row.clientWidth){
     row.scrollLeft=focus.offsetLeft+focus.offsetWidth/2-row.clientWidth/2;
   }
-  $$('.line').forEach(node=>{
+}
+function highlight(s,bin,finished){
+  $$('#code .line').forEach(node=>{
     const active=Number(node.dataset.line)===s.line;
     node.classList.toggle('current',active);
     if(active) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
   });
-  const code=$('#code'),line=$('.line.current');
+  const code=$('#code'),line=$('#code .line.current');
   if(code.scrollHeight>code.clientHeight)code.scrollTop=line.offsetTop-(code.clientHeight-line.offsetHeight)/2;
   $('#message').textContent=s.note;
-  $('#caption').classList.toggle('success',s.kind==='found');
-  const values=bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
+  $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
+  const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
   $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var"><span class="${key}">${key}</span> <b>${v??'—'}</b></div>`).join('');
   $('#counter').innerHTML=`Step <b>${pos+1}</b> of ${steps.length}`;
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
-  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
+  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?Diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
 }
@@ -1436,7 +2871,7 @@ $('#skip').onclick=()=>{
 };
 $('#method').onchange=e=>{method=e.target.value;rebuild()};
 $('#copy').onclick=async()=>{
-  const java=Search.lines[method].join('\n');
+  const java=javaLines().join('\n');
   try { await navigator.clipboard.writeText(java);notify('Java code copied') }
   catch {
     const area=document.createElement('textarea');area.value=java;document.body.append(area);area.select();
@@ -1447,14 +2882,31 @@ $('#copy').onclick=async()=>{
 function setForm(data){
   $('#numbers').value=data.nums.join(', ');$('#target').value=data.target;$('#error').textContent='';
 }
-$('#edit').onclick=()=>{stop();setForm({nums,target});$('#editor').showModal()};
+function labForm(data){
+  for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
+  $('#error').textContent='';
+}
+$('#edit').onclick=()=>{
+  stop();
+  $('#searchFields').hidden=!!lab;
+  $('#labFields').hidden=!lab;
+  if(lab){
+    $('#labFields').innerHTML=lab.fields.map(([key,label,min,max])=>
+      `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
+    ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
+    $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
+    labForm(values);
+  }else setForm({nums,target});
+  $('#editor').showModal();
+};
 $$('[data-preset]').forEach(b=>b.onclick=()=>setForm(presets[Number(b.dataset.preset)]));
 $('#custom').onsubmit=e=>{
   e.preventDefault();
-  let entry;
-  try{entry=Search.parse($('#numbers').value,$('#target').value)}
-  catch(err){$('#error').textContent=err.message;return}
-  nums=entry.nums;target=entry.target;$('#editor').close();rebuild();
+  try{
+    if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
+    else ({nums,target}=Search.parse($('#numbers').value,$('#target').value));
+  }catch(err){$('#error').textContent=err.message;return}
+  $('#editor').close();rebuild();
 };
 
 const modules=[
@@ -1463,46 +2915,102 @@ const modules=[
   ['Sliding window and two pointers',13],['Stacks and queues',31],['Binary trees',32],['Binary search trees',15],['Heaps',20],
   ['Graphs',46],['Dynamic programming',53],['Tries',7],['Strings · Advanced algorithms',9],['Maths',3]
 ];
-function lessonLink(){
-  return `<a href="#lesson" class="lessonLink"><span class="easy">Easy</span><strong>Search X in a sorted array</strong>${prefs.done?icon('checkCircle'):''}${icon('right')}</a>`;
+function lessonLink(item){
+  const done=marked('done',item);
+  return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">
+    <span class="easy">${item.level}</span><strong>${item.title}</strong>
+    ${marked('save',item)?'<span aria-label="Saved">'+icon('bookmark')+'</span>':''}
+    ${done?'<span aria-label="Completed">'+icon('checkCircle')+'</span>':''}${icon('right')}</a>`;
+}
+function pathHeader(){
+  const next=nextUp();
+  const allDone=prefs.done.length===library.length;
+  $('#coverage').textContent=library.length;
+  $('#pathMessage').textContent=allDone?'You finished every playable lesson. Try a different input and predict the answer before you press Play.':
+    prefs.last?'Watch Kit, step through the Java, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
+  $('#startLesson').href=next.href;
+  $('#startLesson').innerHTML=icon('play')+(allDone?'Revisit':prefs.last===next.id?'Continue':'Start')+' · '+next.title;
 }
 function list(){
   const query=$('#search').value.trim().toLowerCase();
   const level=$('#level').value;
   $('#modules').innerHTML=modules.map(([name,count],i)=>{
-    const available=i===4;
-    const tags=name+(available?' search x in a sorted array linear search fundamentals java easy':'');
-    if(!tags.toLowerCase().includes(query) || (level && (!available||level!=='Easy'))) return '';
-    return `<article class="module card ${available?'available':''}">
+    const topicMatch=name.toLowerCase().includes(query);
+    const ready=library.filter(item=>item.module===i);
+    const shown=ready.filter(item=>(topicMatch || [item.title,item.tags,item.group,item.level,'Java'].join(' ').toLowerCase().includes(query)) &&
+        (!level||item.level===level));
+    if(!shown.length&&(!topicMatch||level))return '';
+    const groups=['Concept','Easy','Medium','Hard'].map(d=>shown.filter(item=>item.level===d).map(lessonLink).join('')).join('');
+    return `<article class="module card ${shown.length?'available':''}">
       <div class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
-      <small>${count} items</small>${available?'<a href="#topic">Topic guide</a>':'<small>Planned</small>'}</div>
-      ${available?lessonLink():''}</article>`;
-  }).join('')||'<div class="empty card">No lessons match these filters. Try “binary search” with All levels.</div>';
+      <small>${count} items</small>${shown.length?'<small>'+ready.length+' playable</small>':'<small>Planned</small>'}</div>
+      ${groups}</article>`;
+  }).join('')||'<div class="empty card">There’s no playable lesson for this filter yet. Try All levels or search for “ferry”.</div>';
+}
+function openLesson(item){
+  if(steps.length && item===current)return;
+  if(steps.length)savedRuns.set(current.id,{method,values,pos});
+  current=item;
+  lab=item===searchLesson?null:item;
+  const run=savedRuns.get(item.id);
+  method=run?.method??(lab?lab.methods[0].id:'binary');
+  values=run?.values??lab?.examples[0].values;
+  prefs.last=item.id;
+  storePrefs();
+  $('#lesson').classList.toggle('activity',!!lab);
+  $('.crumb').innerHTML=`<a href="#home">All topics</a>${icon('right')}<button data-go="topic">${modules[item.module][0]}</button>${icon('right')}<span>${item.group}</span>`;
+  $('.titleGroup h1').textContent=item.title;
+  $('.titleGroup .easy').textContent=item.level;
+  const source=$('.titleGroup .source');
+  source.href=item.url;
+  source.ariaLabel=source.title=item.level==='Concept'?'Original article on takeUforward':'Original question on takeUforward';
+  $('.lessonTop p').innerHTML=(item.level==='Concept'?'<strong>Practice · </strong>':'')+escapeHTML(item.task);
+  $('#diagramName').textContent=lab?lab.diagram:'Array';
+  $('#cells').hidden=$('.goal').hidden=!!lab;
+  $('#labDiagram').hidden=!lab;
+  $('#method').innerHTML=lab?lab.methods.map(m=>`<option value="${m.id}">${m.name}</option>`).join(''):searchOptions;
+  $('#method').value=method;
+  $('#method').disabled=$('#method').options.length<2;
+  $('#scene').dataset.story=item.id;
+  $('#art').className='';
+  $('#art').innerHTML=lab?FundamentalArt.scene(item.id):Art.scene;
+  if($('.stage').classList.contains('skipped'))$('#skip').click();
+  $('#code').scrollLeft=0;
+  const next=library[library.indexOf(item)+1];
+  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
+  rebuild();
+  if(run?.pos)showStep(run.pos);
 }
 $('#search').oninput=list;$('#level').onchange=list;
 function choose(name){
   stop();view=name;
   $$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   $('#watch').hidden=view!=='watch';$('#reading').hidden=view==='watch';
-  if(view!=='watch') $('#reading').innerHTML=Lesson.render(view,{steps,nums,target,method,pos});
+  if(view!=='watch') $('#reading').innerHTML=lab?Study.render(view,lab,selectedMethod(),steps,pos):Lesson.render(view,{steps,nums,target,method,pos});
 }
 const titles={welcome:'Welcome',home:'Learning path',lesson:'Binary search in Java',revision:'Revision'};
 function route(event){
   const name=location.hash.slice(1);
-  const section=name==='topic'?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  const item=library.find(l=>l.href===location.hash)||(name==='topic'?searchLesson:null);
+  const section=item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
   stop();
   document.body.dataset.page=section;
-  document.title='AlgoGrove · '+titles[section];
+  document.title='AlgoGrove · '+(item?.title||titles[section]);
   $('#welcome').hidden=section!=='welcome';
   for(const id of ['lesson','home','revision']){
     $('#'+id).hidden=id!==section;
-    const link=$('nav a[href="#'+id+'"]');
+    const link=id==='lesson'?$('#openLesson'):$('nav a[href="#'+id+'"]');
     if(id===section)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
-  if(section==='home')list();
-  if(section==='lesson')choose(name==='topic'?'topic':'watch');
+  if(section==='home'){pathHeader();list()}
+  if(section==='lesson'){
+    openLesson(item);
+    choose(name==='topic'?'topic':'watch');
+    if(view==='watch')showStep(pos);
+  }
   if(section==='revision'){
-    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${prefs.save?lessonLink():Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="#lesson">Open lesson</a>'}</div>`;
+    const saved=library.filter(l=>marked('save',l));
+    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
   }
   if(event){
     const heading=$('#'+section+' h1');
@@ -1516,7 +3024,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(!b)return;
   const data=b.dataset;
-  if(b.hash==='#lesson' && location.hash==='#lesson'){choose('watch');window.scrollTo(0,0)}
+  if(data.study&&lab){Study.click(b);return}
+  if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
@@ -1538,7 +3047,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.addEventListener('resize',()=>{if(!$('#lesson').hidden&&view==='watch')showStep(pos)});
-syncPrefs();rebuild();route();
+syncPrefs();route();
 </script>
 </body>
 </html>

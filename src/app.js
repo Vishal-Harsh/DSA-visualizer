@@ -27,16 +27,31 @@ const paths={
 const icon=name=>`<svg aria-hidden="true" class="ico ${name}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${paths[name]}"/></svg>`;
 $$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 document.body.insertAdjacentHTML('afterbegin',Art.definitions);
-$('#art').innerHTML=Art.scene;
+const searchOptions=$('#method').innerHTML;
 $('#welcomeArt').innerHTML=Art.welcome;
 $('#cover').innerHTML=Art.scene.replace(/ id="[^"]*"/g,'');
 $('#crew').innerHTML=Art.avatar('kit');
-const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],kit:['Kit','Student','I ask questions and turn the pages.'],pip:['Pip','Helper','I watch out for easy mistakes.']};
+const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],kit:['Kit','Student','I ask questions and try each idea.'],pip:['Pip','Helper','I watch out for easy mistakes.']};
 $('#cast').innerHTML=Object.entries(cast).map(([k,[name,role,words]])=>`<div>${Art.avatar(k)}<div><strong>${name} · ${role}</strong><p>${words}</p></div></div>`).join('');
 const presets=[{nums:[2,5,8,12,16,23,38,56,72],target:23},{nums:[-1,0,3,5,9,12],target:2},{nums:[4],target:4}];
 let {nums,target}=presets[0],method='binary',steps=[],pos=0,timer=0,playing=false,view='watch',prior=null,toastTimer;
-let prefs={done:false,save:false,dark:false};
+const searchLesson={
+  id:'search',href:'#lesson',level:'Easy',group:'Fundamentals',module:4,
+  title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
+  tags:'linear search ordered scan page book array binary search'
+};
+const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
+let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
+const selectedMethod=()=>lab.methods.find(m=>m.id===method);
+const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
 try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')); } catch { $('#storageWarning').hidden=false }
+// Older copies used a single boolean for the original search lesson.
+for(const key of ['save','done']){
+  const old=prefs[key];
+  prefs[key]=library.filter(l=>Array.isArray(old)?old.includes(l.id):old===true&&l===searchLesson).map(l=>l.id);
+}
+const marked=(key,item=current)=>prefs[key].includes(item.id);
+const nextUp=()=>library.find(l=>l.id===prefs.last&&!marked('done',l))||library.find(l=>!marked('done',l))||library[0];
 function notify(text){
   clearTimeout(toastTimer);$('#toast').textContent=text;
   toastTimer=setTimeout(()=>$('#toast').textContent='',2400);
@@ -49,38 +64,48 @@ function syncPrefs(){
   document.documentElement.dataset.theme=prefs.dark?'dark':'light';
   $('#theme').innerHTML=icon(prefs.dark?'sun':'moon');
   $('#theme').ariaLabel=$('#theme').title=prefs.dark?'Light mode':'Dark mode';
-  $('#done').innerHTML=icon('checkCircle')+(prefs.done?'Completed':'Mark as done');
-  $('#save').innerHTML=icon('bookmark')+(prefs.save?'Saved':'Revise later');
-  for(const key of ['done','save']) $('#'+key).setAttribute('aria-pressed',String(prefs[key]));
-  $('#total').textContent=$('progress').value=Number(prefs.done);
-  $('#badge').hidden=!prefs.save;
+  $('#done').innerHTML=icon('checkCircle')+(marked('done')?'Completed':'Mark as done');
+  $('#save').innerHTML=icon('bookmark')+(marked('save')?'Saved':'Revise later');
+  for(const key of ['done','save']) $('#'+key).setAttribute('aria-pressed',String(marked(key)));
+  $('#total').textContent=$('progress').value=prefs.done.length;
+  $('#badge').hidden=!prefs.save.length;
+  $('#badge').textContent=prefs.save.length;
+  $('#openLesson').href=(library.find(l=>l.id===prefs.last)||nextUp()).href;
 }
-for (const [id,key] of [['theme','dark'],['done','done'],['save','save']]){
-  $('#'+id).onclick=()=>{prefs[key]=!prefs[key];storePrefs()};
+$('#theme').onclick=()=>{prefs.dark=!prefs.dark;storePrefs()};
+for(const key of ['done','save']){
+  $('#'+key).onclick=()=>{
+    prefs[key]=marked(key)?prefs[key].filter(id=>id!==current.id):[...prefs[key],current.id];
+    storePrefs();
+    if(marked(key))notify(key==='done'?'Nice work! This lesson is complete.':'Saved for revision');
+  };
 }
 $('#crew').onclick=()=>{stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function syntax(src) {
   const [body,comment]=src.split('//');
-  return escapeHTML(body).replace(/\b(class|public|int|while|if|else|return|Solution|search|target|low|mid|high|i|\d+)\b/g,token=>{
-    const key=['class','public','int'].includes(token)?'type':['if','while','else','return'].includes(token)?'keyword':/^\d+$/.test(token)?'number':token;
+  return escapeHTML(body).replace(/\b(class|public|static|int|boolean|true|false|while|if|else|return|Solution|solve|search|target|low|mid|high|i|\d+)\b/g,token=>{
+    const key=['class','public','static','int','boolean'].includes(token)?'type':['if','while','else','return'].includes(token)?'keyword':/^\d+$/.test(token)?'number':token;
     return `<span class="${key}">${token}</span>`;
   })+(comment?`<span class="comment">//${comment}</span>`:'');
 }
 function rebuild(){
   stop();
-  steps=Search.trace(method,nums,target);
+  steps=lab?selectedMethod().trace(values):Search.trace(method,nums,target);
   $('#goal').textContent=target;
   $('#scrub').max=steps.length-1;
-  $('#code').innerHTML=Search.lines[method].map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${syntax(l)}</code></div>`).join('');
+  $('#code').innerHTML=javaLines().map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${syntax(l)}</code></div>`).join('');
+  if(!lab)buildArray();
+  prior=null;
+  showStep(0);
+}
+function buildArray(){
   const size=Math.max(...nums.map(n=>String(n).length));
   $('#cells').style.setProperty('--count',nums.length);
   $('#cells').style.setProperty('--digits',size);
   $('#cells').style.setProperty('--min',Math.max(32,11+size*9)+'px');
   $('#cells').innerHTML=nums.map((n,i)=>`<div class="cell" data-index="${i}"><div class="pointer"></div><div class="box">${n}</div><span>${i}</span></div>`).join('');
-  prior=null;
-  showStep(0);
 }
 function showStep(index){
   const reverse=index<pos;
@@ -88,6 +113,15 @@ function showStep(index){
   const s=steps[pos],bin=method==='binary',finished=s.result!==undefined;
   $('#speaker').textContent=cast[s.actor][0];
   $('#bubble').textContent=s.speech;
+  if(lab){
+    const active=selectedMethod();
+    $('#scene').dataset.actor=s.actor;
+    FundamentalArt.update($('#art'),lab.id,s,prior);
+    $('#labDiagram').innerHTML=Diagrams.draw(lab,active,s);
+  }else updateArray(s,bin,reverse);
+  highlight(s,bin,finished);
+}
+function updateArray(s,bin,reverse){
   Art.update(s,nums,target,prior,reverse);
   const low=s.low??s.i,high=s.high??nums.length-1;
   $$('.cell').forEach((node,i)=>{
@@ -104,22 +138,24 @@ function showStep(index){
   if(focus&&row.scrollWidth>row.clientWidth){
     row.scrollLeft=focus.offsetLeft+focus.offsetWidth/2-row.clientWidth/2;
   }
-  $$('.line').forEach(node=>{
+}
+function highlight(s,bin,finished){
+  $$('#code .line').forEach(node=>{
     const active=Number(node.dataset.line)===s.line;
     node.classList.toggle('current',active);
     if(active) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
   });
-  const code=$('#code'),line=$('.line.current');
+  const code=$('#code'),line=$('#code .line.current');
   if(code.scrollHeight>code.clientHeight)code.scrollTop=line.offsetTop-(code.clientHeight-line.offsetHeight)/2;
   $('#message').textContent=s.note;
-  $('#caption').classList.toggle('success',s.kind==='found');
-  const values=bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
+  $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
+  const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
   $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var"><span class="${key}">${key}</span> <b>${v??'—'}</b></div>`).join('');
   $('#counter').innerHTML=`Step <b>${pos+1}</b> of ${steps.length}`;
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
-  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
+  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?Diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
 }
@@ -160,7 +196,7 @@ $('#skip').onclick=()=>{
 };
 $('#method').onchange=e=>{method=e.target.value;rebuild()};
 $('#copy').onclick=async()=>{
-  const java=Search.lines[method].join('\n');
+  const java=javaLines().join('\n');
   try { await navigator.clipboard.writeText(java);notify('Java code copied') }
   catch {
     const area=document.createElement('textarea');area.value=java;document.body.append(area);area.select();
@@ -171,14 +207,31 @@ $('#copy').onclick=async()=>{
 function setForm(data){
   $('#numbers').value=data.nums.join(', ');$('#target').value=data.target;$('#error').textContent='';
 }
-$('#edit').onclick=()=>{stop();setForm({nums,target});$('#editor').showModal()};
+function labForm(data){
+  for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
+  $('#error').textContent='';
+}
+$('#edit').onclick=()=>{
+  stop();
+  $('#searchFields').hidden=!!lab;
+  $('#labFields').hidden=!lab;
+  if(lab){
+    $('#labFields').innerHTML=lab.fields.map(([key,label,min,max])=>
+      `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
+    ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
+    $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
+    labForm(values);
+  }else setForm({nums,target});
+  $('#editor').showModal();
+};
 $$('[data-preset]').forEach(b=>b.onclick=()=>setForm(presets[Number(b.dataset.preset)]));
 $('#custom').onsubmit=e=>{
   e.preventDefault();
-  let entry;
-  try{entry=Search.parse($('#numbers').value,$('#target').value)}
-  catch(err){$('#error').textContent=err.message;return}
-  nums=entry.nums;target=entry.target;$('#editor').close();rebuild();
+  try{
+    if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
+    else ({nums,target}=Search.parse($('#numbers').value,$('#target').value));
+  }catch(err){$('#error').textContent=err.message;return}
+  $('#editor').close();rebuild();
 };
 
 const modules=[
@@ -187,46 +240,102 @@ const modules=[
   ['Sliding window and two pointers',13],['Stacks and queues',31],['Binary trees',32],['Binary search trees',15],['Heaps',20],
   ['Graphs',46],['Dynamic programming',53],['Tries',7],['Strings · Advanced algorithms',9],['Maths',3]
 ];
-function lessonLink(){
-  return `<a href="#lesson" class="lessonLink"><span class="easy">Easy</span><strong>Search X in a sorted array</strong>${prefs.done?icon('checkCircle'):''}${icon('right')}</a>`;
+function lessonLink(item){
+  const done=marked('done',item);
+  return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">
+    <span class="easy">${item.level}</span><strong>${item.title}</strong>
+    ${marked('save',item)?'<span aria-label="Saved">'+icon('bookmark')+'</span>':''}
+    ${done?'<span aria-label="Completed">'+icon('checkCircle')+'</span>':''}${icon('right')}</a>`;
+}
+function pathHeader(){
+  const next=nextUp();
+  const allDone=prefs.done.length===library.length;
+  $('#coverage').textContent=library.length;
+  $('#pathMessage').textContent=allDone?'You finished every playable lesson. Try a different input and predict the answer before you press Play.':
+    prefs.last?'Watch Kit, step through the Java, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
+  $('#startLesson').href=next.href;
+  $('#startLesson').innerHTML=icon('play')+(allDone?'Revisit':prefs.last===next.id?'Continue':'Start')+' · '+next.title;
 }
 function list(){
   const query=$('#search').value.trim().toLowerCase();
   const level=$('#level').value;
   $('#modules').innerHTML=modules.map(([name,count],i)=>{
-    const available=i===4;
-    const tags=name+(available?' search x in a sorted array linear search fundamentals java easy':'');
-    if(!tags.toLowerCase().includes(query) || (level && (!available||level!=='Easy'))) return '';
-    return `<article class="module card ${available?'available':''}">
+    const topicMatch=name.toLowerCase().includes(query);
+    const ready=library.filter(item=>item.module===i);
+    const shown=ready.filter(item=>(topicMatch || [item.title,item.tags,item.group,item.level,'Java'].join(' ').toLowerCase().includes(query)) &&
+        (!level||item.level===level));
+    if(!shown.length&&(!topicMatch||level))return '';
+    const groups=['Concept','Easy','Medium','Hard'].map(d=>shown.filter(item=>item.level===d).map(lessonLink).join('')).join('');
+    return `<article class="module card ${shown.length?'available':''}">
       <div class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
-      <small>${count} items</small>${available?'<a href="#topic">Topic guide</a>':'<small>Planned</small>'}</div>
-      ${available?lessonLink():''}</article>`;
-  }).join('')||'<div class="empty card">No lessons match these filters. Try “binary search” with All levels.</div>';
+      <small>${count} items</small>${shown.length?'<small>'+ready.length+' playable</small>':'<small>Planned</small>'}</div>
+      ${groups}</article>`;
+  }).join('')||'<div class="empty card">There’s no playable lesson for this filter yet. Try All levels or search for “ferry”.</div>';
+}
+function openLesson(item){
+  if(steps.length && item===current)return;
+  if(steps.length)savedRuns.set(current.id,{method,values,pos});
+  current=item;
+  lab=item===searchLesson?null:item;
+  const run=savedRuns.get(item.id);
+  method=run?.method??(lab?lab.methods[0].id:'binary');
+  values=run?.values??lab?.examples[0].values;
+  prefs.last=item.id;
+  storePrefs();
+  $('#lesson').classList.toggle('activity',!!lab);
+  $('.crumb').innerHTML=`<a href="#home">All topics</a>${icon('right')}<button data-go="topic">${modules[item.module][0]}</button>${icon('right')}<span>${item.group}</span>`;
+  $('.titleGroup h1').textContent=item.title;
+  $('.titleGroup .easy').textContent=item.level;
+  const source=$('.titleGroup .source');
+  source.href=item.url;
+  source.ariaLabel=source.title=item.level==='Concept'?'Original article on takeUforward':'Original question on takeUforward';
+  $('.lessonTop p').innerHTML=(item.level==='Concept'?'<strong>Practice · </strong>':'')+escapeHTML(item.task);
+  $('#diagramName').textContent=lab?lab.diagram:'Array';
+  $('#cells').hidden=$('.goal').hidden=!!lab;
+  $('#labDiagram').hidden=!lab;
+  $('#method').innerHTML=lab?lab.methods.map(m=>`<option value="${m.id}">${m.name}</option>`).join(''):searchOptions;
+  $('#method').value=method;
+  $('#method').disabled=$('#method').options.length<2;
+  $('#scene').dataset.story=item.id;
+  $('#art').className='';
+  $('#art').innerHTML=lab?FundamentalArt.scene(item.id):Art.scene;
+  if($('.stage').classList.contains('skipped'))$('#skip').click();
+  $('#code').scrollLeft=0;
+  const next=library[library.indexOf(item)+1];
+  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
+  rebuild();
+  if(run?.pos)showStep(run.pos);
 }
 $('#search').oninput=list;$('#level').onchange=list;
 function choose(name){
   stop();view=name;
   $$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   $('#watch').hidden=view!=='watch';$('#reading').hidden=view==='watch';
-  if(view!=='watch') $('#reading').innerHTML=Lesson.render(view,{steps,nums,target,method,pos});
+  if(view!=='watch') $('#reading').innerHTML=lab?Study.render(view,lab,selectedMethod(),steps,pos):Lesson.render(view,{steps,nums,target,method,pos});
 }
 const titles={welcome:'Welcome',home:'Learning path',lesson:'Binary search in Java',revision:'Revision'};
 function route(event){
   const name=location.hash.slice(1);
-  const section=name==='topic'?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  const item=library.find(l=>l.href===location.hash)||(name==='topic'?searchLesson:null);
+  const section=item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
   stop();
   document.body.dataset.page=section;
-  document.title='AlgoGrove · '+titles[section];
+  document.title='AlgoGrove · '+(item?.title||titles[section]);
   $('#welcome').hidden=section!=='welcome';
   for(const id of ['lesson','home','revision']){
     $('#'+id).hidden=id!==section;
-    const link=$('nav a[href="#'+id+'"]');
+    const link=id==='lesson'?$('#openLesson'):$('nav a[href="#'+id+'"]');
     if(id===section)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
-  if(section==='home')list();
-  if(section==='lesson')choose(name==='topic'?'topic':'watch');
+  if(section==='home'){pathHeader();list()}
+  if(section==='lesson'){
+    openLesson(item);
+    choose(name==='topic'?'topic':'watch');
+    if(view==='watch')showStep(pos);
+  }
   if(section==='revision'){
-    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${prefs.save?lessonLink():Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="#lesson">Open lesson</a>'}</div>`;
+    const saved=library.filter(l=>marked('save',l));
+    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
   }
   if(event){
     const heading=$('#'+section+' h1');
@@ -240,7 +349,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(!b)return;
   const data=b.dataset;
-  if(b.hash==='#lesson' && location.hash==='#lesson'){choose('watch');window.scrollTo(0,0)}
+  if(data.study&&lab){Study.click(b);return}
+  if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
@@ -262,4 +372,4 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.addEventListener('resize',()=>{if(!$('#lesson').hidden&&view==='watch')showStep(pos)});
-syncPrefs();rebuild();route();
+syncPrefs();route();

@@ -21,7 +21,7 @@
     </a>
     <nav aria-label="Course">
       <a href="#home"><i data-icon="grid"></i>Learning path</a>
-      <a href="#lesson"><i data-icon="book"></i>Lesson</a>
+      <a href="#lesson" id="openLesson"><i data-icon="book"></i>Lesson</a>
       <a href="#revision"><i data-icon="bookmark"></i>Revision<span id="badge" hidden>1</span></a>
     </nav>
     <div class="topTools">
@@ -66,7 +66,7 @@
       <button data-view="quiz"><i data-icon="quiz"></i>Quick quiz</button>
       <button data-view="topic"><i data-icon="book"></i>Topic guide</button>
     </div>
-    <section id="watch" aria-label="Search visualizer">
+    <section id="watch" aria-label="Algorithm visualizer">
       <div class="studio">
         <div class="stage card">
           <div id="scene">
@@ -76,11 +76,12 @@
           <button id="skip">Skip story<i data-icon="skip"></i></button>
           <section class="diagram">
             <div class="arrayHead">
-              <h2><i data-icon="array"></i>Array</h2>
+              <h2><i data-icon="array"></i><span id="diagramName">Array</span></h2>
               <span class="goal"><i data-icon="target"></i>Target <strong id="goal"></strong></span>
               <button id="edit"><i data-icon="edit"></i>Edit input</button>
             </div>
             <div id="cells" aria-label="Array values with indices below"></div>
+            <div id="labDiagram" hidden></div>
             <div id="caption" role="status"><i data-icon="bulb"></i><span id="message"></span></div>
           </section>
         </div>
@@ -88,7 +89,7 @@
           <div class="codeTop">
             <h2><i data-icon="java"></i>Java</h2>
             <label class="approach">
-              <select id="method" aria-label="Search approach">
+              <select id="method" aria-label="Approach">
                 <option value="linear">Linear search</option><option value="ordered">Ordered scan</option><option value="binary" selected>Binary search</option>
               </select>
               <i data-icon="down"></i>
@@ -115,19 +116,20 @@
       <div id="bridge" class="card"></div>
     </section>
     <section id="reading" class="reading" hidden></section>
+    <div id="lessonFooter"></div>
   </section>
   <section id="home" hidden>
     <div class="banner card">
       <div><div class="eyebrow">Striver’s A2Z · Java</div><h1>Your learning path</h1>
-        <p>Start with the sample lesson. Watch Kit find a page in a book, then try searching your own numbers.</p>
-        <a class="btn green" href="#lesson"><i data-icon="play"></i>Open binary search</a>
+        <p id="pathMessage"></p>
+        <a class="btn green" id="startLesson" href="#learn/myth"></a>
       </div>
       <div id="cover"></div>
     </div>
     <div class="listHead"><h2>All topics <span>20</span></h2><label class="searchBox"><i data-icon="search"></i><input id="search" type="search" aria-label="Search topics or questions" placeholder="Search topics or questions"></label>
-      <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Concept</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
     </div>
-    <p>1 lesson available · 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a>. Basic, Core and Pro appear here as Easy, Medium and Hard.</p>
+    <p><b id="coverage"></b> of 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a> are playable. Concepts include a practice story for the linked article.</p>
     <div id="modules"></div>
   </section>
   <section id="revision" hidden></section>
@@ -135,11 +137,14 @@
 <dialog id="editor" aria-labelledby="editTitle">
   <form id="custom">
     <div class="dialogHead"><h2 id="editTitle">Try your own input</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div id="labFields"></div>
+    <div id="searchFields">
     <label for="numbers">Sorted array</label><input id="numbers" autocomplete="off" maxlength="145">
     <p>Use 1 to 15 whole numbers, smallest to largest. Separate them with a comma or a space.</p>
     <label for="target">Target number</label><input id="target" maxlength="8" autocomplete="off">
     <p>Choose a number between −99999 and 99999. If it appears twice, any matching position counts.</p>
     <div class="presets"><button type="button" data-preset="0">Example</button><button type="button" data-preset="1">Missing target</button><button type="button" data-preset="2">One number</button></div>
+    </div>
     <div role="alert" id="error"></div>
     <button class="btn green" id="apply" type="submit">Use this input<i data-icon="arrow"></i></button>
   </form>
