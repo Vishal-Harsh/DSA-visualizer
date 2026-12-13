@@ -10,7 +10,12 @@ const expected={
   p2:n=>seq(n).map(i=>'*'.repeat(i)),
   p3:n=>seq(n).map(i=>seq(i).join('')),
   p4:n=>seq(n).map(i=>String(i).repeat(i)),
-  p5:n=>seq(n).reverse().map(i=>'*'.repeat(i))
+  p5:n=>seq(n).reverse().map(i=>'*'.repeat(i)),
+  p6:n=>seq(n).reverse().map(i=>seq(i).join('')),
+  p7:n=>seq(n).map(i=>' '.repeat(n-i)+'*'.repeat(2*i-1)),
+  p8:n=>expected.p7(n).reverse(),
+  p9:n=>[...expected.p7(n),...expected.p8(n)],
+  p10:n=>[...expected.p2(n),...expected.p5(n).slice(1)]
 };
 test('pattern lessons link to the source and explain every output example',()=>{
   assert.deepEqual(patterns.map(l=>l.id),Object.keys(expected));

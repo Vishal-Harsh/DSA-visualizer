@@ -66,7 +66,7 @@ const Notebook = (() => {
     <div class="nb-body">
       <div class="nb-start">
         <span aria-hidden="true">${Art.avatar('kit')}</span>
-        <p id="nbIntro">This entry has no animation yet. ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
+        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
         ${url ? `<a id="nbSource" class="btn" target="_blank" rel="noopener noreferrer">Original ${learning?'lesson':'question'} ${icon('external')}</a>` : ''}
       </div>
       <section aria-label="Your thinking" class="nb-prompts">${prompts(learning)}</section>

@@ -91,6 +91,78 @@ const PatternArt = (() => {
       ${repeat(3,i=>at(330+99*i,254,'<ellipse rx="30" ry="6" fill="#ecffff" opacity=".53"/>'))}`;
   }
 
+  function track(){
+    const flag=`<path d="M0 0V-74" stroke="#4d3950" stroke-width="5"/>
+      <rect y="-73" width="60" height="36" fill="#fff6d6"/>
+      ${repeat(3,r=>repeat(5,c=>(r+c)%2?'':`<rect x="${12*c}" y="${12*r-73}" width="12" height="12" fill="#34415a"/>`))}`;
+    return `${sky}<circle cx="231" cy="45" r="37" fill="#fffbc9"/>
+      <path d="M0 118Q44 23 151 105Q251 67 368 136Q630 45 720 109V280H0Z" fill="#70bc8b"/>
+      <path d="M0 137H720V280H0Z" fill="#83cb56"/>
+      ${repeat(3,i=>at(i*88,120,`<path d="M0-14H83V17H0" fill="#e3d8a1" stroke="#855a44" stroke-width="3"/>
+        <path d="M-4-32H87L75-15H4Z" fill="${i%2?'#ffcc5e':'#47bcb6'}" stroke="#785644" stroke-width="3"/>`))}
+      ${at(598,141,flag)}${at(187,170,flag,.86)}
+      <path d="M-24 173Q99 147 256 200L617 200L744 173V280H0Z" fill="#66ad55"/>
+      <rect x="298" y="8" width="277" height="252" rx="26" fill="#a74646" stroke="#7d3836" stroke-width="5"/>
+      <rect x="311" y="19" width="251" height="230" rx="20" fill="#d96250" stroke="#fff4c6" stroke-width="4"/>
+      ${repeat(2,i=>at(i?567:302,38,`<path d="M0 0V191" stroke="#f8de9b" stroke-width="5" stroke-dasharray="11 8"/>`))}
+      ${repeat(4,i=>at(36+i*64,266,'<path d="M0-26L25-13L0 0" fill="none" stroke="#b5e07e" stroke-width="7"/>'))}`;
+  }
+
+  function desert(){
+    const palm=`<path d="M-13 0Q3-56-11-120L6-124L14 0Z" fill="#a66042"/>
+      ${repeat(6,j=>at(0,-12-j*18,'<path d="M-8 0H9" stroke="#e69b58" stroke-width="5"/>'))}
+      <path d="M0-117Q-42-120-66-78Q-52-143-11-131Q-35-147-82-136Q-37-179-4-141Q-29-192 21-184Q-1-156 2-141Q41-180 74-143Q43-149 13-129Q61-132 62-83Q37-123 0-117" fill="#26806b" stroke="#286053" stroke-width="3"/>
+      <circle cy="-120" r="10" fill="#87533e"/>`;
+    return `${sky}<circle cx="501" cy="58" r="52" fill="#fff4bf" opacity=".45"/>
+      <circle cx="501" cy="58" r="38" fill="#fff7c8"/>
+      <path d="M0 149L128 48L290 161L487 77L720 139V280H0Z" fill="#e9a15f"/>
+      <path d="M128 48L164 148L290 161M487 77L514 158L720 139" fill="#d0835d"/>
+      <path d="M0 127Q151 102 359 168Q558 100 720 130V280H0Z" fill="#ffe19c"/>
+      <path d="M0 159Q126 134 342 194Q531 140 720 170V280H0Z" fill="#f2b86b"/>
+      ${at(53,195,palm,.88)}${at(692,201,palm,.91)}
+      <path d="M0 215Q285 165 720 202V280H0Z" fill="#ffd88b"/>
+      ${repeat(34,j=>at(11+j*103%701,210+j*61%70,'<ellipse rx="4.5" ry="1.8" fill="#cb8649" opacity=".53"/>'))}`;
+  }
+
+  function vines(){
+    const leaf=`<path d="M0 0Q-24-4-22-26L-11-21L-5-33L0-26L10-36L14-21L25-22Q23-4 0 0" fill="#88c541" stroke="#41773f" stroke-width="2.5"/>
+      <path d="M0-2L6-24M0-8L-10-16M2-11L14-16" stroke="#4c9136" stroke-width="2" fill="none"/>`;
+    return `${sky}
+      <path d="M0 130Q140 28 374 139Q554 53 720 104V280H0Z" fill="#a7d277"/>
+      <path d="M0 160Q172 123 350 172Q632 92 720 146V280H0Z" fill="#7eb467"/>
+      <path d="M0 179Q148 144 456 213Q618 159 720 170V280H0Z" fill="#c8de73"/>
+      ${repeat(2,j=>at(j?567:305,19,`<rect x="-8" width="16" height="238" rx="5" fill="#b27542" stroke="#844737" stroke-width="3"/>
+        <path d="M4 224Q-27 201-2 170Q25 140 0 110Q-27 83 0 51Q19 21 0 0" fill="none" stroke="#477b38" stroke-width="5"/>
+        ${repeat(4,i=>at(i%2?3:-4,49+49*i,`<g transform="rotate(${(i%2?56:-56)})">${leaf}</g>`,.69))}`))}
+      <path d="M40-15Q287 32 427 24Q533 8 745 55" fill="none" stroke="#508040" stroke-width="13"/>
+      ${repeat(16,i=>at(44+i*47,2+i*2.3,`<g transform="rotate(${i%2?139:205})">${leaf}</g>`,.58+(i%3)*.19))}
+      <path d="M0 245Q380 212 720 232V280H0Z" fill="#e4cf86"/>`;
+  }
+
+  function jewellery(){
+    return `${sky}
+      ${repeat(54,i=>at(11+i*79%703,3+i*51%247,gleam,.22+i%4*.11))}
+      <path d="M0 224Q259 164 720 213V280H0Z" fill="#372c5c"/>
+      <path d="M0 240Q274 196 720 239V280H0Z" fill="#5a4989"/>
+      <rect x="301" y="9" width="272" height="249" rx="41" fill="#3a3263" stroke="#c57a44" stroke-width="7"/>
+      <rect x="308" y="15" width="258" height="234" rx="36" fill="#252553" stroke="#ffdc8b" stroke-width="4"/>
+      <path d="M437 21L559 133L437 244L314 133Z" fill="#363067" stroke="#695096" stroke-width="3"/>
+      ${repeat(4,i=>at(i%2?538:335,i>1?220:44,`<g transform="rotate(45)"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#854a5b" stroke="#f7bd70" stroke-width="3"/>${gleam}</g>`))}
+      <path d="M386 252H488L505 269H369Z" fill="#e8ac60" stroke="#865048" stroke-width="3"/>`;
+  }
+
+  function peaks(){
+    const mountain=`<path d="M-178 183L-99 95L-78 87L0 0L102 101L188 184Z" fill="#6892bc"/>
+      <path d="M0 0L27 92L40 149L188 184Z" fill="#456b96"/>
+      <path d="M-78 87L0 0L92 91L38 65L18 84L-5 52L-23 73L-40 63Z" fill="#f2f8fc"/>`;
+    return `${sky}${at(91,9,mountain,1.08)}${at(657,2,mountain,.86)}
+      <path d="M0 134Q90 95 218 151Q368 73 720 134V280H0Z" fill="#508f90"/>
+      <path d="M0 205Q175 170 339 82Q452 31 629 113L720 131V280H0Z" fill="#8ab981"/>
+      <path d="M0 223Q160 178 325 210Q536 214 720 133V280H0Z" fill="#c3d784"/>
+      <path d="M0 225L122 245L303 228L510 267L720 215V280H0Z" fill="#e8f7fc"/>
+      ${repeat(4,i=>at(20+i*199,240+i%2*10,'<path d="M-22 0L-12-15L4-18L19 0Z" fill="#7e9db8"/><path d="M-13-14L4-20L11-9L-10-8Z" fill="#efffea"/>'))}`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -138,6 +210,47 @@ const PatternArt = (() => {
       stamp:()=>`<path d="M-15-16H15L8 0L1 17L-10 2Z" fill="#77dffb" stroke="#efffff" stroke-width="2"/>
         <path d="M-13-15L-3-3L0 14L8-16Z" fill="#368eda"/>
         <path d="M6-13L1 8L12-13Z" fill="#c4f9ff"/>${at(0,-6,star,.77)}`
+    },
+    p6:{
+      backdrop:track, sky:['#8cdfef','#ffeeb3'], accent:'#fbe557', numbered:true,
+      hat:'<path d="M-61-41Q-2-65 61-41V-18Q0-42-61-18Z" fill="#ef4e4f"/><path d="M-59-28Q0-51 59-28" fill="none" stroke="#fff6d4" stroke-width="6"/>',
+      rail:'<path d="M-118 17H118" stroke="#ffeab9" stroke-width="2.6" stroke-dasharray="10 4"/>',
+      stamp:name=>`<path d="M-13-15H19L13 13H-19Z" fill="#fff2bd" stroke="#932f39" stroke-width="2.5"/>
+        <path d="M-13-11H18M-17 10H13" stroke="#ffce6d" stroke-width="2"/>${number(name,6)}`
+    },
+    p7:{
+      backdrop:desert, sky:['#74ced7','#ffebb6'], accent:'#ffbd4c', capacity:[5,9], pitch:[44,35],
+      hat:'<path d="M-55-32Q-58-86 1-86Q59-86 55-32Z" fill="#ebbc6e"/><path d="M-56-55H56V-33H-56Z" fill="#aa6341"/><path d="M-79-34Q0-58 79-34Q69-19 2-24Q-62-19-79-34" fill="#ffdd91"/>',
+      under:'<ellipse rx="125" ry="9" fill="#8f4934" opacity=".38"/>',
+      stamp:()=>`<rect x="-21" y="-16" width="42" height="32" rx="3" fill="#e69837" stroke="#7f452e" stroke-width="2.5"/>
+        <path d="M-19-14H19V10H-19Z" fill="#ffd65b"/><path d="M-17 8V-11H15" fill="none" stroke="#fff8ad" stroke-width="3"/>
+        ${at(0,-1,star,.91)}`
+    },
+    p8:{
+      backdrop:vines, sky:['#7edfe8','#fff6c5'], accent:'#a687fb', capacity:[5,9], pitch:[36,34],
+      hat:`<path d="M-78-41L-49-51Q-49-80-6-79Q38-85 50-54L81-45L62-30Q0-44-64-29Z" fill="#efc36e"/>
+        <path d="M-48-53Q0-67 52-52" fill="none" stroke="#6e9438" stroke-width="10"/>
+        <path d="M27-61Q38-98 60-80Q52-59 27-61" fill="#92c651"/>`,
+      over:`<path d="M0 3Q-22-24 10-40" stroke="#775237" stroke-width="8" fill="none"/>
+        <path d="M0-5Q-43-3-57-30Q-22-42 0-5M-5-12Q29-47 49-20Q26-3-5-12" fill="#55a952" stroke="#326b3e" stroke-width="3"/>`,
+      stamp:()=>`<circle r="16" fill="#723cb5" stroke="#482365" stroke-width="2.5"/>
+        <ellipse cx="-2" cy="-4" rx="12" ry="10" fill="#ad77e5"/>
+        <ellipse cx="-6" cy="-7" rx="5" ry="3" fill="#f6ccff"/><circle cx="6" cy="6" r="3.5" fill="#8d58d5"/>`
+    },
+    p9:{
+      backdrop:jewellery, sky:['#3f326b','#bd759b'], accent:'#5be6f4', capacity:[10,9], pitch:[42,38],
+      hat:`<path d="M-44-44L-51-75L-29-65L-2-95L22-65L48-77L41-43Q0-54-44-44Z" fill="#ffcb51"/>
+        <path d="M-15-65L0-81L14-65L0-54Z" fill="#5fdef7"/>`,
+      stamp:()=>`<path d="M-19-4L-11-15H11L19-4L0 16Z" fill="#54c9f4" stroke="#d2faff" stroke-width="2.2"/>
+        <path d="M-18-4H-7L0 14ZM18-4H7L0 14Z" fill="#5375e2"/>
+        <path d="M-8-4L0-14L8-4L0 14Z" fill="#a2fffa"/><path d="M-11-12H-2L-8-5H-15Z" fill="white"/>`
+    },
+    p10:{
+      backdrop:peaks, sky:['#89cee9','#e4effe'], accent:'#497b50', capacity:[9,5], pitch:[42,38],
+      hat:'<path d="M-55-36Q-56-86 0-86Q58-83 55-36" fill="#c5444d"/><circle cy="-87" r="15" fill="#ffefbf"/><path d="M-59-52Q-8-69 58-51V-32Q0-47-59-32Z" fill="#ffcf77"/>',
+      stamp:()=>`<path d="M-4 11V17H4V11" fill="#945130" stroke="#613722" stroke-width="2"/>
+        <path d="M-16 12L-9 3L-14 3L-6-6H-9L0-17L10-6H7L13 3H9L16 12Z" fill="#278053" stroke="#154f3e" stroke-width="2"/>
+        <path d="M0-14L6-7L0-9L-6-6ZM-10 4L-2 7L8 4L4 9H-5Z" fill="#dcffdc"/>`
     }
   };
 
@@ -175,6 +288,8 @@ const PatternArt = (() => {
         }
       </style>
       ${t.backdrop()}
+      ${t.over?part('over',t.over):''}
+      ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
       ${t.rail?repeat(rows,r=>part('rail'+r,t.rail)):''}
       ${part('target','<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>')}
@@ -207,8 +322,11 @@ const PatternArt = (() => {
     const printing=p==='print', end=p==='end', check=p==='checkCol'||p==='checkRow';
     const activeRow=row!=null&&row<=height;
     const inBounds=activeRow&&col!=null&&col<=(frame.bound??width)&&p!=='nextRow';
-    const dx=Math.min(62,232/width), dy=Math.min(50,204/height);
-    const scale=Math.min(dx/44,dy/38);
+    // Packed pieces such as bricks must touch even on a wide, short board.
+    const maxX=Math.min(62,232/width), maxY=Math.min(50,204/height);
+    const [pitchX,pitchY]=theme.pitch??[44,38];
+    const scale=Math.min(maxX/pitchX,maxY/pitchY);
+    const dx=theme.pitch?pitchX*scale:maxX, dy=theme.pitch?pitchY*scale:maxY;
     const centerX=c=>437+dx*(c-(width-1)/2);
     const centerY=r=>134+dy*(r-(height-1)/2);
     const y=activeRow?centerY(row-1):134;
@@ -219,6 +337,8 @@ const PatternArt = (() => {
     get('row').textContent=end?height+(height===1?' row':' rows'):row==null?'n = '+n:'Row '+row;
     get('col').textContent=end?'Done':p==='newline'?'New line':col==null||p==='nextRow'?'–':'Col '+col;
     move('stripe',437,y,1,0,activeRow,dy/38);
+    if(theme.over) move('over',437,centerY(0)-dy/2);
+    if(theme.under) move('under',437,centerY(height-1)+dy/2,dx*width/238,0,true,1);
     move('target',x,y,scale,0,inBounds&&!printing);
     move('prof',76,162,.63,p==='checkRow'?9:-3);
     move('pip',639,end?132:Math.max(91,Math.min(177,y)),.65,p==='newline'?-15:printing?8:0);

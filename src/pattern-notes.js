@@ -261,6 +261,260 @@ const PatternNotes = {
       ['a visible piece of ice', "System.out.print('*')"],
       ['looking one level lower', 'row++']
     ]
+  },
+  p6: {
+    task: 'Print n rows. Count from 1 to n on the first line. Restart at 1 on each new line and end one number earlier. Put no spaces between numbers.',
+    intro: 'The racetrack loses its rightmost lane at each stage. Kit stamps a number on every lane that remains. Even when a lane closes, the leftmost lane still says 1.',
+    analogy: 'Walk down a track with four lanes. At the first checkpoint you see 1234. After lane 4 closes, you see 123. Next come 12 and then 1.',
+    think: [
+      'Start with n open lanes. Row 1 is the first checkpoint. Each later checkpoint closes one lane.',
+      'At row 3, two lanes have closed. In general, subtract row − 1 from n to find the last open lane.',
+      'Reset col to 1. While col is at most n − row + 1, print col and move to the next lane.',
+      'End the line, increase row by 1 and test again. Row n has only lane 1.'
+    ],
+    patterns: [
+      'If each new line loses its last number, reduce the final column by one.',
+      'If each line still reads upwards from 1, print the increasing column number.'
+    ],
+    mistakes: [
+      'Counting down gives 321 on a three-lane track. Count up from 1 and shrink only the end point.',
+      'Stopping at n − row removes the last lane too early. Test n = 1 and keep the extra 1 in the limit.'
+    ],
+    words: [
+      ['Checkpoint', 'One place along the track where Kit labels all the open lanes. It represents one output row.'],
+      ['Column', 'A position counted from the left, starting with 1.'],
+      ['Limit', 'The last number the loop may print on this row.'],
+      ['Nested loops', 'The outer loop selects a checkpoint. A second loop inside it visits the lanes.'],
+      ['Digit', 'One written symbol from 0 to 9. Lane 10 uses two digits but only one print call.']
+    ],
+    exam: 'For each row from 1 through n, print column numbers from 1 through n − row + 1, then end the line. Every row begins at 1. The last number decreases by one until only 1 remains.',
+    viva: [
+      ['Why does each line begin with 1?', 'The column counter starts again at 1 inside the row loop.'],
+      ['What changes if we print a star instead of col?', 'The line lengths in items stay the same. Each lane now appears as a star, forming a shrinking triangle.']
+    ],
+    quiz: [
+      ['For n = 4, what is the second line?', ['123', '321', '234'], 0, 'One lane has closed. The open lanes are 1, 2 and 3.'],
+      ['Which number goes on the second lane of row 3 when n = 5?', ['3', '2', '5'], 1, 'Three lanes are open. The second one has col = 2, so Kit stamps 2.'],
+      ['How many labels are on the last line for n = 5?', ['0', '5', '1'], 2, 'The limit is 5 − 5 + 1 = 1. Lane 1 is still open.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Stop if row exceeds n.',
+      'Set the lane number col to 1.',
+      'While col is at most n − row + 1, print col and increase it by 1.',
+      'End the line and add 1 to row.',
+      'Return to the row check.'
+    ],
+    bridge: [
+      ['the checkpoint number', 'row'],
+      ['the last open lane', 'n - row + 1'],
+      ['the first lane at every checkpoint', 'col = 1'],
+      ['stamping a lane number', 'System.out.print(col)']
+    ]
+  },
+  p7: {
+    task: 'Print a centred pyramid of n rows. Begin with one star. Add two stars per row, using spaces on the left to keep the tip above the middle.',
+    intro: 'Kit marks a pyramid on the sand with gold blocks. The top block sits in column n. Every new row extends one place farther left and one farther right.',
+    analogy: 'For three rows, draw five empty squares across the sand. Put the tip in square 3, the next layer in squares 2 through 4 and the base in squares 1 through 5.',
+    think: [
+      'Draw n rows from the tip down. On row 1, skip n − 1 places to reach the centre.',
+      'Each lower row skips one fewer place. Row number row begins with n − row spaces.',
+      'The last block moves one place right per row. Its column is n + row − 1.',
+      'Visit col from 1 to that last column. Print a space if col ≤ n − row. Otherwise print a star.',
+      'End the line and advance row. For n = 3 the rows have 2, 1 and 0 spaces followed by 1, 3 and 5 stars.'
+    ],
+    patterns: [
+      'A fixed centre and widths 1, 3, 5 suggest adding one star at each edge.',
+      'To line up a narrow tip over a wide base, count the empty positions before the first star.'
+    ],
+    mistakes: [
+      'Omitting the spaces pushes the tip to the left. Print every leading space before the first star.',
+      'Using the star count as the final column forgets the spaces. Add the number of spaces to the number of stars.'
+    ],
+    words: [
+      ['Leading space', 'A blank character before the first visible symbol. It moves the next symbol one place right.'],
+      ['Centre', 'The column through the middle of every layer, here column n.'],
+      ['Condition', 'A test with a true or false answer. Here it asks if the position is still empty sand.'],
+      ['Java conditional operator', 'In test ? first : second, Java chooses first for a true test and second for a false test.'],
+      ['Last column', 'The final position printed on the line, counting both spaces and blocks.']
+    ],
+    exam: 'In row r from 1 through n, print n − r spaces and 2r − 1 stars. The final column is their sum, n + r − 1. End the line after that column. The centre stays at column n.',
+    viva: [
+      ['Why does the star count grow by two?', 'The first block moves one place left and the last moves one place right. Both new places hold stars.'],
+      ['Are spaces needed after the final block?', 'No. The next line starts immediately after the last star and its line break.']
+    ],
+    quiz: [
+      ['For n = 4, how many spaces come before the tip?', ['1', '4', '3'], 2, 'Skip columns 1, 2 and 3. The tip belongs in column 4.'],
+      ['For n = 3 and row = 2, which columns hold stars?', ['2 through 4', '1 through 3', '3 through 5'], 0, 'Column 1 is a space. The last block is at 3 + 2 − 1 = 4.'],
+      ['What does Kit print when col ≤ n − row is true?', ['A star', 'A space', 'A new line'], 1, 'The true choice is a blank space. The first star goes immediately after the blanks.']
+    ],
+    pseudo: [
+      'Read n and start at row 1, the tip.',
+      'Stop when row exceeds n.',
+      'Begin the layer at col = 1.',
+      'While col is at most n + row − 1, print a space if col ≤ n − row or a star otherwise, then increase col by 1.',
+      'End the layer and increase row by 1.',
+      'Check whether another layer fits.'
+    ],
+    bridge: [
+      ['empty sand before the gold', 'n - row spaces'],
+      ['the rightmost block', 'n + row - 1'],
+      ['choosing sand or gold', "col <= n - row ? ' ' : '*'"],
+      ['the next layer down', 'row++']
+    ]
+  },
+  p8: {
+    task: 'Print an upside-down pyramid with n rows. Begin with 2 × n − 1 stars. Each lower line has one more leading space and two fewer stars, ending with one star.',
+    intro: 'Kit makes a bunch of grapes at the vineyard. Look at the widest row first. Move both ends one place inward on each lower row until a single grape hangs in the centre.',
+    analogy: 'Lay five grapes in a line. In the next line put grapes under the middle three. Finish with one under the middle grape. Each step inwards leaves another empty place on the left.',
+    think: [
+      'Start at row 1. The first grape is in column 1 and the last is in column 2 × n − 1.',
+      'On each new row the first grape moves right. Its column equals row, so all earlier columns are spaces.',
+      'The right edge moves left. The last column is 2 × n − row.',
+      'Visit columns from 1 through that limit. Print a space for col < row and a star for every other visited column.',
+      'End the line and move down. At row n both edges meet in column n.'
+    ],
+    patterns: [
+      'When a wide top narrows equally on both sides, move the first star right and the last star left.',
+      'If the first star sits in column row, exactly row − 1 spaces come before it.'
+    ],
+    mistakes: [
+      'Using col ≤ row for the blanks hides the first grape. Use col < row so the equal position gets a star.',
+      'Cutting two positions from the right edge makes the bunch lean. Move each edge by just one place.'
+    ],
+    words: [
+      ['Inverted pyramid', 'A shape with a wide top and a single point below the centre.'],
+      ['Leading space', 'A blank place printed before any stars on a line.'],
+      ['Strictly less than', 'The symbol < excludes equality. In col < row, a matching column number makes the test false.'],
+      ['Java conditional operator', 'The expression test ? first : second picks the first value if the test is true and the second if false.'],
+      ['Right edge', 'The last column visited on a row, including any spaces counted at the start.']
+    ],
+    exam: 'For each row r from 1 to n, print r − 1 leading spaces followed by 2 × (n − r) + 1 stars. The last printed column is 2 × n − r. End each line there. The two edges meet at column n in the final row.',
+    viva: [
+      ['Why does the first row have no blanks?', 'Its row number is 1. The first column is already 1, so col < row is false.'],
+      ['How can the line get one place shorter but lose two stars?', 'One star on the left becomes a space. The last star on the right disappears completely.']
+    ],
+    quiz: [
+      ['How many grapes are in the top row for n = 4?', ['4', '7', '8'], 1, 'The top reaches column 2 × 4 − 1 = 7. All seven positions are stars.'],
+      ['At row 3 and col 3, what appears if n = 4?', ['A space', 'A line break', 'A star'], 2, 'The test 3 < 3 is false. Column 3 is the first grape on this line.'],
+      ['For n = 3, what is on the final line?', ['Two spaces and one star', 'One space and two stars', 'Three spaces'], 0, 'The first two positions are blank. The final grape sits in the centre at column 3.']
+    ],
+    pseudo: [
+      'Read n and begin with row 1 at the top.',
+      'If row is greater than n, finish.',
+      'Set col to 1 at the left edge.',
+      'While col is at most 2 × n − row, print a space for col < row or a star otherwise, then increase col by 1.',
+      'Break the line and increase row by 1.',
+      'Go back to the row test.'
+    ],
+    bridge: [
+      ['the first grape on this line', 'column row'],
+      ['empty places before that grape', 'col < row'],
+      ['the last grape on the right', '2 * n - row'],
+      ['leaving a gap or adding a grape', "col < row ? ' ' : '*'"]
+    ]
+  },
+  p9: {
+    task: 'Print a centred diamond with 2 × n rows. Grow from one star to 2 × n − 1 stars, repeat the widest row, then shrink to one star.',
+    intro: 'Kit fits gems into two matching triangular trays. The top tray widens towards the middle. The bottom tray is its reflection. Both trays keep their wide edge, so the middle has two identical rows.',
+    analogy: 'For n = 3, lay out rows of 1, 3 and 5 gems. Put a mirror below the last row. Its reflection adds rows of 5, 3 and 1 gems, starting with a second row of five.',
+    think: [
+      'Number all 2 × n rows from the top. A row has a number from the bottom too. Count the last row as 1 from below.',
+      'For row r, the bottom count is 2 × n − r + 1. Call the smaller of the two counts k. We use k as a short name for the calculation.',
+      'For n = 3, k takes the values 1, 2, 3, 3, 2, 1. Both middle rows reach 3.',
+      'Start col at 1 and finish at n + k − 1. Use a space when col ≤ n − k. Fill the remaining positions with stars.',
+      'End each line and advance to the next row. Each line has 2 × k − 1 gems centred on column n.'
+    ],
+    patterns: [
+      'If the top and bottom mirror each other, count the row from both ends and take the smaller count.',
+      'If the widest line appears twice, keep all n rows of both halves. The height is 2 × n.'
+    ],
+    mistakes: [
+      'Using 2 × n − 1 rows loses one middle line. Check n = 1, which must print two lines with one star each.',
+      'Forgetting the + 1 in the bottom count gives the last row a count of zero. Count the current row when measuring from either end.'
+    ],
+    words: [
+      ['Reflection', 'The same rows seen in reverse order, as if in a mirror.'],
+      ['Math.min', 'A Java method that gives the smaller of two numbers. Equal inputs give that same number.'],
+      ['k', 'A short name in the explanation for the row number counted from the nearer end. The Java code computes it directly.'],
+      ['Leading space', 'A blank position to the left of the first gem. It keeps narrow rows centred.'],
+      ['Java conditional operator', 'In test ? first : second, true selects the first option and false selects the second. Here the options are a space and a star.']
+    ],
+    exam: 'Use 2 × n rows. For row r, take k as the smaller of r and 2 × n − r + 1. Print n − k spaces followed by 2 × k − 1 stars and a line break. Rows n and n + 1 both give k = n, so the widest line occurs twice.',
+    viva: [
+      ['Why is the bottom count one on the final row?', 'Substitute r = 2 × n. The two equal terms cancel and the added 1 remains.'],
+      ['How can you check that the diamond is centred?', 'Find the first and last gem on any row. Their column numbers average to n. For columns 2 and 4 the centre is 3.']
+    ],
+    quiz: [
+      ['For n = 3, which rows hold five gems each?', ['2 and 3', '3 only', '3 and 4'], 2, 'Counting from the nearer end gives 3 on rows 3 and 4. Each gets 2 × 3 − 1 = 5 gems.'],
+      ['For n = 4, row 7 is second from the bottom. What is k?', ['2', '4', '7'], 0, 'The top count is 7 and the bottom count is 2. Math.min picks 2.'],
+      ['How many lines appear when n = 1?', ['1', '2', '3'], 1, 'Both halves have one line. They meet at two identical rows, each with one star.']
+    ],
+    pseudo: [
+      'Read n and set row to 1.',
+      'Stop if row exceeds 2 × n.',
+      'Use the smaller of row and 2 × n − row + 1 as k.',
+      'Start col at 1 for this tray row.',
+      'While col is at most n + k − 1, print a space for col ≤ n − k or a star otherwise, then increase col by 1.',
+      'End the line, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the height of both trays', '2 * n'],
+      ['the count from the bottom', '2 * n - row + 1'],
+      ['the count from the nearer end', 'Math.min(row, 2 * n - row + 1)'],
+      ['the middle column shared by the gems', 'n']
+    ]
+  },
+  p10: {
+    task: 'Print a left-aligned pattern of stars. Grow from one star to n stars, then shrink back to one. Print the widest row only once.',
+    intro: 'Kit plants pine trees along a mountainside. Each row starts beside the same trail. The rows gain one tree at a time up to the widest clearing, then lose one tree at a time.',
+    analogy: 'For n = 3, place one pine, then two, then three. The next strip already narrows to two, and the last has one. Count the widest clearing only once.',
+    think: [
+      'Count n growing rows including the widest one. The shrinking part still needs n − 1 rows. Together they make 2 × n − 1.',
+      'Count each row from both ends. Row r has count r from the top and 2 × n − r from the bottom.',
+      'The smaller count is the number of trees. With n = 3 the widths are 1, 2, 3, 2, 1.',
+      'Begin each strip at col = 1. Print a star and increase col by 1 while it stays within the width.',
+      'End the line, increase row by 1 and stop after the last strip. Every row starts directly beside the trail.'
+    ],
+    patterns: [
+      'A single widest row shared by two halves means subtract one when adding their heights.',
+      'If all left edges form a straight line, vary only the last column. No starting spaces are needed.'
+    ],
+    mistakes: [
+      'Repeating the widest row adds a second clearing. Start the shrinking part at n − 1 trees.',
+      'Using 2 × n − row − 1 for the bottom count makes the last strip empty. The count must be 1 on row 2 × n − 1.'
+    ],
+    words: [
+      ['Left-aligned', 'The first star of every row sits in column 1.'],
+      ['Height', 'The total number of printed rows, here 2 × n − 1.'],
+      ['Width', 'The number of trees printed on one row.'],
+      ['Math.min', 'A Java method that selects the smaller of two values. Math.min(4, 2) gives 2.'],
+      ['Middle row', 'The row with equally many rows above and below it. Here it is row n.']
+    ],
+    exam: 'Use 2 × n − 1 rows. On row r, print the smaller of r and 2 × n − r stars, starting at column 1. End the line. The width reaches n once, on row n, then falls to 1.',
+    viva: [
+      ['What happens for n = 1?', 'The growing part has one row and the shrinking part has zero rows left to add. Print one star once.'],
+      ['How many trees does Kit need for n = 4?', 'The widths are 1, 2, 3, 4, 3, 2, 1. Adding them gives 16 trees.']
+    ],
+    quiz: [
+      ['What are the row widths for n = 3?', ['1, 2, 3, 2, 1', '1, 2, 3, 3, 2, 1', '1, 3, 5, 3, 1'], 0, 'The width changes by one tree per row. Only the middle strip has three trees.'],
+      ['For n = 4, how many trees belong in row 6?', ['6', '4', '2'], 2, 'Count 6 rows from above and 8 − 6 = 2 from below. The smaller count gives two stars.'],
+      ['How many rows does Kit plant for n = 5?', ['10', '9', '5'], 1, 'There are five growing rows and four more shrinking rows. They share a single widest row.']
+    ],
+    pseudo: [
+      'Read n and start with row 1.',
+      'Finish when row exceeds 2 × n − 1.',
+      'Find the width as the smaller of row and 2 × n − row.',
+      'Set col to 1 beside the trail.',
+      'While col is at most the width, print a star and add 1 to col.',
+      'End the strip, increase row by 1 and check the height again.'
+    ],
+    bridge: [
+      ['the number of planting strips', '2 * n - 1'],
+      ['the trees that fit in this strip', 'Math.min(row, 2 * n - row)'],
+      ['the trail along the left edge', 'col = 1 at the start of each row'],
+      ['planting a pine', "System.out.print('*')"]
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;

@@ -194,6 +194,10 @@ frame.onload=async()=>{
       const label=get('#lesson h1').textContent;
       check(currentPattern() && fits() && get('.line.current[data-line="2"]'),label+' initial frame');
       function currentPattern(){return visible('#labDiagram')&&visible('#scene')&&visible('#live')}
+      press('#printJumps [data-phase="print"]');
+      check(get('#scrub').value==='5',label+' jump goes to the first print');
+      press('#printJumps [data-phase="newline"]');
+      check(get('.line.current[data-line="10"]'),label+' row jump goes to println');
       input('#scrub',5);
       check(get('.line.current[data-line="7"]')&&fits(),label+' first print');
       press('#edit');press('[data-example="2"]');press('#apply');
@@ -215,7 +219,7 @@ frame.onload=async()=>{
     check(visible('#nbRestate')&&get('#nbSource').href.startsWith('https://takeuforward.org/')&&fits(),'Notebook links to source and fits on mobile');
     input('#nbRestate','Count each value <once>');input('[data-cell="action"]','Start with no counts');
     press('#nbAdd');press('#nbPrev');press('#nbNext');
-    check(get('#nbTrace tbody tr:nth-child(2)').getAttribute('aria-current')==='step','Personal dry run is replayable');
+    check(get('#nbTrace tbody tr:last-child').getAttribute('aria-current')==='step','Personal dry run is replayable');
     press('#nbSave');press('#nbDone');press('#nbClose');await tick();
     await openBook(refs[1]);
     check(!get('#nbRestate').value && get('#nbDone').getAttribute('aria-pressed')!=='true','Repeated topics have independent progress');

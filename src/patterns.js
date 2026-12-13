@@ -7,6 +7,9 @@ const Patterns=(()=>{
   const growing=['row',(n,r)=>r,'Each row ends when the column passes the current row number.'];
   const shrinking=['n - row + 1',(n,r)=>n-r+1,'Subtract one place each time. The + 1 keeps the last row one place wide.'];
   const column=['col',(n,r,c)=>String(c),'Print the current column number. It starts at 1 again in every row.'];
+  const centred={width:n=>2*n-1};
+  const mirror=['2 * n - 1',n=>2*n-1,'Use n growing rows followed by n − 1 shrinking rows. This counts the widest row once.'];
+  const doubled=['2 * n',n=>2*n,'There are n rows for each half. The central row appears once in each half.'];
   const rules=[
     ['tile','Square patio',['n',n=>n,'Stop after n positions. Every row has the same width.'],star,
       'A square needs the same number of rows and columns. Use n as both limits.',
@@ -22,7 +25,29 @@ const Patterns=(()=>{
       'There are n × (n + 1) / 2 parcel labels.'],
     ['icicle','Ice cave',shrinking,star,
       'Start with n icicles. Row 1 loses none. Row 2 loses one. Row r loses r − 1, so its width is n − r + 1.',
-      'The rows use n, n − 1 down to 1 icicle. There are n × (n + 1) / 2 in total.']
+      'The rows use n, n − 1 down to 1 icicle. There are n × (n + 1) / 2 in total.'],
+    ['lane marker','Racetrack',shrinking,column,
+      'Count positions from 1 on every row, but shorten the finish line by one position each time. This keeps the number sequence separate from the row length.',
+      'The n rows together print n × (n + 1) / 2 lane numbers.'],
+    ['block','Sand pyramid',
+      ['n + row - 1',(n,r)=>n+r-1,'Stop at the right edge, n + row − 1. The left padding is included in that count.'],
+      ["col <= n - row ? ' ' : '*'",(n,r,c)=>c<=n-r?' ':'*','The ? and : choose between two characters. Print a space in the first n − row positions and a star everywhere else in this row.'],
+      'Line up the first block with column n. As you move down, reduce the left padding by one and add two blocks. Stop at the last block to avoid trailing spaces.',
+      'Each of n rows needs between n and 2n − 1 positions, counting spaces.',centred],
+    ['grape','Vineyard',
+      ['2 * n - row',(n,r)=>2*n-r,'The first row ends at column 2n − 1. The last ends at column n.'],
+      ["col < row ? ' ' : '*'",(n,r,c)=>c<r?' ':'*','This choice prints a space when col is smaller than row. After row − 1 spaces it prints stars.'],
+      'Start with a wide row of grapes. Move the left edge right and the right edge left by one on each row. These two moves remove two grapes.',
+      'The n rows need widths 2n − 1 down to n, including spaces.',centred],
+    ['gem','Diamond workshop',
+      ['n + Math.min(row, 2*n-row+1) - 1',(n,r)=>n+Math.min(r,2*n-r+1)-1,'Math.min picks the smaller number. Measure from the nearer end, counting the end row as 1. Add that level to n and subtract 1 to get the right edge.'],
+      ["col <= n - Math.min(row, 2*n-row+1) ? ' ' : '*'",(n,r,c)=>c<=n-Math.min(r,2*n-r+1)?' ':'*','Subtract the level from n to get the left padding. The choice prints a space inside the padding and a star after it.'],
+      'A top pyramid and a bottom pyramid share the same rule. Use the distance from the nearer tip to decide the width of each row. At both middle rows the level is n.',
+      'There are 2n rows and each prints between n and 2n − 1 positions.',{...centred,rows:doubled}],
+    ['pine tree','Mountain trail',
+      ['Math.min(row, 2*n - row)',(n,r)=>Math.min(r,2*n-r),'The smaller of row and 2n − row gives lengths that grow to n, then decrease to 1.'],
+      star,'Count rows from the nearer end of the trail. Stop growing at n. The first shrinking row has n − 1 trees, so the longest row is used just once.',
+      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
@@ -87,7 +112,7 @@ const Patterns=(()=>{
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
       idea:idea+' A loop inside another loop is called a nested loop. Printing each required position once already uses the least possible number of writes.',
-      time:'O(n²) print operations. '+work+' Each number fits in a Java int. The number of characters per label can grow when numbers reach 10 or 100.',
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'?' Labels can use more than one digit for large n.':''),
       space:'O(1) extra space. Only n and two counters are needed. Each character goes straight to the output.'};
     return {id,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
       collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,

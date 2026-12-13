@@ -157,6 +157,13 @@ function highlight(s,bin,finished){
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
+  if(lab?.collection==='pattern'){
+    for(const b of $$('#printJumps button')){
+      const dest=steps.findIndex((f,i)=>i>pos&&f.phase===b.dataset.phase);
+      b.disabled=dest===-1;
+      b.dataset.step=String(dest);
+    }
+  }
   $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?visual().diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
@@ -326,13 +333,14 @@ function openLesson(item){
   $('#method').value=method;
   $('#method').disabled=$('#method').options.length<2;
   $('#lesson').classList.toggle('printing',item.collection==='pattern');
+  $('#printJumps').hidden=item.collection!=='pattern';
   $('#scene').dataset.story=item.id;
   $('#art').className='';
   $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
   if($('.stage').classList.contains('skipped'))$('#skip').click();
   $('#code').scrollLeft=0;
   const next=library[library.indexOf(item)+1];
-  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
+  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a><button class="link" data-notebook="${encodeURIComponent(item.ref)}">${icon('note')} My notebook</button>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
   rebuild();
   if(run?.pos)showStep(run.pos);
 }
@@ -379,7 +387,7 @@ $('#notebook').addEventListener('close',()=>{
   const ref=$('#notebook').dataset.opened;
   if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
   const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
-  if(b)b.focus({preventScroll:true});
+  if(b && $('#lesson').hidden)b.focus({preventScroll:true});
 });
 window.onhashchange=route;
 document.addEventListener('click',e=>{
@@ -389,12 +397,15 @@ document.addEventListener('click',e=>{
   if(data.mode){changeMode(data.mode);return}
   if(data.notebook){
     $('#notebook').dataset.opened=data.notebook;
-    Notebook.open(sheet.find(item=>item.ref===decodeURIComponent(data.notebook)));
+    stop();
+    const item=sheet.find(row=>row.ref===decodeURIComponent(data.notebook));
+    Notebook.open({...item,id:item.ref});
     return;
   }
   if(data.study&&lab){Study.click(b);return}
   if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
+    if(data.phase){jump(Number(data.step));return}
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
     if(data.step!=null)jump(Number(data.step));

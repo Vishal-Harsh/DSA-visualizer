@@ -109,10 +109,11 @@
           <button id="next" title="Next step" aria-label="Next step"><i data-icon="next"></i></button>
           <div class="timeline"><div id="counter"></div><input type="range" min="0" value="0" id="scrub" aria-label="Jump to step"></div>
           <label class="speed"><i data-icon="speed"></i><select id="speed" aria-label="Playback speed">
-            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
           </select><i data-icon="down"></i></label>
         </div>
       </div>
+      <div id="printJumps" hidden><span>Jump ahead</span><button class="link" data-phase="print">Next print<i data-icon="next"></i></button><button class="link" data-phase="newline">Finish row<i data-icon="skip"></i></button></div>
       <div id="bridge" class="card"></div>
     </section>
     <section id="reading" class="reading" hidden></section>

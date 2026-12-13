@@ -800,20 +800,22 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 }
 .patdg-ink{background:var(--tint)}
 .patdg-star{font-size:1.25em;padding-top:.16em;line-height:.82}
-.patdg-space{box-shadow:inset 0 0 0 1px var(--border)}
+.patdg-space{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+.patdg-pair{font-size:calc(var(--cell) * .73);letter-spacing:-.04em}
+.patdg-long{font-size:calc(var(--cell) * .51);letter-spacing:-.05em}
 .patdg-now{color:white;background:var(--button)}
 .patdg-next{outline:2px dashed var(--blue);outline-offset:-2px;background:var(--surface)}
 .patdg-gutter{background:transparent}
 .patdg-pending,.patdg-turn{font:900 1.1em/1 system-ui;color:var(--amber)}
 .patdg-turn{background:var(--button);color:white}
-.patdg-info{display:grid;gap:4px;min-width:110px;line-height:1.3;font-size:14px}
+.patdg-info{display:grid;gap:4px;min-width:110px;line-height:1.3;font-size:14px;overflow-wrap:anywhere}
 .patdg-info b{color:var(--green);font-size:16px}
 .patdg-info small{color:var(--text);font-size:13px}
 @container (max-width:390px){
   .patdg-info,.patdg-info small{font-size:12px}
   .patdg-info b{font-size:14px}
 }
-@container (max-width:270px){
+@container (max-width:279px){
   .patdg{flex-wrap:wrap}
   .patdg-info{min-width:0;text-align:center}
 }
@@ -932,6 +934,17 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 .study .printed{display:inline-block;vertical-align:top;white-space:pre;line-height:1.4;text-align:left}
 .printing .study-example .printed{margin-top:4px;display:block;width:fit-content;max-width:100%;padding:8px 12px}
 .printing .line code{white-space:pre-wrap}
+#printJumps{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 0;font-size:14px;color:var(--sub)}
+#printJumps button{padding:6px 0}
+#printJumps button:disabled{color:var(--sub);opacity:.6}
+#printJumps svg{width:16px}
+#lessonFooter>button{font-size:14px}
+@media(max-width:620px){
+  #lessonFooter{flex-wrap:wrap}
+  #lessonFooter a:last-child{width:100%;margin-top:8px}
+  #printJumps{gap:11px;font-size:12px}
+  #printJumps svg{width:14px}
+}
 @media(max-width:740px){
   .module{padding:0 12px}
   .moduleBody>summary{gap:6px;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;padding:14px 0}
@@ -1132,10 +1145,11 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
           <button id="next" title="Next step" aria-label="Next step"><i data-icon="next"></i></button>
           <div class="timeline"><div id="counter"></div><input type="range" min="0" value="0" id="scrub" aria-label="Jump to step"></div>
           <label class="speed"><i data-icon="speed"></i><select id="speed" aria-label="Playback speed">
-            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
           </select><i data-icon="down"></i></label>
         </div>
       </div>
+      <div id="printJumps" hidden><span>Jump ahead</span><button class="link" data-phase="print">Next print<i data-icon="next"></i></button><button class="link" data-phase="newline">Finish row<i data-icon="skip"></i></button></div>
       <div id="bridge" class="card"></div>
     </section>
     <section id="reading" class="reading" hidden></section>
@@ -2802,6 +2816,260 @@ const PatternNotes = {
       ['a visible piece of ice', "System.out.print('*')"],
       ['looking one level lower', 'row++']
     ]
+  },
+  p6: {
+    task: 'Print n rows. Count from 1 to n on the first line. Restart at 1 on each new line and end one number earlier. Put no spaces between numbers.',
+    intro: 'The racetrack loses its rightmost lane at each stage. Kit stamps a number on every lane that remains. Even when a lane closes, the leftmost lane still says 1.',
+    analogy: 'Walk down a track with four lanes. At the first checkpoint you see 1234. After lane 4 closes, you see 123. Next come 12 and then 1.',
+    think: [
+      'Start with n open lanes. Row 1 is the first checkpoint. Each later checkpoint closes one lane.',
+      'At row 3, two lanes have closed. In general, subtract row − 1 from n to find the last open lane.',
+      'Reset col to 1. While col is at most n − row + 1, print col and move to the next lane.',
+      'End the line, increase row by 1 and test again. Row n has only lane 1.'
+    ],
+    patterns: [
+      'If each new line loses its last number, reduce the final column by one.',
+      'If each line still reads upwards from 1, print the increasing column number.'
+    ],
+    mistakes: [
+      'Counting down gives 321 on a three-lane track. Count up from 1 and shrink only the end point.',
+      'Stopping at n − row removes the last lane too early. Test n = 1 and keep the extra 1 in the limit.'
+    ],
+    words: [
+      ['Checkpoint', 'One place along the track where Kit labels all the open lanes. It represents one output row.'],
+      ['Column', 'A position counted from the left, starting with 1.'],
+      ['Limit', 'The last number the loop may print on this row.'],
+      ['Nested loops', 'The outer loop selects a checkpoint. A second loop inside it visits the lanes.'],
+      ['Digit', 'One written symbol from 0 to 9. Lane 10 uses two digits but only one print call.']
+    ],
+    exam: 'For each row from 1 through n, print column numbers from 1 through n − row + 1, then end the line. Every row begins at 1. The last number decreases by one until only 1 remains.',
+    viva: [
+      ['Why does each line begin with 1?', 'The column counter starts again at 1 inside the row loop.'],
+      ['What changes if we print a star instead of col?', 'The line lengths in items stay the same. Each lane now appears as a star, forming a shrinking triangle.']
+    ],
+    quiz: [
+      ['For n = 4, what is the second line?', ['123', '321', '234'], 0, 'One lane has closed. The open lanes are 1, 2 and 3.'],
+      ['Which number goes on the second lane of row 3 when n = 5?', ['3', '2', '5'], 1, 'Three lanes are open. The second one has col = 2, so Kit stamps 2.'],
+      ['How many labels are on the last line for n = 5?', ['0', '5', '1'], 2, 'The limit is 5 − 5 + 1 = 1. Lane 1 is still open.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Stop if row exceeds n.',
+      'Set the lane number col to 1.',
+      'While col is at most n − row + 1, print col and increase it by 1.',
+      'End the line and add 1 to row.',
+      'Return to the row check.'
+    ],
+    bridge: [
+      ['the checkpoint number', 'row'],
+      ['the last open lane', 'n - row + 1'],
+      ['the first lane at every checkpoint', 'col = 1'],
+      ['stamping a lane number', 'System.out.print(col)']
+    ]
+  },
+  p7: {
+    task: 'Print a centred pyramid of n rows. Begin with one star. Add two stars per row, using spaces on the left to keep the tip above the middle.',
+    intro: 'Kit marks a pyramid on the sand with gold blocks. The top block sits in column n. Every new row extends one place farther left and one farther right.',
+    analogy: 'For three rows, draw five empty squares across the sand. Put the tip in square 3, the next layer in squares 2 through 4 and the base in squares 1 through 5.',
+    think: [
+      'Draw n rows from the tip down. On row 1, skip n − 1 places to reach the centre.',
+      'Each lower row skips one fewer place. Row number row begins with n − row spaces.',
+      'The last block moves one place right per row. Its column is n + row − 1.',
+      'Visit col from 1 to that last column. Print a space if col ≤ n − row. Otherwise print a star.',
+      'End the line and advance row. For n = 3 the rows have 2, 1 and 0 spaces followed by 1, 3 and 5 stars.'
+    ],
+    patterns: [
+      'A fixed centre and widths 1, 3, 5 suggest adding one star at each edge.',
+      'To line up a narrow tip over a wide base, count the empty positions before the first star.'
+    ],
+    mistakes: [
+      'Omitting the spaces pushes the tip to the left. Print every leading space before the first star.',
+      'Using the star count as the final column forgets the spaces. Add the number of spaces to the number of stars.'
+    ],
+    words: [
+      ['Leading space', 'A blank character before the first visible symbol. It moves the next symbol one place right.'],
+      ['Centre', 'The column through the middle of every layer, here column n.'],
+      ['Condition', 'A test with a true or false answer. Here it asks if the position is still empty sand.'],
+      ['Java conditional operator', 'In test ? first : second, Java chooses first for a true test and second for a false test.'],
+      ['Last column', 'The final position printed on the line, counting both spaces and blocks.']
+    ],
+    exam: 'In row r from 1 through n, print n − r spaces and 2r − 1 stars. The final column is their sum, n + r − 1. End the line after that column. The centre stays at column n.',
+    viva: [
+      ['Why does the star count grow by two?', 'The first block moves one place left and the last moves one place right. Both new places hold stars.'],
+      ['Are spaces needed after the final block?', 'No. The next line starts immediately after the last star and its line break.']
+    ],
+    quiz: [
+      ['For n = 4, how many spaces come before the tip?', ['1', '4', '3'], 2, 'Skip columns 1, 2 and 3. The tip belongs in column 4.'],
+      ['For n = 3 and row = 2, which columns hold stars?', ['2 through 4', '1 through 3', '3 through 5'], 0, 'Column 1 is a space. The last block is at 3 + 2 − 1 = 4.'],
+      ['What does Kit print when col ≤ n − row is true?', ['A star', 'A space', 'A new line'], 1, 'The true choice is a blank space. The first star goes immediately after the blanks.']
+    ],
+    pseudo: [
+      'Read n and start at row 1, the tip.',
+      'Stop when row exceeds n.',
+      'Begin the layer at col = 1.',
+      'While col is at most n + row − 1, print a space if col ≤ n − row or a star otherwise, then increase col by 1.',
+      'End the layer and increase row by 1.',
+      'Check whether another layer fits.'
+    ],
+    bridge: [
+      ['empty sand before the gold', 'n - row spaces'],
+      ['the rightmost block', 'n + row - 1'],
+      ['choosing sand or gold', "col <= n - row ? ' ' : '*'"],
+      ['the next layer down', 'row++']
+    ]
+  },
+  p8: {
+    task: 'Print an upside-down pyramid with n rows. Begin with 2 × n − 1 stars. Each lower line has one more leading space and two fewer stars, ending with one star.',
+    intro: 'Kit makes a bunch of grapes at the vineyard. Look at the widest row first. Move both ends one place inward on each lower row until a single grape hangs in the centre.',
+    analogy: 'Lay five grapes in a line. In the next line put grapes under the middle three. Finish with one under the middle grape. Each step inwards leaves another empty place on the left.',
+    think: [
+      'Start at row 1. The first grape is in column 1 and the last is in column 2 × n − 1.',
+      'On each new row the first grape moves right. Its column equals row, so all earlier columns are spaces.',
+      'The right edge moves left. The last column is 2 × n − row.',
+      'Visit columns from 1 through that limit. Print a space for col < row and a star for every other visited column.',
+      'End the line and move down. At row n both edges meet in column n.'
+    ],
+    patterns: [
+      'When a wide top narrows equally on both sides, move the first star right and the last star left.',
+      'If the first star sits in column row, exactly row − 1 spaces come before it.'
+    ],
+    mistakes: [
+      'Using col ≤ row for the blanks hides the first grape. Use col < row so the equal position gets a star.',
+      'Cutting two positions from the right edge makes the bunch lean. Move each edge by just one place.'
+    ],
+    words: [
+      ['Inverted pyramid', 'A shape with a wide top and a single point below the centre.'],
+      ['Leading space', 'A blank place printed before any stars on a line.'],
+      ['Strictly less than', 'The symbol < excludes equality. In col < row, a matching column number makes the test false.'],
+      ['Java conditional operator', 'The expression test ? first : second picks the first value if the test is true and the second if false.'],
+      ['Right edge', 'The last column visited on a row, including any spaces counted at the start.']
+    ],
+    exam: 'For each row r from 1 to n, print r − 1 leading spaces followed by 2 × (n − r) + 1 stars. The last printed column is 2 × n − r. End each line there. The two edges meet at column n in the final row.',
+    viva: [
+      ['Why does the first row have no blanks?', 'Its row number is 1. The first column is already 1, so col < row is false.'],
+      ['How can the line get one place shorter but lose two stars?', 'One star on the left becomes a space. The last star on the right disappears completely.']
+    ],
+    quiz: [
+      ['How many grapes are in the top row for n = 4?', ['4', '7', '8'], 1, 'The top reaches column 2 × 4 − 1 = 7. All seven positions are stars.'],
+      ['At row 3 and col 3, what appears if n = 4?', ['A space', 'A line break', 'A star'], 2, 'The test 3 < 3 is false. Column 3 is the first grape on this line.'],
+      ['For n = 3, what is on the final line?', ['Two spaces and one star', 'One space and two stars', 'Three spaces'], 0, 'The first two positions are blank. The final grape sits in the centre at column 3.']
+    ],
+    pseudo: [
+      'Read n and begin with row 1 at the top.',
+      'If row is greater than n, finish.',
+      'Set col to 1 at the left edge.',
+      'While col is at most 2 × n − row, print a space for col < row or a star otherwise, then increase col by 1.',
+      'Break the line and increase row by 1.',
+      'Go back to the row test.'
+    ],
+    bridge: [
+      ['the first grape on this line', 'column row'],
+      ['empty places before that grape', 'col < row'],
+      ['the last grape on the right', '2 * n - row'],
+      ['leaving a gap or adding a grape', "col < row ? ' ' : '*'"]
+    ]
+  },
+  p9: {
+    task: 'Print a centred diamond with 2 × n rows. Grow from one star to 2 × n − 1 stars, repeat the widest row, then shrink to one star.',
+    intro: 'Kit fits gems into two matching triangular trays. The top tray widens towards the middle. The bottom tray is its reflection. Both trays keep their wide edge, so the middle has two identical rows.',
+    analogy: 'For n = 3, lay out rows of 1, 3 and 5 gems. Put a mirror below the last row. Its reflection adds rows of 5, 3 and 1 gems, starting with a second row of five.',
+    think: [
+      'Number all 2 × n rows from the top. A row has a number from the bottom too. Count the last row as 1 from below.',
+      'For row r, the bottom count is 2 × n − r + 1. Call the smaller of the two counts k. We use k as a short name for the calculation.',
+      'For n = 3, k takes the values 1, 2, 3, 3, 2, 1. Both middle rows reach 3.',
+      'Start col at 1 and finish at n + k − 1. Use a space when col ≤ n − k. Fill the remaining positions with stars.',
+      'End each line and advance to the next row. Each line has 2 × k − 1 gems centred on column n.'
+    ],
+    patterns: [
+      'If the top and bottom mirror each other, count the row from both ends and take the smaller count.',
+      'If the widest line appears twice, keep all n rows of both halves. The height is 2 × n.'
+    ],
+    mistakes: [
+      'Using 2 × n − 1 rows loses one middle line. Check n = 1, which must print two lines with one star each.',
+      'Forgetting the + 1 in the bottom count gives the last row a count of zero. Count the current row when measuring from either end.'
+    ],
+    words: [
+      ['Reflection', 'The same rows seen in reverse order, as if in a mirror.'],
+      ['Math.min', 'A Java method that gives the smaller of two numbers. Equal inputs give that same number.'],
+      ['k', 'A short name in the explanation for the row number counted from the nearer end. The Java code computes it directly.'],
+      ['Leading space', 'A blank position to the left of the first gem. It keeps narrow rows centred.'],
+      ['Java conditional operator', 'In test ? first : second, true selects the first option and false selects the second. Here the options are a space and a star.']
+    ],
+    exam: 'Use 2 × n rows. For row r, take k as the smaller of r and 2 × n − r + 1. Print n − k spaces followed by 2 × k − 1 stars and a line break. Rows n and n + 1 both give k = n, so the widest line occurs twice.',
+    viva: [
+      ['Why is the bottom count one on the final row?', 'Substitute r = 2 × n. The two equal terms cancel and the added 1 remains.'],
+      ['How can you check that the diamond is centred?', 'Find the first and last gem on any row. Their column numbers average to n. For columns 2 and 4 the centre is 3.']
+    ],
+    quiz: [
+      ['For n = 3, which rows hold five gems each?', ['2 and 3', '3 only', '3 and 4'], 2, 'Counting from the nearer end gives 3 on rows 3 and 4. Each gets 2 × 3 − 1 = 5 gems.'],
+      ['For n = 4, row 7 is second from the bottom. What is k?', ['2', '4', '7'], 0, 'The top count is 7 and the bottom count is 2. Math.min picks 2.'],
+      ['How many lines appear when n = 1?', ['1', '2', '3'], 1, 'Both halves have one line. They meet at two identical rows, each with one star.']
+    ],
+    pseudo: [
+      'Read n and set row to 1.',
+      'Stop if row exceeds 2 × n.',
+      'Use the smaller of row and 2 × n − row + 1 as k.',
+      'Start col at 1 for this tray row.',
+      'While col is at most n + k − 1, print a space for col ≤ n − k or a star otherwise, then increase col by 1.',
+      'End the line, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the height of both trays', '2 * n'],
+      ['the count from the bottom', '2 * n - row + 1'],
+      ['the count from the nearer end', 'Math.min(row, 2 * n - row + 1)'],
+      ['the middle column shared by the gems', 'n']
+    ]
+  },
+  p10: {
+    task: 'Print a left-aligned pattern of stars. Grow from one star to n stars, then shrink back to one. Print the widest row only once.',
+    intro: 'Kit plants pine trees along a mountainside. Each row starts beside the same trail. The rows gain one tree at a time up to the widest clearing, then lose one tree at a time.',
+    analogy: 'For n = 3, place one pine, then two, then three. The next strip already narrows to two, and the last has one. Count the widest clearing only once.',
+    think: [
+      'Count n growing rows including the widest one. The shrinking part still needs n − 1 rows. Together they make 2 × n − 1.',
+      'Count each row from both ends. Row r has count r from the top and 2 × n − r from the bottom.',
+      'The smaller count is the number of trees. With n = 3 the widths are 1, 2, 3, 2, 1.',
+      'Begin each strip at col = 1. Print a star and increase col by 1 while it stays within the width.',
+      'End the line, increase row by 1 and stop after the last strip. Every row starts directly beside the trail.'
+    ],
+    patterns: [
+      'A single widest row shared by two halves means subtract one when adding their heights.',
+      'If all left edges form a straight line, vary only the last column. No starting spaces are needed.'
+    ],
+    mistakes: [
+      'Repeating the widest row adds a second clearing. Start the shrinking part at n − 1 trees.',
+      'Using 2 × n − row − 1 for the bottom count makes the last strip empty. The count must be 1 on row 2 × n − 1.'
+    ],
+    words: [
+      ['Left-aligned', 'The first star of every row sits in column 1.'],
+      ['Height', 'The total number of printed rows, here 2 × n − 1.'],
+      ['Width', 'The number of trees printed on one row.'],
+      ['Math.min', 'A Java method that selects the smaller of two values. Math.min(4, 2) gives 2.'],
+      ['Middle row', 'The row with equally many rows above and below it. Here it is row n.']
+    ],
+    exam: 'Use 2 × n − 1 rows. On row r, print the smaller of r and 2 × n − r stars, starting at column 1. End the line. The width reaches n once, on row n, then falls to 1.',
+    viva: [
+      ['What happens for n = 1?', 'The growing part has one row and the shrinking part has zero rows left to add. Print one star once.'],
+      ['How many trees does Kit need for n = 4?', 'The widths are 1, 2, 3, 4, 3, 2, 1. Adding them gives 16 trees.']
+    ],
+    quiz: [
+      ['What are the row widths for n = 3?', ['1, 2, 3, 2, 1', '1, 2, 3, 3, 2, 1', '1, 3, 5, 3, 1'], 0, 'The width changes by one tree per row. Only the middle strip has three trees.'],
+      ['For n = 4, how many trees belong in row 6?', ['6', '4', '2'], 2, 'Count 6 rows from above and 8 − 6 = 2 from below. The smaller count gives two stars.'],
+      ['How many rows does Kit plant for n = 5?', ['10', '9', '5'], 1, 'There are five growing rows and four more shrinking rows. They share a single widest row.']
+    ],
+    pseudo: [
+      'Read n and start with row 1.',
+      'Finish when row exceeds 2 × n − 1.',
+      'Find the width as the smaller of row and 2 × n − row.',
+      'Set col to 1 beside the trail.',
+      'While col is at most the width, print a star and add 1 to col.',
+      'End the strip, increase row by 1 and check the height again.'
+    ],
+    bridge: [
+      ['the number of planting strips', '2 * n - 1'],
+      ['the trees that fit in this strip', 'Math.min(row, 2 * n - row)'],
+      ['the trail along the left edge', 'col = 1 at the start of each row'],
+      ['planting a pine', "System.out.print('*')"]
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;
@@ -2815,6 +3083,9 @@ const Patterns=(()=>{
   const growing=['row',(n,r)=>r,'Each row ends when the column passes the current row number.'];
   const shrinking=['n - row + 1',(n,r)=>n-r+1,'Subtract one place each time. The + 1 keeps the last row one place wide.'];
   const column=['col',(n,r,c)=>String(c),'Print the current column number. It starts at 1 again in every row.'];
+  const centred={width:n=>2*n-1};
+  const mirror=['2 * n - 1',n=>2*n-1,'Use n growing rows followed by n − 1 shrinking rows. This counts the widest row once.'];
+  const doubled=['2 * n',n=>2*n,'There are n rows for each half. The central row appears once in each half.'];
   const rules=[
     ['tile','Square patio',['n',n=>n,'Stop after n positions. Every row has the same width.'],star,
       'A square needs the same number of rows and columns. Use n as both limits.',
@@ -2830,7 +3101,29 @@ const Patterns=(()=>{
       'There are n × (n + 1) / 2 parcel labels.'],
     ['icicle','Ice cave',shrinking,star,
       'Start with n icicles. Row 1 loses none. Row 2 loses one. Row r loses r − 1, so its width is n − r + 1.',
-      'The rows use n, n − 1 down to 1 icicle. There are n × (n + 1) / 2 in total.']
+      'The rows use n, n − 1 down to 1 icicle. There are n × (n + 1) / 2 in total.'],
+    ['lane marker','Racetrack',shrinking,column,
+      'Count positions from 1 on every row, but shorten the finish line by one position each time. This keeps the number sequence separate from the row length.',
+      'The n rows together print n × (n + 1) / 2 lane numbers.'],
+    ['block','Sand pyramid',
+      ['n + row - 1',(n,r)=>n+r-1,'Stop at the right edge, n + row − 1. The left padding is included in that count.'],
+      ["col <= n - row ? ' ' : '*'",(n,r,c)=>c<=n-r?' ':'*','The ? and : choose between two characters. Print a space in the first n − row positions and a star everywhere else in this row.'],
+      'Line up the first block with column n. As you move down, reduce the left padding by one and add two blocks. Stop at the last block to avoid trailing spaces.',
+      'Each of n rows needs between n and 2n − 1 positions, counting spaces.',centred],
+    ['grape','Vineyard',
+      ['2 * n - row',(n,r)=>2*n-r,'The first row ends at column 2n − 1. The last ends at column n.'],
+      ["col < row ? ' ' : '*'",(n,r,c)=>c<r?' ':'*','This choice prints a space when col is smaller than row. After row − 1 spaces it prints stars.'],
+      'Start with a wide row of grapes. Move the left edge right and the right edge left by one on each row. These two moves remove two grapes.',
+      'The n rows need widths 2n − 1 down to n, including spaces.',centred],
+    ['gem','Diamond workshop',
+      ['n + Math.min(row, 2*n-row+1) - 1',(n,r)=>n+Math.min(r,2*n-r+1)-1,'Math.min picks the smaller number. Measure from the nearer end, counting the end row as 1. Add that level to n and subtract 1 to get the right edge.'],
+      ["col <= n - Math.min(row, 2*n-row+1) ? ' ' : '*'",(n,r,c)=>c<=n-Math.min(r,2*n-r+1)?' ':'*','Subtract the level from n to get the left padding. The choice prints a space inside the padding and a star after it.'],
+      'A top pyramid and a bottom pyramid share the same rule. Use the distance from the nearer tip to decide the width of each row. At both middle rows the level is n.',
+      'There are 2n rows and each prints between n and 2n − 1 positions.',{...centred,rows:doubled}],
+    ['pine tree','Mountain trail',
+      ['Math.min(row, 2*n - row)',(n,r)=>Math.min(r,2*n-r),'The smaller of row and 2n − row gives lengths that grow to n, then decrease to 1.'],
+      star,'Count rows from the nearer end of the trail. Stop growing at n. The first shrinking row has n − 1 trees, so the longest row is used just once.',
+      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
@@ -2895,7 +3188,7 @@ const Patterns=(()=>{
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
       idea:idea+' A loop inside another loop is called a nested loop. Printing each required position once already uses the least possible number of writes.',
-      time:'O(n²) print operations. '+work+' Each number fits in a Java int. The number of characters per label can grow when numbers reach 10 or 100.',
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'?' Labels can use more than one digit for large n.':''),
       space:'O(1) extra space. Only n and two counters are needed. Each character goes straight to the output.'};
     return {id,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
       collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
@@ -2999,6 +3292,78 @@ const PatternArt = (() => {
       ${repeat(3,i=>at(330+99*i,254,'<ellipse rx="30" ry="6" fill="#ecffff" opacity=".53"/>'))}`;
   }
 
+  function track(){
+    const flag=`<path d="M0 0V-74" stroke="#4d3950" stroke-width="5"/>
+      <rect y="-73" width="60" height="36" fill="#fff6d6"/>
+      ${repeat(3,r=>repeat(5,c=>(r+c)%2?'':`<rect x="${12*c}" y="${12*r-73}" width="12" height="12" fill="#34415a"/>`))}`;
+    return `${sky}<circle cx="231" cy="45" r="37" fill="#fffbc9"/>
+      <path d="M0 118Q44 23 151 105Q251 67 368 136Q630 45 720 109V280H0Z" fill="#70bc8b"/>
+      <path d="M0 137H720V280H0Z" fill="#83cb56"/>
+      ${repeat(3,i=>at(i*88,120,`<path d="M0-14H83V17H0" fill="#e3d8a1" stroke="#855a44" stroke-width="3"/>
+        <path d="M-4-32H87L75-15H4Z" fill="${i%2?'#ffcc5e':'#47bcb6'}" stroke="#785644" stroke-width="3"/>`))}
+      ${at(598,141,flag)}${at(187,170,flag,.86)}
+      <path d="M-24 173Q99 147 256 200L617 200L744 173V280H0Z" fill="#66ad55"/>
+      <rect x="298" y="8" width="277" height="252" rx="26" fill="#a74646" stroke="#7d3836" stroke-width="5"/>
+      <rect x="311" y="19" width="251" height="230" rx="20" fill="#d96250" stroke="#fff4c6" stroke-width="4"/>
+      ${repeat(2,i=>at(i?567:302,38,`<path d="M0 0V191" stroke="#f8de9b" stroke-width="5" stroke-dasharray="11 8"/>`))}
+      ${repeat(4,i=>at(36+i*64,266,'<path d="M0-26L25-13L0 0" fill="none" stroke="#b5e07e" stroke-width="7"/>'))}`;
+  }
+
+  function desert(){
+    const palm=`<path d="M-13 0Q3-56-11-120L6-124L14 0Z" fill="#a66042"/>
+      ${repeat(6,j=>at(0,-12-j*18,'<path d="M-8 0H9" stroke="#e69b58" stroke-width="5"/>'))}
+      <path d="M0-117Q-42-120-66-78Q-52-143-11-131Q-35-147-82-136Q-37-179-4-141Q-29-192 21-184Q-1-156 2-141Q41-180 74-143Q43-149 13-129Q61-132 62-83Q37-123 0-117" fill="#26806b" stroke="#286053" stroke-width="3"/>
+      <circle cy="-120" r="10" fill="#87533e"/>`;
+    return `${sky}<circle cx="501" cy="58" r="52" fill="#fff4bf" opacity=".45"/>
+      <circle cx="501" cy="58" r="38" fill="#fff7c8"/>
+      <path d="M0 149L128 48L290 161L487 77L720 139V280H0Z" fill="#e9a15f"/>
+      <path d="M128 48L164 148L290 161M487 77L514 158L720 139" fill="#d0835d"/>
+      <path d="M0 127Q151 102 359 168Q558 100 720 130V280H0Z" fill="#ffe19c"/>
+      <path d="M0 159Q126 134 342 194Q531 140 720 170V280H0Z" fill="#f2b86b"/>
+      ${at(53,195,palm,.88)}${at(692,201,palm,.91)}
+      <path d="M0 215Q285 165 720 202V280H0Z" fill="#ffd88b"/>
+      ${repeat(34,j=>at(11+j*103%701,210+j*61%70,'<ellipse rx="4.5" ry="1.8" fill="#cb8649" opacity=".53"/>'))}`;
+  }
+
+  function vines(){
+    const leaf=`<path d="M0 0Q-24-4-22-26L-11-21L-5-33L0-26L10-36L14-21L25-22Q23-4 0 0" fill="#88c541" stroke="#41773f" stroke-width="2.5"/>
+      <path d="M0-2L6-24M0-8L-10-16M2-11L14-16" stroke="#4c9136" stroke-width="2" fill="none"/>`;
+    return `${sky}
+      <path d="M0 130Q140 28 374 139Q554 53 720 104V280H0Z" fill="#a7d277"/>
+      <path d="M0 160Q172 123 350 172Q632 92 720 146V280H0Z" fill="#7eb467"/>
+      <path d="M0 179Q148 144 456 213Q618 159 720 170V280H0Z" fill="#c8de73"/>
+      ${repeat(2,j=>at(j?567:305,19,`<rect x="-8" width="16" height="238" rx="5" fill="#b27542" stroke="#844737" stroke-width="3"/>
+        <path d="M4 224Q-27 201-2 170Q25 140 0 110Q-27 83 0 51Q19 21 0 0" fill="none" stroke="#477b38" stroke-width="5"/>
+        ${repeat(4,i=>at(i%2?3:-4,49+49*i,`<g transform="rotate(${(i%2?56:-56)})">${leaf}</g>`,.69))}`))}
+      <path d="M40-15Q287 32 427 24Q533 8 745 55" fill="none" stroke="#508040" stroke-width="13"/>
+      ${repeat(16,i=>at(44+i*47,2+i*2.3,`<g transform="rotate(${i%2?139:205})">${leaf}</g>`,.58+(i%3)*.19))}
+      <path d="M0 245Q380 212 720 232V280H0Z" fill="#e4cf86"/>`;
+  }
+
+  function jewellery(){
+    return `${sky}
+      ${repeat(54,i=>at(11+i*79%703,3+i*51%247,gleam,.22+i%4*.11))}
+      <path d="M0 224Q259 164 720 213V280H0Z" fill="#372c5c"/>
+      <path d="M0 240Q274 196 720 239V280H0Z" fill="#5a4989"/>
+      <rect x="301" y="9" width="272" height="249" rx="41" fill="#3a3263" stroke="#c57a44" stroke-width="7"/>
+      <rect x="308" y="15" width="258" height="234" rx="36" fill="#252553" stroke="#ffdc8b" stroke-width="4"/>
+      <path d="M437 21L559 133L437 244L314 133Z" fill="#363067" stroke="#695096" stroke-width="3"/>
+      ${repeat(4,i=>at(i%2?538:335,i>1?220:44,`<g transform="rotate(45)"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#854a5b" stroke="#f7bd70" stroke-width="3"/>${gleam}</g>`))}
+      <path d="M386 252H488L505 269H369Z" fill="#e8ac60" stroke="#865048" stroke-width="3"/>`;
+  }
+
+  function peaks(){
+    const mountain=`<path d="M-178 183L-99 95L-78 87L0 0L102 101L188 184Z" fill="#6892bc"/>
+      <path d="M0 0L27 92L40 149L188 184Z" fill="#456b96"/>
+      <path d="M-78 87L0 0L92 91L38 65L18 84L-5 52L-23 73L-40 63Z" fill="#f2f8fc"/>`;
+    return `${sky}${at(91,9,mountain,1.08)}${at(657,2,mountain,.86)}
+      <path d="M0 134Q90 95 218 151Q368 73 720 134V280H0Z" fill="#508f90"/>
+      <path d="M0 205Q175 170 339 82Q452 31 629 113L720 131V280H0Z" fill="#8ab981"/>
+      <path d="M0 223Q160 178 325 210Q536 214 720 133V280H0Z" fill="#c3d784"/>
+      <path d="M0 225L122 245L303 228L510 267L720 215V280H0Z" fill="#e8f7fc"/>
+      ${repeat(4,i=>at(20+i*199,240+i%2*10,'<path d="M-22 0L-12-15L4-18L19 0Z" fill="#7e9db8"/><path d="M-13-14L4-20L11-9L-10-8Z" fill="#efffea"/>'))}`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -3046,6 +3411,47 @@ const PatternArt = (() => {
       stamp:()=>`<path d="M-15-16H15L8 0L1 17L-10 2Z" fill="#77dffb" stroke="#efffff" stroke-width="2"/>
         <path d="M-13-15L-3-3L0 14L8-16Z" fill="#368eda"/>
         <path d="M6-13L1 8L12-13Z" fill="#c4f9ff"/>${at(0,-6,star,.77)}`
+    },
+    p6:{
+      backdrop:track, sky:['#8cdfef','#ffeeb3'], accent:'#fbe557', numbered:true,
+      hat:'<path d="M-61-41Q-2-65 61-41V-18Q0-42-61-18Z" fill="#ef4e4f"/><path d="M-59-28Q0-51 59-28" fill="none" stroke="#fff6d4" stroke-width="6"/>',
+      rail:'<path d="M-118 17H118" stroke="#ffeab9" stroke-width="2.6" stroke-dasharray="10 4"/>',
+      stamp:name=>`<path d="M-13-15H19L13 13H-19Z" fill="#fff2bd" stroke="#932f39" stroke-width="2.5"/>
+        <path d="M-13-11H18M-17 10H13" stroke="#ffce6d" stroke-width="2"/>${number(name,6)}`
+    },
+    p7:{
+      backdrop:desert, sky:['#74ced7','#ffebb6'], accent:'#ffbd4c', capacity:[5,9], pitch:[44,35],
+      hat:'<path d="M-55-32Q-58-86 1-86Q59-86 55-32Z" fill="#ebbc6e"/><path d="M-56-55H56V-33H-56Z" fill="#aa6341"/><path d="M-79-34Q0-58 79-34Q69-19 2-24Q-62-19-79-34" fill="#ffdd91"/>',
+      under:'<ellipse rx="125" ry="9" fill="#8f4934" opacity=".38"/>',
+      stamp:()=>`<rect x="-21" y="-16" width="42" height="32" rx="3" fill="#e69837" stroke="#7f452e" stroke-width="2.5"/>
+        <path d="M-19-14H19V10H-19Z" fill="#ffd65b"/><path d="M-17 8V-11H15" fill="none" stroke="#fff8ad" stroke-width="3"/>
+        ${at(0,-1,star,.91)}`
+    },
+    p8:{
+      backdrop:vines, sky:['#7edfe8','#fff6c5'], accent:'#a687fb', capacity:[5,9], pitch:[36,34],
+      hat:`<path d="M-78-41L-49-51Q-49-80-6-79Q38-85 50-54L81-45L62-30Q0-44-64-29Z" fill="#efc36e"/>
+        <path d="M-48-53Q0-67 52-52" fill="none" stroke="#6e9438" stroke-width="10"/>
+        <path d="M27-61Q38-98 60-80Q52-59 27-61" fill="#92c651"/>`,
+      over:`<path d="M0 3Q-22-24 10-40" stroke="#775237" stroke-width="8" fill="none"/>
+        <path d="M0-5Q-43-3-57-30Q-22-42 0-5M-5-12Q29-47 49-20Q26-3-5-12" fill="#55a952" stroke="#326b3e" stroke-width="3"/>`,
+      stamp:()=>`<circle r="16" fill="#723cb5" stroke="#482365" stroke-width="2.5"/>
+        <ellipse cx="-2" cy="-4" rx="12" ry="10" fill="#ad77e5"/>
+        <ellipse cx="-6" cy="-7" rx="5" ry="3" fill="#f6ccff"/><circle cx="6" cy="6" r="3.5" fill="#8d58d5"/>`
+    },
+    p9:{
+      backdrop:jewellery, sky:['#3f326b','#bd759b'], accent:'#5be6f4', capacity:[10,9], pitch:[42,38],
+      hat:`<path d="M-44-44L-51-75L-29-65L-2-95L22-65L48-77L41-43Q0-54-44-44Z" fill="#ffcb51"/>
+        <path d="M-15-65L0-81L14-65L0-54Z" fill="#5fdef7"/>`,
+      stamp:()=>`<path d="M-19-4L-11-15H11L19-4L0 16Z" fill="#54c9f4" stroke="#d2faff" stroke-width="2.2"/>
+        <path d="M-18-4H-7L0 14ZM18-4H7L0 14Z" fill="#5375e2"/>
+        <path d="M-8-4L0-14L8-4L0 14Z" fill="#a2fffa"/><path d="M-11-12H-2L-8-5H-15Z" fill="white"/>`
+    },
+    p10:{
+      backdrop:peaks, sky:['#89cee9','#e4effe'], accent:'#497b50', capacity:[9,5], pitch:[42,38],
+      hat:'<path d="M-55-36Q-56-86 0-86Q58-83 55-36" fill="#c5444d"/><circle cy="-87" r="15" fill="#ffefbf"/><path d="M-59-52Q-8-69 58-51V-32Q0-47-59-32Z" fill="#ffcf77"/>',
+      stamp:()=>`<path d="M-4 11V17H4V11" fill="#945130" stroke="#613722" stroke-width="2"/>
+        <path d="M-16 12L-9 3L-14 3L-6-6H-9L0-17L10-6H7L13 3H9L16 12Z" fill="#278053" stroke="#154f3e" stroke-width="2"/>
+        <path d="M0-14L6-7L0-9L-6-6ZM-10 4L-2 7L8 4L4 9H-5Z" fill="#dcffdc"/>`
     }
   };
 
@@ -3083,6 +3489,8 @@ const PatternArt = (() => {
         }
       </style>
       ${t.backdrop()}
+      ${t.over?part('over',t.over):''}
+      ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
       ${t.rail?repeat(rows,r=>part('rail'+r,t.rail)):''}
       ${part('target','<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>')}
@@ -3115,8 +3523,11 @@ const PatternArt = (() => {
     const printing=p==='print', end=p==='end', check=p==='checkCol'||p==='checkRow';
     const activeRow=row!=null&&row<=height;
     const inBounds=activeRow&&col!=null&&col<=(frame.bound??width)&&p!=='nextRow';
-    const dx=Math.min(62,232/width), dy=Math.min(50,204/height);
-    const scale=Math.min(dx/44,dy/38);
+    // Packed pieces such as bricks must touch even on a wide, short board.
+    const maxX=Math.min(62,232/width), maxY=Math.min(50,204/height);
+    const [pitchX,pitchY]=theme.pitch??[44,38];
+    const scale=Math.min(maxX/pitchX,maxY/pitchY);
+    const dx=theme.pitch?pitchX*scale:maxX, dy=theme.pitch?pitchY*scale:maxY;
     const centerX=c=>437+dx*(c-(width-1)/2);
     const centerY=r=>134+dy*(r-(height-1)/2);
     const y=activeRow?centerY(row-1):134;
@@ -3127,6 +3538,8 @@ const PatternArt = (() => {
     get('row').textContent=end?height+(height===1?' row':' rows'):row==null?'n = '+n:'Row '+row;
     get('col').textContent=end?'Done':p==='newline'?'New line':col==null||p==='nextRow'?'–':'Col '+col;
     move('stripe',437,y,1,0,activeRow,dy/38);
+    if(theme.over) move('over',437,centerY(0)-dy/2);
+    if(theme.under) move('under',437,centerY(height-1)+dy/2,dx*width/238,0,true,1);
     move('target',x,y,scale,0,inBounds&&!printing);
     move('prof',76,162,.63,p==='checkRow'?9:-3);
     move('pip',639,end?132:Math.max(91,Math.min(177,y)),.65,p==='newline'?-15:printing?8:0);
@@ -3170,11 +3583,16 @@ const PatternDiagrams = (() => {
   const safe = text => escapeHTML(String(text)).replaceAll('"','&quot;');
   const spoken = ch => ch==='*' ? 'star' : ch===' ' ? 'space' : ch;
   const location = (row,col) => `Row ${row} · Col ${col}`;
+  // A token can hold a complete number, such as "10", in one position.
+  const outputRow = (frame,r) => frame.tokens ? frame.tokens[r-1] || [] : Array.from(frame.grid[r-1] || '');
 
   // Read the printed text directly. The loop counter and the print cursor
   // differ just after print(), and again immediately after println().
-  function focus({phase,vars:{row,col},grid,height,bound,symbol}){
-    const used = Array.from(grid[row-1] || '').length;
+  function focus(frame){
+    const {phase,vars:{row,col},height,bound} = frame;
+    const positions = outputRow(frame,row);
+    const used = positions.length;
+    const symbol = positions[used-1] ?? frame.symbol;
     const last = row===height;
     const at = (r,c) => ({row:r,col:c});
     if(phase==='start')return {title:'Output',detail:'Nothing printed yet'};
@@ -3201,13 +3619,13 @@ const PatternDiagrams = (() => {
   }
 
   function draw(lab,method,frame){
-    const {grid,width,height,phase} = frame;
+    const {width,height,phase} = frame;
     const state = focus(frame);
     const matches = (cell,r,c) => cell?.row===r && cell.col===c;
     let cells = '';
     const output = [];
     for(let r=1;r<=height;r++){
-      const chars = Array.from(grid[r-1] || '');
+      const chars = outputRow(frame,r);
       if(chars.length)output.push(`Row ${r} prints ${chars.map(spoken).join(' ')}`);
       // Reserve one gutter column so a full-width row has room for its turn.
       for(let c=1;c<=width+1;c++){
@@ -3217,6 +3635,8 @@ const PatternDiagrams = (() => {
         if(ch!=null)styles.push('patdg-ink');
         if(ch==='*')styles.push('patdg-star');
         if(ch===' ')styles.push('patdg-space');
+        if(ch?.length===2)styles.push('patdg-pair');
+        if(ch?.length>2)styles.push('patdg-long');
         if(matches(state.now,r,c))styles.push('patdg-now');
         if(matches(state.next,r,c))styles.push('patdg-next');
         if(c>width)styles.push('patdg-gutter');
@@ -3237,26 +3657,49 @@ const PatternDiagrams = (() => {
   }
 
   function bridge(lab,method,frame){
-    const {phase,vars:{row,col},height,symbol} = frame;
+    const {phase,vars:{row,col,n},height} = frame;
+    const printed = outputRow(frame,row);
+    const symbol = printed[printed.length-1] ?? frame.symbol;
+    const scene = {
+      p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope'
+    }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
       p2:`lighting lantern ${col} in row ${row}`,
       p3:`labelling a seat with its position, ${col}`,
       p4:`labelling a parcel with shelf number ${row}`,
-      p5:`hanging icicle ${col} in row ${row}`
+      p5:`hanging icicle ${col} in row ${row}`,
+      p6:`stamping lane number ${symbol} on the track`,
+      p7:`placing a gold block in row ${row} of the pyramid`,
+      p8:`adding a grape to row ${row} of the bunch`,
+      p9:`setting a gem in row ${row} of the diamond`,
+      p10:`planting pine tree ${col} in row ${row} on the slope`
     };
+    const gap = {
+      p7:'leaving a space to centre the gold blocks',
+      p8:'leaving a space to centre the grapes',
+      p9:'leaving a space to centre the gems'
+    }[lab.id] || 'leaving one empty space';
+    const moving = row>height ? 'moving past the last row' : {
+      p6:'moving to a shorter stretch of track',
+      p7:'moving to a wider layer of the pyramid',
+      p8:'starting a row with fewer grapes',
+      p9:row===n+1 ? 'repeating the widest row of gems' :
+        row<=n ? 'moving to a wider row of gems' : 'moving to a narrower row of gems',
+      p10:row<=n ? 'starting a row with one more pine tree' : 'starting a row with one fewer pine tree'
+    }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {
-      start:['checking the size of the pattern',firstLine || 'public void pattern(int n)'],
+      start:[`checking the size of the ${scene || 'pattern'}`,firstLine || 'public void pattern(int n)'],
       row:['starting at the first row','row = 1'],
       checkRow:[`checking whether row ${row} belongs in the pattern`,`row <= ${lab.rows}`],
       first:[`starting row ${row} at its first position`,'col = 1'],
       checkCol:[`checking whether position ${col} fits in row ${row}`,`col <= ${lab.limit}`],
-      print:[symbol===' '?'leaving one empty space':action[lab.id] || `placing a ${lab.prop} in row ${row}`,`System.out.print(${lab.symbol})`],
+      print:[symbol===' '?gap:action[lab.id] || `placing a ${lab.prop} in row ${row}`,`System.out.print(${lab.symbol})`],
       nextCol:[`moving the marker to position ${col}`,'col++'],
       newline:[row===height?'ending the last line':'moving back to the left for a new line','System.out.println()'],
-      nextRow:[`moving the row counter to ${row}`,'row++'],
-      end:['finishing the pattern and putting the tools away','}']
+      nextRow:[moving,'row++'],
+      end:[`finishing the ${scene || 'pattern'} and putting the tools away`,'}']
     };
     const [story,code] = steps[phase];
     return `In the story this was ${safe(story)}, in the code it is <code>${safe(code)}</code>.`;
@@ -5270,7 +5713,7 @@ const Notebook = (() => {
     <div class="nb-body">
       <div class="nb-start">
         <span aria-hidden="true">${Art.avatar('kit')}</span>
-        <p id="nbIntro">This entry has no animation yet. ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
+        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
         ${url ? `<a id="nbSource" class="btn" target="_blank" rel="noopener noreferrer">Original ${learning?'lesson':'question'} ${icon('external')}</a>` : ''}
       </div>
       <section aria-label="Your thinking" class="nb-prompts">${prompts(learning)}</section>
@@ -5584,6 +6027,13 @@ function highlight(s,bin,finished){
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
+  if(lab?.collection==='pattern'){
+    for(const b of $$('#printJumps button')){
+      const dest=steps.findIndex((f,i)=>i>pos&&f.phase===b.dataset.phase);
+      b.disabled=dest===-1;
+      b.dataset.step=String(dest);
+    }
+  }
   $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?visual().diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
@@ -5753,13 +6203,14 @@ function openLesson(item){
   $('#method').value=method;
   $('#method').disabled=$('#method').options.length<2;
   $('#lesson').classList.toggle('printing',item.collection==='pattern');
+  $('#printJumps').hidden=item.collection!=='pattern';
   $('#scene').dataset.story=item.id;
   $('#art').className='';
   $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
   if($('.stage').classList.contains('skipped'))$('#skip').click();
   $('#code').scrollLeft=0;
   const next=library[library.indexOf(item)+1];
-  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
+  $('#lessonFooter').innerHTML=`<a href="#home">${icon('grid')} All topics</a><button class="link" data-notebook="${encodeURIComponent(item.ref)}">${icon('note')} My notebook</button>${next?`<a href="${next.href}">Next lesson · ${next.title} ${icon('arrow')}</a>`:'<a href="#revision">Your revision list '+icon('bookmark')+'</a>'}`;
   rebuild();
   if(run?.pos)showStep(run.pos);
 }
@@ -5806,7 +6257,7 @@ $('#notebook').addEventListener('close',()=>{
   const ref=$('#notebook').dataset.opened;
   if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
   const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
-  if(b)b.focus({preventScroll:true});
+  if(b && $('#lesson').hidden)b.focus({preventScroll:true});
 });
 window.onhashchange=route;
 document.addEventListener('click',e=>{
@@ -5816,12 +6267,15 @@ document.addEventListener('click',e=>{
   if(data.mode){changeMode(data.mode);return}
   if(data.notebook){
     $('#notebook').dataset.opened=data.notebook;
-    Notebook.open(sheet.find(item=>item.ref===decodeURIComponent(data.notebook)));
+    stop();
+    const item=sheet.find(row=>row.ref===decodeURIComponent(data.notebook));
+    Notebook.open({...item,id:item.ref});
     return;
   }
   if(data.study&&lab){Study.click(b);return}
   if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
+    if(data.phase){jump(Number(data.step));return}
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
     if(data.step!=null)jump(Number(data.step));
