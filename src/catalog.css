@@ -42,6 +42,8 @@
 .study .printed{display:inline-block;vertical-align:top;white-space:pre;line-height:1.4;text-align:left}
 .printing .study-example .printed{margin-top:4px;display:block;width:fit-content;max-width:100%;padding:8px 12px}
 .printing .line code{white-space:pre-wrap}
+#why{margin-left:auto;padding:4px 7px;border-radius:8px;background:var(--tint);align-self:center;font-size:13px}
+#whyLine{font-size:14px;color:var(--text);padding:5px 10px;line-height:1.45;border-left:3px solid var(--green)}
 #printJumps{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 0;font-size:14px;color:var(--sub)}
 #printJumps button{padding:6px 0}
 #printJumps button:disabled{color:var(--sub);opacity:.6}

@@ -84,7 +84,9 @@ const PatternDiagrams = (() => {
     const scene = {
       p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope',
       p11:'light display in the science lab',p12:'matching towers across the river',
-      p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display'
+      p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display',
+      p16:'badge display at the school fair',p17:'choir on stage',p18:'garden sign display',
+      p19:'puppet theatre curtains',p20:'butterfly wings'
     }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
@@ -102,27 +104,46 @@ const PatternDiagrams = (() => {
         `matching block ${symbol} in the right tower`,
       p13:`giving ticket ${symbol} to guest ${col} in row ${row}`,
       p14:`stamping ${symbol} on bead ${col} of necklace ${row}`,
-      p15:`putting book ${symbol} in position ${col} on shelf ${row}`
+      p15:`putting book ${symbol} in position ${col} on shelf ${row}`,
+      p16:`stamping ${symbol} on badge ${col}, the same letter for all of row ${row}`,
+      p17:col===n ? `asking the centre singer to sing ${symbol}` :
+        col<n ? `asking the singer on the left to sing ${symbol}` : `repeating ${symbol} to match the singer on the left`,
+      p18:`painting ${symbol} on garden sign ${col} in row ${row}`,
+      p19:`placing a star on the ${col<=n?'left':'right'} curtain`,
+      p20:`adding a star spot to the butterfly’s ${col<=n?'left':'right'} wing`
     };
     const gap = {
       p7:'leaving a space to centre the gold blocks',
       p8:'leaving a space to centre the grapes',
       p9:'leaving a space to centre the gems',
-      p12:'leaving a space for the river between the towers'
+      p12:'leaving a space for the river between the towers',
+      p17:'leaving a space so the choir stays centred',
+      p19:'leaving a space for the puppet stage between the curtains',
+      p20:'leaving a space between the butterfly wings'
     }[lab.id] || 'leaving one empty space';
     const first = {
       p11:`starting at the first light in row ${row}`,
       p12:'returning to the outside edge of the left tower',
       p13:`finding the first guest in row ${row}`,
       p14:`starting necklace ${row} with a place for A`,
-      p15:`starting shelf ${row} at the spot for book A`
+      p15:`starting shelf ${row} at the spot for book A`,
+      p16:`picking up the first badge in row ${row}`,
+      p17:'starting at the left edge of the choir stage',
+      p18:`picking the first blank sign in garden row ${row}`,
+      p19:'starting at the outer edge of the left curtain',
+      p20:'starting at the outer edge of the left wing'
     }[lab.id] || `starting row ${row} at its first position`;
     const check = {
       p11:`checking whether row ${row} has a light at position ${col}`,
       p12:`checking whether position ${col} is within the full width of both banks`,
       p13:`checking whether row ${row} has a guest in position ${col}`,
       p14:`checking whether necklace ${row} needs bead ${col}`,
-      p15:`checking whether shelf ${row} has a spot at position ${col}`
+      p15:`checking whether shelf ${row} has a spot at position ${col}`,
+      p16:`checking whether row ${row} needs badge ${col}`,
+      p17:`checking whether position ${col} is at or before the last singer`,
+      p18:`checking whether garden row ${row} has a sign at position ${col}`,
+      p19:`checking whether position ${col} is still on the puppet stage`,
+      p20:`checking whether position ${col} is within the butterfly’s wingspan`
     }[lab.id] || `checking whether position ${col} fits in row ${row}`;
     const moving = row>height ? 'moving past the last row' : {
       p6:'moving to a shorter stretch of track',
@@ -135,7 +156,14 @@ const PatternDiagrams = (() => {
       p12:row===n ? 'moving to the row where the two towers meet' : 'narrowing the gap by one place on each bank',
       p13:'moving to the next row of guests without restarting the ticket numbers',
       p14:'moving to a necklace with one more letter',
-      p15:'moving to a shelf with room for one fewer book'
+      p15:'moving to a shelf with room for one fewer book',
+      p16:'switching to the next letter for a row with one more badge',
+      p17:'adding one singer on each side of the next row',
+      p18:'starting the next row one letter earlier in the alphabet',
+      p19:row===n+1 ? 'repeating the row with one star on each curtain' :
+        row<=n ? 'opening the curtains one space on each side' : 'closing the curtains one space on each side',
+      p20:row===n ? 'reaching the widest row where the two wings meet' :
+        row<n ? 'adding one more spot to each wing in the next row' : 'starting a row with one fewer spot on each wing'
     }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {

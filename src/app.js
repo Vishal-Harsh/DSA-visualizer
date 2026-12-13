@@ -150,6 +150,8 @@ function highlight(s,bin,finished){
   const code=$('#code'),line=$('#code .line.current');
   if(code.scrollHeight>code.clientHeight)code.scrollTop=line.offsetTop-(code.clientHeight-line.offsetHeight)/2;
   $('#message').textContent=s.note;
+  $('#why').hidden=!lab;
+  if(lab)$('#whyLine').textContent='Line '+s.line+' · '+selectedMethod().lines[s.line-1].why;
   $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
   const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
   $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var"><span class="${key}">${key}</span> <b>${v??'—'}</b></div>`).join('');
@@ -202,6 +204,13 @@ $('#scrub').oninput=e=>jump(Number(e.target.value));
 $('#skip').onclick=()=>{
   const skip=$('.stage').classList.toggle('skipped');
   $('#skip').innerHTML=skip?icon('book')+'Show story':'Skip story'+icon('skip');
+};
+$('#why').onclick=()=>{
+  stop();
+  const open=$('#whyLine').hidden;
+  $('#whyLine').hidden=!open;
+  $('#why').setAttribute('aria-expanded',String(open));
+  $('#why').textContent=open?'Hide':'Why?';
 };
 $('#method').onchange=e=>{method=e.target.value;rebuild()};
 $('#copy').onclick=async()=>{
@@ -311,6 +320,7 @@ function changeMode(next){
 function openLesson(item){
   if(steps.length && item===current)return;
   if(steps.length)savedRuns.set(current.id,{method,values,pos});
+  if(!$('#whyLine').hidden)$('#why').click();
   current=item;
   lab=item===searchLesson?null:item;
   const run=savedRuns.get(item.id);

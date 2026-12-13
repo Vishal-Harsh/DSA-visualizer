@@ -761,6 +761,254 @@ const PatternNotes = {
       ['starting again with book A', 'col = 1'],
       ['the letter on a book', "(char) ('A' + col - 1)"]
     ]
+  },
+  p16: {
+    task: 'Print n rows of capital letters. Row 1 has A, row 2 has BB and row 3 has CCC. Each row repeats its own letter as many times as its row number. Use 1 to 26 rows.',
+    intro: 'Kit stamps badges at a school fair. Every child in the same team gets the same letter. Team A has one child, team B has two and team C has three.',
+    analogy: 'Kit picks the stamp once per team. The stamp stays on C while Kit presses it three times. Only after the third badge does Kit change the stamp to D.',
+    think: [
+      'Number the teams from 1 through n. The current team number is row.',
+      'Find the letter by moving row − 1 steps from A. For team 3, two steps lead to C.',
+      'Start col at 1 and print the same letter while col is at most row. Increase col after every stamp.',
+      'After the last badge, end the line and advance row. The next team gets a new letter and one extra badge.'
+    ],
+    patterns: [
+      'If every item on one line has the same label, choose the label using row.',
+      'When the first line uses A, the number of steps from A is one less than the line number.'
+    ],
+    mistakes: [
+      'Using col in the letter calculation gives ABC on row 3. Use row so every badge says C.',
+      'Moving row steps from A starts at B. Subtract 1 so the first team gets A.'
+    ],
+    words: [
+      ['Row counter', 'The number of the current team, starting at 1.'],
+      ['Column counter', 'The position of a badge within the team.'],
+      ['Character code', 'A number representing a symbol. Capital letters A to Z have consecutive codes.'],
+      ['Offset', 'How far to move from a starting point. D has offset 3 from A.'],
+      ['Cast to char', 'The Java conversion (char) turns a number into the character with that code.']
+    ],
+    exam: 'For each row r from 1 to n, add r − 1 to the code of A and convert the result to char. Print that letter r times using the inner loop. End the line before increasing r. The last allowed row, 26, uses Z.',
+    viva: [
+      ['Why use col when the stamp stays the same?', 'It counts how many badges Kit has stamped and tells the loop when to stop.'],
+      ['Could we choose the letter once per team?', 'Yes. The value depends only on row, so it stays fixed throughout the inner loop.']
+    ],
+    quiz: [
+      ['Which badges belong to team 4?', ['ABCD', 'DDDD', 'CCCC'], 1, 'Three steps from A give D. Team 4 needs four copies.'],
+      ['Kit stamps the second badge in row 3. What letter appears?', ['C', 'B', 'A'], 0, 'The team number is 3. Position 2 changes the badge count but leaves the stamp on C.'],
+      ['Why is the last allowed team 26?', ['A needs two positions', 'Java can count only to 26', 'There are 26 capital English letters'], 2, 'Team 26 uses Z. Another step would move beyond the English capitals.']
+    ],
+    pseudo: [
+      'Read n and start at row 1.',
+      'Stop if row exceeds n.',
+      'Begin the team with col at 1.',
+      'While col is at most row, print the letter row − 1 steps from A, then add 1 to col.',
+      'End the line, add 1 to row and repeat the team check.'
+    ],
+    bridge: [
+      ['the team number', 'row'],
+      ['the badge being stamped', 'col'],
+      ['the team letter', "(char) ('A' + row - 1)"],
+      ['the last badge in the team', 'col == row']
+    ]
+  },
+  p17: {
+    task: 'Print a centred letter pyramid with 1 to 26 rows. Begin each group of letters at A, climb to the letter for that row, then return to A. Print the middle letter once.',
+    intro: 'Kit conducts a choir. Each singer holds a letter. The middle singer has the highest letter in that row. Singers equally far to the left and right hold matching letters.',
+    analogy: 'For five singers on row 3, give C to the middle singer. Both neighbours get B. The two singers at the ends get A. Read across to hear ABCBA.',
+    think: [
+      'The centre stays in column n. On row r, print n − r leading spaces before the first singer.',
+      'The centre letter is r − 1 steps from A. On row 3 it is C.',
+      'Count how far a singer stands from column n. At columns 2 and 4 with n = 3, the distance is 1 on either side.',
+      'Subtract that distance from r − 1. Move that many steps from A and convert the number to a character.',
+      'Finish at column n + r − 1. End the line there and move to the next row.'
+    ],
+    patterns: [
+      'When letters rise and then fall around one middle letter, use distance from the centre.',
+      'When both ends of a row move out by one place, the number of letters grows by two.'
+    ],
+    mistakes: [
+      'Subtracting a signed difference makes the letters keep climbing on the right. Use Math.abs to get the distance on both sides.',
+      'Printing the peak twice gives ABCCBA. Visit column n once to get ABCBA.'
+    ],
+    words: [
+      ['Leading space', 'A blank position before the letters start. This centres the narrow rows.'],
+      ['Palindrome', 'A sequence that reads the same in either direction, such as ABA.'],
+      ['Math.abs', 'Java gives the distance of a number from zero. Both −2 and 2 give 2.'],
+      ['Conditional operator', 'The expression test ? first : second selects first when the test is true and second otherwise. Here it chooses a space or a letter.'],
+      ['Cast to char', 'Convert the calculated number to its matching letter with (char).']
+    ],
+    exam: 'For row r, visit columns 1 through n + r − 1. Print spaces for the first n − r positions. At each remaining column, find the distance to column n. Subtract that distance from the middle letter’s code, convert the result to char and print it. This makes a centred palindrome of 2 × r − 1 letters.',
+    viva: [
+      ['Why is the middle letter always the highest?', 'Its distance from the centre is zero. Every other singer moves back at least one letter.'],
+      ['How many spaces come before ABA when n = 4?', 'ABA is row 2. Leave 4 − 2 = 2 spaces to put B in column 4.']
+    ],
+    quiz: [
+      ['What letters appear in row 3, ignoring spaces?', ['ABC', 'ABCCBA', 'ABCBA'], 2, 'Count up to C, sing it once, then return through B to A.'],
+      ['With n = 4, which columns are one step from the centre?', ['3 and 5', '2 and 6', '1 and 7'], 0, 'Column 4 is the centre. Its immediate neighbours are 3 and 5.'],
+      ['What does Math.abs(3 − 5) give?', ['−2', '2', '8'], 1, 'The difference is −2. Its distance from zero is 2.']
+    ],
+    pseudo: [
+      'Read n and start with row 1.',
+      'Finish if row is greater than n.',
+      'Visit columns 1 through n + row − 1 from left to right.',
+      'At each column, print a space if col ≤ n − row. Otherwise print the letter row − 1 steps from A moved back by the distance from the centre.',
+      'End the line, increase row by 1 and return to the row check.'
+    ],
+    bridge: [
+      ['the middle singer’s place', 'n'],
+      ['the gap before the first singer', 'n - row spaces'],
+      ['the distance from the conductor’s centre mark', 'Math.abs(n - col)'],
+      ['the singer’s letter', "(char) ('A' + row - 1 - Math.abs(n - col))"]
+    ]
+  },
+  p18: {
+    task: 'Print n rows of capital letters, with n from 1 to 26. Start with the nth letter alone. Begin each new row one letter earlier and end at the same letter. Put one space between letters.',
+    intro: 'Kit paints signs for a garden path. Every path ends at the same gate. Each longer route starts one sign earlier, so its first letter changes while the last one stays fixed.',
+    analogy: 'For three signs A, B and C, start at the gate C. Walk back one sign to read B C. Walk back again to read A B C.',
+    think: [
+      'Find the gate letter. It is n − 1 steps from A, so n = 3 ends at C.',
+      'A row with r letters must start r − 1 steps before the gate. Subtracting gives a starting position n − r steps from A.',
+      'For column col, move another col − 1 steps from that start. The total distance from A is n − r + col − 1.',
+      'Print the matching letter. Use one space before every letter except the first in its row.',
+      'Stop at col = r after printing the gate letter. End the line and start the next route.'
+    ],
+    patterns: [
+      'If every row ends at the same letter, find that letter first and count backwards to the start.',
+      'When row length and column both affect a letter, separate the starting position from the steps along the row.'
+    ],
+    mistakes: [
+      'Starting every route at A gives A, then A B. Work backwards from the fixed gate to find the correct start.',
+      'Putting a space before column 1 shifts the whole route. Add a separator only when another letter came before it.'
+    ],
+    words: [
+      ['Suffix', 'An ending part of a sequence. B C is a suffix of A B C.'],
+      ['Offset', 'The number of steps forward from A. Zero means A itself.'],
+      ['Character code', 'The number used to represent a character. Consecutive capital letters have consecutive codes.'],
+      ['Cast to char', 'Java uses (char) to turn the calculated code into a character.'],
+      ['Separator', 'Text between two labels. The choice col == 1 ? "" : " " inserts nothing before the first label and one space before later labels.']
+    ],
+    exam: 'For row r from 1 to n, visit columns 1 through r. Add n − r + col − 1 to the code of A, convert to char and print. Separate adjacent letters by one space. At col = r the offset is always n − 1, so every line ends at the same letter.',
+    viva: [
+      ['Where does the last row start?', 'When row equals n, the first letter has offset n − n = 0. It starts at A.'],
+      ['How would you check n = 1?', 'The first and last sign are both A. The entire output is one A followed by a line break.']
+    ],
+    quiz: [
+      ['For n = 4, which letters are on row 2?', ['C D', 'A B', 'D C'], 0, 'The gate is D. The two-letter route starts one sign earlier at C.'],
+      ['For n = 5, what is the last letter of row 3?', ['C', 'E', 'A'], 1, 'All paths lead to the fifth letter, E. Row 3 reads C D E.'],
+      ['How many spaces appear between the letters in A B C D?', ['4', '2', '3'], 2, 'There is a gap before B, C and D. The first letter has no gap before it.']
+    ],
+    pseudo: [
+      'Read n and begin with row 1.',
+      'Stop if row is larger than n.',
+      'Locate the first letter n − row steps from A.',
+      'For each col from 1 through row, print a space if col exceeds 1, then print the letter col − 1 steps beyond the first letter.',
+      'End the line, increase row by 1 and check the row limit.'
+    ],
+    bridge: [
+      ['the gate letter’s position in the alphabet', 'n'],
+      ['steps from A to the first sign', 'n - row'],
+      ['steps along this route', 'col - 1'],
+      ['the letter on the sign', "(char) ('A' + n - row + col - 1)"]
+    ]
+  },
+  p19: {
+    task: 'Print a square of 2 × n rows and 2 × n columns. Start with a full row of stars. Open a gap in the middle, keep the two widest gaps equal, then close it again.',
+    intro: 'Kit opens two star-covered curtains at a puppet theatre. Each line records one moment. First the curtains touch. Then each side pulls back one place at a time, pauses and closes.',
+    analogy: 'For n = 3, each curtain covers three places, then two, then one. Hold that opening for another line with one place covered per side. Bring the curtains back to two places each and finally three.',
+    think: [
+      'Each row has 2 × n positions. Imagine counting columns from both walls, starting with 1 at either wall.',
+      'Use the smaller count to find the nearer wall. At column 5 of a six-place stage the counts are 5 and 2, so use 2.',
+      'While opening, each side covers n − row + 1 places. While closing, each side covers row − n places.',
+      'Take the larger of those two results. In each half the useful count is positive and the other is zero or less.',
+      'Print a star when the nearer-wall count is at most the covered width. Print a space otherwise. End the line after 2 × n positions.'
+    ],
+    patterns: [
+      'A matching strip on each edge suggests counting columns from the nearer side.',
+      'Two narrowest strips in the middle mean the opening and closing parts each include their narrowest row.'
+    ],
+    mistakes: [
+      'Using the smaller of the two curtain widths can give zero or less. Use Math.max for the width and Math.min for the nearer edge.',
+      'Removing a middle line loses the pause. For n = 2 the widths per side must be 2, 1, 1, 2.'
+    ],
+    words: [
+      ['Edge count', 'A column number counted from one wall. The place next to a wall counts as 1.'],
+      ['Math.min', 'A Java method that returns the smaller of two numbers. It selects the nearer wall here.'],
+      ['Math.max', 'A Java method that returns the larger number. It chooses the positive curtain width here.'],
+      ['Gap', 'The blank positions left between the two curtains.'],
+      ['Conditional operator', 'In test ? first : second, a true test picks the first value and a false test picks the second. Here that means star or space.']
+    ],
+    exam: 'Visit every position in a square of side 2 × n. The width covered on each side is the larger of n − row + 1 and row − n. Count the column from its nearer edge, starting at 1. Print a star if that count is within the width and a space otherwise. End each row with a line break.',
+    viva: [
+      ['Why do both middle rows have the same gap?', 'Rows n and n + 1 each cover one position per side. Both leave 2 × n − 2 blank places.'],
+      ['Does a gap appear for n = 1?', 'No. Each side covers one position on both rows. The result is a two-by-two square of stars.']
+    ],
+    quiz: [
+      ['For n = 3, how many spaces appear on row 3?', ['2', '4', '6'], 1, 'The stage is six places wide. One star at each edge leaves four spaces.'],
+      ['How many rows show the full curtain sequence for n = 4?', ['4', '7', '8'], 2, 'Four rows open the curtains and four close them. The two middle rows show the same gap.'],
+      ['At column 6 of a six-place stage, what is the nearer-wall count?', ['1', '0', '6'], 0, 'The rightmost place is the first column counted from the right.']
+    ],
+    pseudo: [
+      'Read n and start at row 1.',
+      'Stop when row exceeds 2 × n.',
+      'Choose the larger of n − row + 1 and row − n as the width of one curtain.',
+      'Visit columns 1 through 2 × n. Print a star if the count from the nearer wall is within the width, otherwise print a space.',
+      'End the line, advance row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the stage width', '2 * n'],
+      ['the column count from the nearer wall', 'Math.min(col, 2 * n - col + 1)'],
+      ['the width of one curtain', 'Math.max(n - row + 1, row - n)']
+    ]
+  },
+  p20: {
+    task: 'Print a butterfly 2 × n columns wide and 2 × n − 1 rows tall. Start with one star on each side. Grow both wings until they meet on one full row, then shrink them.',
+    intro: 'Kit decorates matching butterfly wings. Start with two stars at the outer tips. Each lower strip gains one star on each side until the wings touch. Below that line, the wings taper back to their tips.',
+    analogy: 'For n = 3, draw five strips of six positions. Each wing takes 1, 2, 3, 2 and 1 places in order. The middle strip is the only one with no blank space.',
+    think: [
+      'Count n rows down to the widest strip and n − 1 rows below it. The total height is 2 × n − 1.',
+      'The wing width grows from the top and shrinks towards the bottom. Take the smaller of row and 2 × n − row.',
+      'For each of the 2 × n columns, count from the left and from the right. The right count is 2 × n − col + 1.',
+      'Choose the smaller column count. If it fits within the wing width, print a star. Otherwise leave one space.',
+      'End the line and advance row. On row n, each wing covers n places so they meet exactly once.'
+    ],
+    patterns: [
+      'For top and bottom halves with a single shared middle, count rows from both ends and use the smaller count.',
+      'For matching wings, test one position from the left and its partner equally far from the right. Both should give the same symbol.'
+    ],
+    mistakes: [
+      'Using 2 × n rows can repeat the middle or add a blank line. Count the widest strip only once.',
+      'The height and width differ by one. Count backwards from 2 × n columns, including the current column, so the rightmost count is 1.'
+    ],
+    words: [
+      ['Symmetry', 'Matching parts on opposite sides. Here the wings match across the centre.'],
+      ['Wing width', 'The number of stars on one side of a row.'],
+      ['Math.min', 'A Java method that returns the smaller of two numbers. Equal values give that same number.'],
+      ['Column count from the edge', 'Number the nearest outer position 1, then count inwards. Both outside tips have count 1.'],
+      ['Conditional operator', 'The expression test ? first : second prints the first choice for true and the second for false when used inside print.']
+    ],
+    exam: 'For 2 × n − 1 rows, set the width of one wing to the smaller of row and 2 × n − row. Visit all 2 × n columns. Print a star when the smaller of col and 2 × n − col + 1 is at most the wing width. Print a space elsewhere. Only row n is full.',
+    viva: [
+      ['Why does the reverse row count lack the extra 1 in the column rule?', 'Counting from the end gives size − position + 1. The height is 2 × n − 1, so its minus one cancels the extra one.'],
+      ['What is the smallest butterfly?', 'At n = 1 the height is 1 and each wing has one star. The only row is **.']
+    ],
+    quiz: [
+      ['For n = 3, which row is completely filled?', ['Row 2', 'Rows 3 and 4', 'Row 3'], 2, 'The third row has three stars on each side. Together they fill all six positions.'],
+      ['For n = 4, how many stars are on one wing of row 6?', ['1', '2', '4'], 1, 'Row 6 is second from the bottom. The smaller of 6 and 8 − 6 is 2.'],
+      ['For n = 3, what belongs in column 3 of row 2?', ['A space', 'A star', 'A line break'], 0, 'The wing width is 2. Columns 1, 2, 5 and 6 get stars. Columns 3 and 4 stay blank.']
+    ],
+    pseudo: [
+      'Read n and start at the top with row 1.',
+      'Stop when row exceeds 2 × n − 1.',
+      'Set the wing width to the smaller of row and 2 × n − row.',
+      'For every column from 1 through 2 × n, print a star if the nearer edge count is at most the wing width. Otherwise print a space.',
+      'End the line, increase row by 1 and check the height again.'
+    ],
+    bridge: [
+      ['the butterfly’s height', '2 * n - 1'],
+      ['the width of one wing', 'Math.min(row, 2 * n - row)'],
+      ['the count from the nearer wing tip', 'Math.min(col, 2 * n - col + 1)'],
+      ['the one strip where the wings meet', 'row == n']
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;

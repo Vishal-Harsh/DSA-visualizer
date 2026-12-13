@@ -113,6 +113,9 @@ frame.onload=async()=>{
       const current=line=>visible('.line.current[data-line="'+line+'"]');
       verify(visible('#play') && visible('#scene') && visible('#labDiagram') && get('#labDiagram').childElementCount &&
         visible('#live') && get('#live').textContent.trim() && current(2) && fits(),'story, diagram, live values and first Java instruction fit at 360px');
+      press('#why');
+      verify(visible('#whyLine')&&get('#whyLine').textContent.startsWith('Line 2'),'Why explains the highlighted instruction');
+      press('#why');
       const start=get('#message').textContent;
       press('#next');
       const second=get('#message').textContent;

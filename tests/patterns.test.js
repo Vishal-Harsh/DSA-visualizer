@@ -21,7 +21,12 @@ const expected={
   p12:n=>seq(n).map(i=>seq(i).join('')+' '.repeat(2*(n-i))+seq(i).reverse().join('')),
   p13:n=>{let t=0;return seq(n).map(i=>seq(i).map(()=>++t).join(' '))},
   p14:n=>seq(n).map(i=>letters.slice(0,i)),
-  p15:n=>expected.p14(n).reverse()
+  p15:n=>expected.p14(n).reverse(),
+  p16:n=>seq(n).map(i=>letters[i-1].repeat(i)),
+  p17:n=>seq(n).map(i=>' '.repeat(n-i)+letters.slice(0,i)+letters.slice(0,i-1).split('').reverse().join('')),
+  p18:n=>seq(n).map(i=>letters.slice(n-i,n).split('').join(' ')),
+  p19:n=>[...seq(n).reverse(),...seq(n)].map(i=>'*'.repeat(i)+' '.repeat(2*(n-i))+'*'.repeat(i)),
+  p20:n=>[...seq(n),...seq(n-1).reverse()].map(i=>'*'.repeat(i)+' '.repeat(2*(n-i))+'*'.repeat(i))
 };
 test('pattern lessons link to the source and explain every output example',()=>{
   assert.deepEqual(patterns.map(l=>l.id),Object.keys(expected));
@@ -50,7 +55,8 @@ test('Java prints the right output through n = 100 and every small trace matches
       return code.split('//')[0]+' '+event+';';
     }).join('\n');
     programs.push(observed);
-    for(const n of [1,2,3,4,5,10,lab.maximum||100]){
+    assert.equal(lab.maximum,(/^p1[4-8]$/.test(lab.id)?26:100));
+    for(const n of [1,2,3,4,5,10,lab.maximum]){
       calls.push('new '+name+'().pattern('+n+');');
       want.push(...expected[lab.id](n));
       if(n>5)continue;
