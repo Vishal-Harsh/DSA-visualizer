@@ -5,6 +5,7 @@ const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const patterns=require('../src/patterns.js');
 const seq=n=>Array.from({length:n},(_,i)=>i+1);
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const expected={
   p1:n=>seq(n).map(()=>'*'.repeat(n)),
   p2:n=>seq(n).map(i=>'*'.repeat(i)),
@@ -15,7 +16,12 @@ const expected={
   p7:n=>seq(n).map(i=>' '.repeat(n-i)+'*'.repeat(2*i-1)),
   p8:n=>expected.p7(n).reverse(),
   p9:n=>[...expected.p7(n),...expected.p8(n)],
-  p10:n=>[...expected.p2(n),...expected.p5(n).slice(1)]
+  p10:n=>[...expected.p2(n),...expected.p5(n).slice(1)],
+  p11:n=>seq(n).map(i=>seq(i).map(j=>Number((i%2)===(j%2))).join(' ')),
+  p12:n=>seq(n).map(i=>seq(i).join('')+' '.repeat(2*(n-i))+seq(i).reverse().join('')),
+  p13:n=>{let t=0;return seq(n).map(i=>seq(i).map(()=>++t).join(' '))},
+  p14:n=>seq(n).map(i=>letters.slice(0,i)),
+  p15:n=>expected.p14(n).reverse()
 };
 test('pattern lessons link to the source and explain every output example',()=>{
   assert.deepEqual(patterns.map(l=>l.id),Object.keys(expected));
@@ -44,7 +50,7 @@ test('Java prints the right output through n = 100 and every small trace matches
       return code.split('//')[0]+' '+event+';';
     }).join('\n');
     programs.push(observed);
-    for(const n of [1,2,3,4,5,10,100]){
+    for(const n of [1,2,3,4,5,10,lab.maximum||100]){
       calls.push('new '+name+'().pattern('+n+');');
       want.push(...expected[lab.id](n));
       if(n>5)continue;
@@ -54,12 +60,13 @@ test('Java prints the right output through n = 100 and every small trace matches
       for(const [idx,f] of frames.entries()){
         assert.equal(f.result!==undefined,idx===frames.length-1);
         assert.ok(f.phase&&f.speech&&f.note&&m.lines[f.line-1].code);
-        if(f.phase==='print')printed+=f.symbol;
+        if(f.phase==='print')printed+=f.write??f.symbol;
+        if(f.tokens)assert.deepEqual(f.tokens.map(row=>row.join(lab.spaced?' ':'')),f.grid);
         if(f.phase==='newline')printed+='\n';
         assert.equal(f.grid.join('\n'),printed.replace(/\n$/,''));
         const {row,col}=f.vars;
         const marker='@'+[f.line,n,row??'-',col??'-'].join(',');
-        want.push((f.phase==='print'?f.symbol:'')+(f.phase==='newline'?'\n':'')+marker.trimEnd());
+        want.push((f.phase==='print'?f.write??f.symbol:'')+(f.phase==='newline'?'\n':'')+marker.trimEnd());
       }
       assert.equal(printed,expected[lab.id](n).join('\n')+'\n');
       assert.equal(frames.at(-1).result,printed.trimEnd());
@@ -79,5 +86,9 @@ test('Java prints the right output through n = 100 and every small trace matches
     }`);
   execFileSync('javac',['-encoding','UTF-8',file],{cwd:dir});
   const actual=execFileSync('java',['-cp',dir,'Runner'],{encoding:'utf8',maxBuffer:12e6}).replace(/\r/g,'');
-  assert.equal(actual,want.join('\n')+'\n');
+  const goal=want.join('\n')+'\n';
+  if(actual!==goal){
+    const i=Array.from(goal).findIndex((ch,j)=>ch!==actual[j]);
+    assert.fail('First Java mismatch at '+i+' expected '+JSON.stringify(goal.slice(i-20,i+50))+' got '+JSON.stringify(actual.slice(i-20,i+50)));
+  }
 });

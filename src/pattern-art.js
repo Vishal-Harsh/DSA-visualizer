@@ -163,6 +163,69 @@ const PatternArt = (() => {
       ${repeat(4,i=>at(20+i*199,240+i%2*10,'<path d="M-22 0L-12-15L4-18L19 0Z" fill="#7e9db8"/><path d="M-13-14L4-20L11-9L-10-8Z" fill="#efffea"/>'))}`;
   }
 
+  function laboratory(){
+    const tube = color=>`<path d="M-13-61V-22L-34 10Q-39 22-24 22H24Q39 22 34 10L13-22V-61Z" fill="#dcfff8" stroke="#355974" stroke-width="4"/>
+      <path d="M-14-10L-30 13Q-31 18-23 18H23Q30 18 30 13L15-10Z" fill="${color}"/>
+      <path d="M-18-61H18" stroke="#89e4dc" stroke-width="7"/>
+      ${repeat(3,i=>at(i%2?5:-6,-34-i*23,`<circle r="4.5" fill="${color}" stroke="#ebffed" stroke-width="1.5"/>`))}`;
+    return `${sky}
+      ${repeat(9,i=>at(i*88,0,'<path d="M0 0V203" stroke="#618594" stroke-width="3"/>'))}
+      <path d="M0 123H720" stroke="#365368" stroke-width="15"/>
+      ${at(23,93,tube('#42d59a'),.88)}${at(176,91,tube('#fb9171'))}${at(669,95,tube('#c382f8'))}
+      <rect y="189" width="720" height="91" fill="#456683"/>
+      <path d="M0 195H720M0 259H720" stroke="#83c6c7" stroke-width="5"/>
+      <rect x="294" y="8" width="284" height="253" rx="27" fill="#63bcb3" stroke="#20465f" stroke-width="6"/>
+      <rect x="307" y="20" width="259" height="229" rx="16" fill="#142e4b" stroke="#b7ece0" stroke-width="3"/>
+      ${repeat(2,i=>repeat(6,j=>at(i?574:299,32+j*41,'<circle r="3.5" fill="#bcffee"/>')))}`;
+  }
+  function river(){
+    const wheel=`<g stroke="#8d5134" fill="none"><circle r="42" stroke-width="9"/>
+      ${repeat(8,i=>`<path transform="rotate(${i*45})" d="M0 0V-40H-9H9" stroke-width="5"/>`)}
+      <circle r="11" fill="#d48f49" stroke-width="3"/></g>`;
+    return `${sky}<circle cx="412" cy="49" r="33" fill="#fff6b4"/>
+      <path d="M0 109Q130 43 246 94Q390 30 526 97Q654 43 720 100V280H0Z" fill="#67b09a"/>
+      <path d="M0 162Q200 72 418 99Q624 64 720 139V280H0Z" fill="#99cd68"/>
+      <path d="M437 79Q597 72 720 156V280H0V221Q268 187 437 79Z" fill="#6acdd4"/>
+      ${repeat(32,i=>at(150+i*131%570,133+i*23%144,'<path d="M-14 0Q-7-6 0 0Q7-6 14 0" fill="none" stroke="#c2f8ec" stroke-width="3" opacity=".73"/>'))}
+      <path d="M0 264Q143 202 320 221L425 280H0ZM720 191Q602 182 496 280H720Z" fill="#afd569"/>
+      ${at(95,123,wheel,.98)}${at(696,107,wheel,.83)}`;
+  }
+  function carnival(){
+    const tent=`<path d="M-66 0V-72L0-159L66-72V0Z" fill="#fff4ca" stroke="#ad4750" stroke-width="3"/>
+      <path d="M-42 0V-72L0-159L-14-72V0ZM42 0V-72L0-159L14-72V0Z" fill="#df4461"/>
+      <path d="M0-156V-189L39-175Z" fill="#ffbb38" stroke="#9c3f3c" stroke-width="3"/>
+      <path d="M-68-72H68" stroke="#f6b842" stroke-width="9"/>`;
+    return `${sky}${at(64,177,tent)}${at(654,180,tent,.76)}
+      <path d="M0 170Q221 123 445 186Q611 136 720 160V280H0Z" fill="#72bd89"/>
+      <path d="M0 219Q296 159 720 211V280H0Z" fill="#fecb88"/>
+      <rect x="296" y="10" width="285" height="252" rx="14" fill="#734360" stroke="#913848" stroke-width="5"/>
+      <rect x="308" y="19" width="259" height="230" rx="12" fill="#c64e61" stroke="#ffc24b" stroke-width="5"/>
+      ${repeat(2,i=>repeat(12,j=>at(310+j*23,17+i*235,'<circle r="5.2" fill="#fff3a5"/>')))}
+      ${repeat(2,i=>at(i?570:302,32,'<path d="M0 0V200" stroke="#fff5c7" stroke-width="7" stroke-dasharray="13 9"/>'))}`;
+  }
+  function beadShop(){
+    return `${sky}${repeat(6,i=>at(38+i*137,0,`<path d="M0 0V112" stroke="#f6cd75" stroke-width="3"/>
+      ${repeat(5,j=>at(0,20+j*21,`<circle r="8" fill="${['#d07ac0','#75d3dd','#ffe798'][(i+j)%3]}" stroke="#8b4a6d" stroke-width="2"/>`))}`))}
+      <path d="M0 186Q207 142 720 177V280H0Z" fill="#543a68"/>
+      <path d="M0 236Q223 206 720 240V280H0Z" fill="#814875"/>
+      <path d="M0 0Q192 65 332 0M564 0Q639 58 720 0" fill="none" stroke="#c48388" stroke-width="22"/>
+      <rect x="296" y="10" width="282" height="247" rx="62" fill="#6f3a65" stroke="#ffcf87" stroke-width="6"/>
+      <rect x="304" y="18" width="266" height="231" rx="54" fill="#3f2c53" stroke="#c28d7f" stroke-width="2"/>
+      ${repeat(2,i=>at(437,i?252:16,gleam,1.25))}`;
+  }
+  function bookshop(){
+    const books=['#ca5451','#5baeb8','#db9953','#85a455','#b25f85'];
+    return `${sky}
+      ${repeat(3,r=>at(0,68+r*67,`${repeat(32,c=>at(c*23,0,`<rect x="1" y="-${43+c*7%19}" width="21" height="61" rx="3" fill="${books[(r+c)%5]}" stroke="#774442" stroke-width="2"/>
+        <path d="M4-30H20M4-23H20" stroke="#fbd38d" stroke-width="2"/>`))}
+        <path d="M0 2H720" stroke="#8b5342" stroke-width="12"/>`))}
+      <rect y="201" width="720" height="79" fill="#e19e64"/>
+      <path d="M0 211H720M0 265H720" stroke="#efbd73" stroke-width="7"/>
+      <rect x="294" y="7" width="286" height="254" rx="6" fill="#955135" stroke="#5e3642" stroke-width="4"/>
+      <rect x="310" y="22" width="254" height="225" rx="4" fill="#563649" stroke="#e99e62" stroke-width="4"/>
+      <rect x="285" y="5" width="303" height="16" rx="5" fill="#f7b568" stroke="#743935" stroke-width="4"/>`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -251,6 +314,57 @@ const PatternArt = (() => {
       stamp:()=>`<path d="M-4 11V17H4V11" fill="#945130" stroke="#613722" stroke-width="2"/>
         <path d="M-16 12L-9 3L-14 3L-6-6H-9L0-17L10-6H7L13 3H9L16 12Z" fill="#278053" stroke="#154f3e" stroke-width="2"/>
         <path d="M0-14L6-7L0-9L-6-6ZM-10 4L-2 7L8 4L4 9H-5Z" fill="#dcffdc"/>`
+    },
+    p11:{
+      backdrop:laboratory, sky:['#447a99','#c6f1ea'], accent:'#ffd858', numbered:true,
+      hat:`<path d="M-67-36Q-8-69 67-36" fill="none" stroke-width="10"/>
+        ${repeat(2,i=>at(i?23:-23,-50,'<circle r="22" fill="#24a8b3"/><circle r="15" fill="#bcf1ff"/><path d="M-8 0L0-8" stroke="white"/>'))}`,
+      rail:'<path d="M-120 0H120" stroke="#468d9b" stroke-width="3"/><circle cx="-122" r="4" fill="#b0ffff"/><circle cx="122" r="4" fill="#b0ffff"/>',
+      tone:symbol=>symbol==='1'?'#ffdc49':'#96acbd',
+      stamp:name=>`<circle r="19" fill="currentColor" opacity=".28"/>
+        <rect x="-8" y="9" width="16" height="9" rx="3" fill="#7695a6" stroke="#192535" stroke-width="2"/>
+        <circle cy="-2" r="14.5" fill="currentColor" stroke="#e9f4f8" stroke-width="1.7"/>
+        <path d="M-10-6Q-8-12-2-12" stroke="#ffffed" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        ${number(name,5)}`
+    },
+    p12:{
+      backdrop:river, sky:['#8bdaf2','#ffffda'], accent:'#ffce68', numbered:true,
+      capacity:[5,10],pitch:[24,34],gripWidth:.57,
+      hat:'<path d="M-57-39Q-70-84-21-77Q0-92 22-77Q73-86 57-39Z" fill="#fff7d2"/><path d="M-56-51H56Q40-23 0-31Q-42-23-56-51Z" fill="#2a6b8c"/><circle cy="-64" r="8" fill="#ffcc4b"/>',
+      tone:(_,n,c)=>c<n?'#fd9565':'#47c5d9',
+      under:'<rect x="-122" y="-2" width="244" height="8" rx="3" fill="#87594c" stroke="#64443e" stroke-width="2"/>',
+      stamp:name=>`<rect x="-11" y="-16" width="22" height="32" rx="3" fill="currentColor" stroke="#663a42" stroke-width="2"/>
+        <rect x="-8" y="-10" width="16" height="21" rx="5" fill="#fff6d4"/>
+        <path d="M-8-13H8M-8 13H8" stroke="#fff5ce" stroke-width="2"/>${number(name,7)}`
+    },
+    p13:{
+      backdrop:carnival, sky:['#71dbe8','#ffe7b1'], accent:'#ffc950', numbered:true,
+      hat:`<path d="M-45-32L-55-96H55L45-32Z" fill="#673968"/><path d="M-47-53H47V-34H-47Z" fill="#f45364"/>
+        <rect x="-66" y="-43" width="132" height="12" rx="6" fill="#803868"/>${at(0,-67,star,1.35)}`,
+      stamp:name=>`<path d="M-20-14H20V-5Q12 0 20 5V14H-20V5Q-12 0-20-5Z" fill="#ffdf7d" stroke="#72373d" stroke-width="2"/>
+        <rect x="-14" y="-11" width="28" height="22" rx="3" fill="#fff5c6" stroke="#dc8741" stroke-dasharray="3 3"/>
+        ${number(name,7)}`
+    },
+    p14:{
+      backdrop:beadShop, sky:['#a371b4','#eaa98b'], accent:'#edabec', numbered:true,
+      hat:`<path d="M-56-33Q0-65 59-33" stroke="#fff4ac" fill="none" stroke-width="8"/>
+        ${repeat(5,i=>at(i*20-40,-49+(i-2)**2*2,'<circle r="10" fill="#ed89b4"/>'))}${at(0,-52,star,1.24)}`,
+      rail:'<path d="M-121-9Q-106 0-93 0H93Q106 0 121-9" stroke="#f2bd68" fill="none" stroke-width="3"/><circle cx="-119" cy="-8" r="5" fill="#ffec87"/><circle cx="119" cy="-8" r="5" fill="#ffec87"/>',
+      tone:(_,n,c)=>['#fd97b1','#70ddd5','#b693f7','#f9bc5c','#82c2fc'][c],
+      stamp:name=>`<circle r="17" fill="currentColor" stroke="#432449" stroke-width="2"/>
+        <circle r="11.5" fill="#fff6e6"/><path d="M-13-6L-7-12" stroke="#fff7e6" stroke-linecap="round" stroke-width="3"/>
+        ${number(name,7)}`
+    },
+    p15:{
+      backdrop:bookshop, sky:['#ffe0aa','#8d4842'], accent:'#97eeb5', numbered:true,
+      hat:`<path d="M-56-44Q-59-87 5-80Q53-94 67-57L42-41Z" fill="#368577"/>
+        <path d="M-58-45Q0-65 59-45V-34Q0-52-58-34Z" fill="#215b61"/>
+        <circle cy="-81" r="10" fill="#fed380"/>`,
+      rail:'<rect x="-126" y="15" width="252" height="5" rx="1" fill="#f7c578" stroke="#a4603b" stroke-width="1.4"/>',
+      tone:(_,n,c)=>['#ea6d6a','#6897e3','#36be96','#cf74bc','#ffb95f'][c],
+      stamp:name=>`<rect x="-15" y="-16" width="30" height="32" rx="3" fill="currentColor" stroke="#432449" stroke-width="2"/>
+        <path d="M-10-14V14M-7-13H12M-7 13H12" stroke="#ffe69d" stroke-width="1.7"/>
+        <rect x="-7" y="-10" width="19" height="21" rx="3" fill="#ffeec9"/>${at(2,0,number(name,7))}`
     }
   };
 
@@ -272,6 +386,7 @@ const PatternArt = (() => {
   // columns]. The trace supplies the actual board dimensions for every input.
   function scene(id) {
     const t=themes[id], [rows,cols]=t.capacity??[5,5];
+    const tool=markup=>t.gripWidth?`<g transform="scale(${t.gripWidth} 1)">${markup}</g>`:markup;
     return `<svg class="patternScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
       <defs><linearGradient id="pattern-sky" x2="0" y2="1"><stop stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs>
       <style>
@@ -292,16 +407,16 @@ const PatternArt = (() => {
       ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
       ${t.rail?repeat(rows,r=>part('rail'+r,t.rail)):''}
-      ${part('target','<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>')}
+      ${part('target',tool('<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>'))}
       ${oval(76,211,53)}${part('prof',`<g class="prof">${Art.puppets.prof}</g>`)}
       ${part('shade',oval(0,0,61))}
       ${part('stick',`<rect x="0" y="-4" width="100" height="8" rx="3" fill="#472e3c"/>
         <rect x="0" y="-2" width="100" height="4" fill="${t.accent}"/>`)}
       ${builder(t)}
-      ${part('grip',`<path d="M0-14C-34-14-34 14 0 14" stroke="#4b2c35" stroke-width="9" stroke-linecap="round" fill="none"/>
-        <path d="M0-14C-34-14-34 14 0 14" stroke="#ffc956" stroke-width="4" stroke-linecap="round" fill="none"/>`)}
+      ${part('grip',tool(`<path d="M0-14C-34-14-34 14 0 14" stroke="#4b2c35" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M0-14C-34-14-34 14 0 14" stroke="#ffc956" stroke-width="4" stroke-linecap="round" fill="none"/>`))}
       ${repeat(rows,r=>repeat(cols,c=>part('obj'+r+'-'+c,t.stamp('label'+r+'-'+c))))}
-      ${part('flash',`${at(-18,-15,gleam,.86)}${at(17,9,gleam,.6)}`)}
+      ${part('flash',tool(`${at(-18,-15,gleam,.86)}${at(17,9,gleam,.6)}`))}
       ${part('pip',`<g class="pip">${Art.puppets.pip}</g>`)}
       ${part('cheer',`${at(-35,-32,gleam)}${at(34,-6,gleam,.77)}${at(-12,38,gleam,.67)}`)}
       ${sign(77,244,'row')}${sign(645,244,'col')}
@@ -361,7 +476,8 @@ const PatternArt = (() => {
 
     for(let r=0;r<rows;r++) {
       if(theme.rail) move('rail'+r,437,centerY(r),1,0,r<height,dy/38);
-      const printed=Array.from(grid[r]??'');
+      // Each token occupies a single position, even for tickets numbered 10+.
+      const printed=frame.tokens?.[r]??Array.from(grid[r]??'');
       for(let c=0;c<cols;c++) {
         const key=r+'-'+c, symbol=printed[c];
         const visible=!!symbol&&symbol!==' ';
@@ -370,6 +486,7 @@ const PatternArt = (() => {
         move('obj'+key,visible?centerX(c):carryX,visible?centerY(r):carryY,
           visible?scale:.58,visible?0:-13,visible);
         if(theme.numbered) get('label'+key).textContent=symbol??'';
+        if(theme.tone) get('obj'+key).style.color=theme.tone(symbol,n,c);
       }
     }
   }

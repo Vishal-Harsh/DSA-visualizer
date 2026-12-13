@@ -3070,6 +3070,252 @@ const PatternNotes = {
       ['the trail along the left edge', 'col = 1 at the start of each row'],
       ['planting a pine', "System.out.print('*')"]
     ]
+  },
+  p11: {
+    task: 'Print a triangle of n rows using 1 and 0. Start with 1. Alternate across each row and down the first column. Put one space between neighbours.',
+    intro: 'Kit tests a triangular panel in the science lab. A 1 means a light is on and a 0 means it is off. Moving one place right or one place down must flip the light.',
+    analogy: 'Picture a chessboard with the top-left square lit. Cover the squares to the right of the diagonal. The uncovered rows show 1, then 0 1, then 1 0 1.',
+    think: [
+      'Put row lights on each row, starting with one light at row 1.',
+      'Add row and col. Moving right or down adds 1 to the sum, which changes an even number to odd or an odd number to even.',
+      'The first sum is 1 + 1 = 2. We want a 1 there, so add one more to get 3.',
+      'Take the remainder after dividing by 2. Odd totals leave 1 and even totals leave 0.',
+      'Print a space before each light except the first on its line. End the line after column row.'
+    ],
+    patterns: [
+      'When neighbouring values switch between 0 and 1, try the remainder after dividing by 2.',
+      'If the starting value changes each row, include the row number as well as the column.'
+    ],
+    mistakes: [
+      'Using only col makes every line start alike. Include row to alternate the first light.',
+      'Without the extra 1, the top light is off. Test the formula at row 1, col 1.'
+    ],
+    words: [
+      ['Binary', 'Using two possible digits, 0 and 1.'],
+      ['Alternate', 'Switch between two values on each move.'],
+      ['Parity', 'Whether a whole number is even or odd.'],
+      ['Remainder', 'What is left after making complete groups. Java uses % to find it.'],
+      ['Separator', 'A character between two values. Here it is one space.'],
+      ['Java choice', 'The expression col == 1 ? "" : " " gives empty text in the first column and a space in every other column.']
+    ],
+    exam: 'For each row from 1 through n, visit columns 1 through row. Print (row + col + 1) % 2 with one space between values. Moving right or down changes the sum by one, so the lights alternate. End each row with a line break.',
+    viva: [
+      ['Why does every row end with 1?', 'At the last light, col equals row. Twice the row number plus 1 is always odd.'],
+      ['What happens when n = 1?', 'The only light is 1. There is no space before or after it.']
+    ],
+    quiz: [
+      ['Which lights appear on row 4?', ['1 0 1 0', '0 1 0 1', '1 1 1 1'], 1, 'The first total is 4 + 1 + 1 = 6, so the row starts at 0 and alternates.'],
+      ['At row 3 and col 2, what is printed?', ['0', '1', '6'], 0, 'The sum including the extra 1 is 6. Its remainder after division by 2 is 0.'],
+      ['How many spaces separate five lights?', ['5', '6', '4'], 2, 'Only lights 2, 3, 4 and 5 need a space before them.']
+    ],
+    pseudo: [
+      'Read n and start row at 1.',
+      'Stop if row exceeds n.',
+      'Set col to 1 for the new line.',
+      'While col is at most row, add a space if col exceeds 1, print the remainder of row + col + 1 divided by 2, then increase col.',
+      'End the line, increase row by 1 and repeat the row test.'
+    ],
+    bridge: [
+      ['the number of lights on the line', 'row'],
+      ['the light to test', 'col'],
+      ['the on or off setting', '(row + col + 1) % 2'],
+      ['choosing the gap before a light', 'col == 1 ? "" : " "']
+    ]
+  },
+  p12: {
+    task: 'Print n rows of matching numbers. Count from 1 up to the row number on the left and back down to 1 on the right. Leave 2 × (n − row) spaces between the two sides.',
+    intro: 'Kit builds two towers on opposite banks of a river. Number the blocks from each outside edge towards the water. The banks grow inwards by one block each per row until they meet.',
+    analogy: 'For n = 3, mark six positions. On row 2 the left tower reads 12, the river fills two positions and the right tower reads 21. The final row reads 123321.',
+    think: [
+      'Visit 2 × n positions on each row. Count positions from 1 on the left.',
+      'On row r the left tower fills the first r positions. When col ≤ row, print col.',
+      'The right tower fills the last r positions. It starts just after column 2 × n − row.',
+      'Count a right block from the far edge. The last column gets 1, the previous one gets 2. The formula is 2 × n − col + 1.',
+      'Print one space at every position between the towers. End the line after the final 1.'
+    ],
+    patterns: [
+      'Matching numbers at opposite edges suggest counting from the left on one side and from the right on the other.',
+      'If each bank gains one block, the middle gap loses two spaces per row.'
+    ],
+    mistakes: [
+      'Using ≥ for the right tower starts it one place early. Its first column is 2 × n − row + 1.',
+      'Dropping a copy of the middle number breaks the pair. The final row for n = 2 is 1221.'
+    ],
+    words: [
+      ['Mirror', 'The same labels read in reverse order on the other side.'],
+      ['Gap', 'The run of blank spaces between the towers. Its length becomes zero when the towers meet.'],
+      ['Position', 'One block or space. A label such as 10 takes one position in the loop and two printed digits.'],
+      ['String', 'Text in Java. In "" + col, joining the number to empty text turns it into text so one print instruction can handle numbers and spaces.'],
+      ['Nested choice', 'A test ? yes : no expression chooses a value. Here the no option contains another test to choose between a right block and a space.']
+    ],
+    exam: 'For each row r, visit 2 × n positions. Print col at positions 1 through r and 2 × n − col + 1 at positions beyond 2 × n − r. Print a space everywhere between them. The gap has 2 × (n − r) spaces and closes on the final row.',
+    viva: [
+      ['Why count from the right edge?', 'The final block must say 1 on every line. Counting from that edge keeps the two towers matched.'],
+      ['Does n = 1 give one number or two?', 'It gives 11. Each tower contributes a 1 and the gap is empty.']
+    ],
+    quiz: [
+      ['For n = 4, how many spaces separate the towers on row 2?', ['2', '6', '4'], 2, 'Eight positions minus two blocks on each bank leaves four spaces.'],
+      ['For n = 3 and row = 2, what fills column 5?', ['1', '2', 'A space'], 1, 'The right tower starts at column 5. Counting from the right gives 6 − 5 + 1 = 2.'],
+      ['Which final line fits n = 3?', ['123321', '12321', '123123'], 0, 'Both towers reach 3. Reading left to right gives 123 followed by 321.']
+    ],
+    pseudo: [
+      'Read n and start row at 1.',
+      'Stop when the row number exceeds n.',
+      'Start col at the left edge, position 1.',
+      'For each col through 2 × n, print col if col ≤ row, otherwise print 2 × n − col + 1 if col > 2 × n − row, or a space in the gap.',
+      'End the line, advance row by 1 and check again.'
+    ],
+    bridge: [
+      ['the full crossing', '2 * n positions'],
+      ['a block on the left', 'col <= row'],
+      ['a block on the right', 'col > 2 * n - row'],
+      ['its label from the far bank', '2 * n - col + 1']
+    ]
+  },
+  p13: {
+    task: 'Print n rows of consecutive ticket numbers starting at 1. Row 1 has one ticket, row 2 has two and each next row adds one ticket. Separate numbers with one space.',
+    intro: 'Kit hands out carnival tickets from one long roll. The line of visitors grows by one each round. A new line starts a fresh row of people, but the ticket numbers carry on.',
+    analogy: 'The first visitor takes ticket 1. Two friends get 2 and 3. The next three visitors get 4, 5 and 6. Who gets 7? The first visitor in row 4.',
+    think: [
+      'To find any ticket, count the visitors in all earlier rows, then add the position in this row.',
+      'Before row 4 there are 1 + 2 + 3 = 6 visitors. Its second visitor gets ticket 6 + 2 = 8.',
+      'Before row r, the earlier counts run from 1 to r − 1. Pair a copy of the list with its reverse. Each pair adds to r.',
+      'There are r − 1 pairs. Divide their total by 2 to remove the copy. The earlier count is (r − 1) × r / 2.',
+      'Add col to that count. Print the result with a space before it only when col is greater than 1.'
+    ],
+    patterns: [
+      'If a sequence continues across line breaks, find how many items were printed before the current line.',
+      'When rows grow by one, a sum of consecutive numbers gives that earlier count.'
+    ],
+    mistakes: [
+      'Printing only col restarts the roll at 1. Add the number of earlier visitors.',
+      'Dividing before multiplying can lose a fraction in Java. Multiply the two consecutive numbers first so their product is even.'
+    ],
+    words: [
+      ['Consecutive', 'Following one another without a gap, like 7, 8 and 9.'],
+      ['Triangular number', 'A total made by adding whole numbers from 1 up to a chosen number. The first three rows total 6.'],
+      ['Position', 'The visitor number within one row, starting at 1.'],
+      ['Integer division', 'Java division of two int values drops any fractional part. Here the product divides exactly by 2.'],
+      ['Java choice', 'In col == 1 ? "" : " ", the first column gets empty text. Later columns get a space before the number.']
+    ],
+    exam: 'For row r, the first r − 1 rows contain (r − 1) × r / 2 tickets. Add the current column from 1 through r to get the ticket number. Print a single space between neighbours and a line break after each row. The numbers run from 1 through n × (n + 1) / 2.',
+    viva: [
+      ['Can we use a ticket counter instead?', 'Yes. Start it at 1 and increase it after each ticket. Keep it outside the row loop so it never resets.'],
+      ['Why does the formula work on row 1?', 'No visitors came before it. The earlier count is 0 × 1 / 2 = 0, so the first ticket is 1.']
+    ],
+    quiz: [
+      ['Which tickets belong to row 3?', ['1 2 3', '4 5 6', '3 4 5'], 1, 'The first two rows use three tickets. The next three start with 4.'],
+      ['What is the first ticket of row 5?', ['5', '10', '11'], 2, 'The first four rows use 1 + 2 + 3 + 4 = 10 tickets. Add 1 for the first person in row 5.'],
+      ['Which number resets at the start of every row?', ['Column position', 'Ticket number', 'Total row count'], 0, 'The column starts at 1. The number of people in earlier rows keeps the tickets moving forward.']
+    ],
+    pseudo: [
+      'Read n and begin with row 1.',
+      'Stop if row is greater than n.',
+      'Count earlier visitors as (row − 1) × row / 2.',
+      'Visit columns 1 through row. Before each ticket except the first, print a space. Print the earlier count plus col.',
+      'End the line, advance row and check for another group.'
+    ],
+    bridge: [
+      ['visitors in earlier rows', '(row - 1) * row / 2'],
+      ['the current visitor in this group', 'col'],
+      ['the ticket number', '(row - 1) * row / 2 + col']
+    ]
+  },
+  p14: {
+    task: 'Print n rows of capital letters. Start each row at A and add one more letter per row. Write neighbouring letters together. Use n from 1 to 26.',
+    intro: 'Kit stamps alphabet beads for necklaces. The shortest necklace gets A. The next gets AB, and the next gets ABC. Each bead’s place tells Kit which letter to stamp.',
+    analogy: 'Imagine a dial pointing to A. For the first bead, leave it there. Turn it one click for B and two clicks from A for C. The number of clicks is always one less than the bead position.',
+    think: [
+      'Give row 1 one bead. Each row uses as many beads as its row number.',
+      'Start col at 1 for every necklace. The letter is col − 1 steps from A.',
+      'Java adds the steps to the number for A. At col = 3 it adds 2, giving the number for C.',
+      'Convert that number to a char to print the letter. Increase col after each bead and end the line when col passes row.'
+    ],
+    patterns: [
+      'Letters that follow the alphabet from left to right suggest moving forward from A by the column position minus one.',
+      'If every row begins with A, use a column counter that starts over for each new row.'
+    ],
+    mistakes: [
+      'Adding col directly skips A and begins at B. Subtract 1 so the first bead needs zero clicks.',
+      'Printing the arithmetic result gives a number. Convert the result to char before printing the letter.'
+    ],
+    words: [
+      ['Uppercase', 'The capital form of a letter, such as A or B.'],
+      ['char', 'A Java type that can hold a single English letter such as A.'],
+      ['Character code', 'A number representing a character. The codes for capital A through Z run from 65 through 90 in order.'],
+      ['Offset', 'The distance from the starting letter. C is two steps from A, so its offset is 2.'],
+      ['Cast', 'An explicit conversion to a type. Putting (char) before a number asks Java to treat it as a character.']
+    ],
+    exam: 'For each row from 1 to n, visit columns 1 through row. Print the character obtained by adding col − 1 to the code of A and casting the result to char. End the line after the last bead. With n at most 26 the letters stay within A through Z.',
+    viva: [
+      ['Why can we add a number to A?', 'Java uses a numeric code for each character. The English capital letters occupy consecutive codes.'],
+      ['What is the last letter when n = 26?', 'Column 26 is 25 steps from A. It reaches Z.']
+    ],
+    quiz: [
+      ['Which line belongs to necklace 4?', ['ABCD', 'DDDD', 'BCDE'], 0, 'The four positions are zero, one, two and three steps from A.'],
+      ['How many steps from A reach the third bead?', ['3', '2', '1'], 1, 'Position 3 uses 3 − 1 = 2 steps, giving C.'],
+      ['What makes Java print C instead of its number 67?', ['An extra space', 'A line break', 'A cast to char'], 2, 'The cast turns the numeric result into a character before printing.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Stop when row exceeds n.',
+      'Start the necklace at column 1.',
+      'For each col through row, print the letter col − 1 steps after A.',
+      'End the line, add 1 to row and check for another necklace.'
+    ],
+    bridge: [
+      ['the number of beads needed', 'row'],
+      ['clicks from the A stamp', 'col - 1'],
+      ['the stamped letter', "(char) ('A' + col - 1)"]
+    ]
+  },
+  p15: {
+    task: 'Print n lines of capital letters, with n from 1 to 26. The first line begins at A and has n letters. Remove the last letter each time until only A remains. Leave no spaces.',
+    intro: 'Kit sorts alphabet books onto shelves that get shorter towards the floor. Every shelf begins with book A. The rightmost book changes because each shelf holds one fewer book.',
+    analogy: 'Start with ABCD on a shelf. Cover the book at the right and you see ABC. Cover the next one to reveal AB. Finally only A is visible.',
+    think: [
+      'Start row 1 with all n books. By row 3 two books have disappeared from the right.',
+      'At row r the shelf holds n − (r − 1) books. This gives the final column n − r + 1.',
+      'Count columns from 1. Move col − 1 letters forward from A and convert the result to a Java character.',
+      'Print each letter up to the final column. End the line and move down. The last shelf has width 1, so print just A.'
+    ],
+    patterns: [
+      'When each line keeps the start of the previous line, adjust the last column while keeping the same letter rule.',
+      'If the first and last widths are n and 1, check whether one place disappears on each row.'
+    ],
+    mistakes: [
+      'Starting each shelf at a later letter would turn ABC into BC. Restart from A to get AB.',
+      'Using n − row for the width loses the last shelf. Include the current shelf by adding 1.'
+    ],
+    words: [
+      ['Prefix', 'A beginning portion of a sequence. AB is a prefix of ABC.'],
+      ['Offset', 'The number of steps from A. The first shelf position has offset 0.'],
+      ['Width', 'The number of books on a shelf. It drops by one on each new row.'],
+      ['Character code', 'A number for a symbol. The codes of capital English letters increase by 1 from A to Z.'],
+      ['char cast', 'Writing (char) before the result converts a number into the corresponding Java character.']
+    ],
+    exam: 'Use rows 1 through n. In row r, visit columns 1 through n − r + 1. Convert the code of A plus col − 1 to char and print it. End the line after the last column. Each row keeps the prefix of the previous row up to its new width.',
+    viva: [
+      ['Why is the letter based on col when row controls the width?', 'The same shelf position always holds the same letter. Row only decides how many positions are available.'],
+      ['What happens at the largest input?', 'For n = 26, the first line goes from A to Z, the second ends at Y and the last contains A.']
+    ],
+    quiz: [
+      ['For n = 5, what appears on row 3?', ['CDE', 'ABC', 'ABCDE'], 1, 'Two books have been removed from the right. The first three remain.'],
+      ['Which letter is always on the final shelf?', ['A', 'B', 'Z'], 0, 'The last width is 1. The first position is zero steps from A.'],
+      ['For n = 4, which rule gives widths 4, 3, 2, 1?', ['row', 'n − row', 'n − row + 1'], 2, 'Row 1 gives 4 − 1 + 1 = 4. Row 4 gives 4 − 4 + 1 = 1.']
+    ],
+    pseudo: [
+      'Read n and set row to 1 for the top shelf.',
+      'Finish if row exceeds n.',
+      'Begin the shelf at col = 1.',
+      'For each col through n − row + 1, print the letter col − 1 steps after A.',
+      'End the shelf, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the remaining shelf space', 'n - row + 1'],
+      ['starting again with book A', 'col = 1'],
+      ['the letter on a book', "(char) ('A' + col - 1)"]
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;
@@ -3086,6 +3332,8 @@ const Patterns=(()=>{
   const centred={width:n=>2*n-1};
   const mirror=['2 * n - 1',n=>2*n-1,'Use n growing rows followed by n − 1 shrinking rows. This counts the widest row once.'];
   const doubled=['2 * n',n=>2*n,'There are n rows for each half. The central row appears once in each half.'];
+  const letters=["(char)('A' + col - 1)",(n,r,c)=>String.fromCharCode(64+c),'Java stores letters using whole-number codes. Add col − 1 to the code for A. The (char) conversion makes the answer a character so Java prints the letter.'];
+  const spaced={spaced:true};
   const rules=[
     ['tile','Square patio',['n',n=>n,'Stop after n positions. Every row has the same width.'],star,
       'A square needs the same number of rows and columns. Use n as both limits.',
@@ -3123,7 +3371,30 @@ const Patterns=(()=>{
     ['pine tree','Mountain trail',
       ['Math.min(row, 2*n - row)',(n,r)=>Math.min(r,2*n-r),'The smaller of row and 2n − row gives lengths that grow to n, then decrease to 1.'],
       star,'Count rows from the nearer end of the trail. Stop growing at n. The first shrinking row has n − 1 trees, so the longest row is used just once.',
-      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}]
+      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}],
+    ['lamp','Light lab',growing,
+      ['(col == 1 ? "" : " ") + ((row + col + 1) % 2)',(n,r,c)=>String((r+c+1)%2),
+        'Use empty text before the first digit and a space before each later one. The remainder after division by 2 gives 1 when row and col are both even or both odd, otherwise 0.'],
+      'A lamp changes whenever you move one place right or one place down. Use the sum of the row and column to alternate. Add one before taking the remainder to start with 1.',
+      'Row r needs r lamp values, a total of n × (n + 1) / 2.',spaced],
+    ['tower block','River towers',
+      ['2 * n',n=>2*n,'Each row uses two sides of width n. The empty river still takes positions.'],
+      ['col <= row ? "" + col : col > 2*n - row ? "" + (2*n-col+1) : " "',
+        (n,r,c)=>c<=r?String(c):c>2*n-r?String(2*n-c+1):' ',
+        'Test the left tower first. For the right tower, count positions from the far edge. Between them print one space. Adding empty text to a number changes it to text so every choice produces text.'],
+      'Build inward from both banks. Each row has 2n logical positions. The first row has 2n − 2 spaces between the numbers. Each row removes two spaces until both towers meet.',
+      'There are n rows of 2n positions each.',{width:n=>2*n}],
+    ['ticket','Carnival tickets',growing,
+      ['(col == 1 ? "" : " ") + ((row-1)*row/2 + col)',(n,r,c)=>String((r-1)*r/2+c),
+        'The first row − 1 rows contain (row − 1) × row / 2 tickets. Add col to that total to number the current ticket. Use a space between two tickets.'],
+      'You could keep a running ticket number. You can also find any ticket directly. Count how many came before this row, then add its position in the row.',
+      'The ticket count is n × (n + 1) / 2.',spaced],
+    ['bead','Alphabet necklaces',growing,letters,
+      'Each necklace needs one more bead than the previous one. Start each row at A. The column decides which letter goes on the bead.',
+      'Across the n necklaces there are n × (n + 1) / 2 beads.',{maximum:26}],
+    ['book','Alphabet bookshop',shrinking,letters,
+      'Repeat the same alphabet from A on each shelf, removing one book at the right end each time. Keep the letter rule separate from the shrinking row length.',
+      'The n shelves have n × (n + 1) / 2 books altogether.',{maximum:26}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
@@ -3147,11 +3418,12 @@ const Patterns=(()=>{
       ['}','End the class.']
     ].map(([code,why])=>({code,why}));
     function trace({n}){
-      const frames=[],grid=[];
+      const frames=[],grid=[],tokens=[];
       const h=height(n),w=width(n);
       let row=null,col=null;
       function step(line,phase,actor,speech,note,printed){
-        frames.push({line,phase,actor,speech,note,grid:[...grid],width:w,height:h,symbol:printed,
+        frames.push({line,phase,actor,speech,note,grid:[...grid],tokens:tokens.slice(),width:w,height:h,symbol:printed,
+          write:printed===undefined?undefined:(shape.spaced&&col>1?' ':'')+printed,
           vars:{n,row,col},bound:row&&row<=h?bound(n,row):null,
           result:phase==='end'?grid.join('\n'):undefined});
       }
@@ -3165,13 +3437,15 @@ const Patterns=(()=>{
         col=1;
         step(5,'first','pip','Restart at the left edge.',`Set col to 1 for row ${row}.`);
         const last=bound(n,row);
+        // Save one logical cell per write, even when a printed label has two digits.
         for(;;){
           step(6,'checkCol','prof','Is there space here?',`${col} ≤ ${last} is ${col<=last} — ${col<=last?'print here':'end this row'}.`);
           if(col>last)break;
           const char=emit(n,row,col);
-          grid[row-1]=(grid[row-1]||'')+char;
+          tokens[row-1]=[...(tokens[row-1]||[]),char];
+          grid[row-1]=tokens[row-1].join(shape.spaced?' ':'');
           step(7,'print','kit',char===' '?'Leave a gap.':`Place the ${prop}!`,
-            `Print ${char===' '?'a space':'“'+char+'”'} at row ${row}, column ${col}.`,char);
+            `Print ${shape.spaced&&col>1?'a space then ':''}${char===' '?'a space':'“'+char+'”'} at row ${row}, column ${col}.`,char);
           ++col;
           step(8,'nextCol','prof','Move one position right.',`Increase col to ${col} without changing row.`);
         }
@@ -3187,10 +3461,10 @@ const Patterns=(()=>{
       label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest input on the sheet. Check that both loops stop correctly.',whyLimit][i]
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
-      idea:idea+' A loop inside another loop is called a nested loop. Printing each required position once already uses the least possible number of writes.',
-      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'?' Labels can use more than one digit for large n.':''),
-      space:'O(1) extra space. Only n and two counters are needed. Each character goes straight to the output.'};
-    return {id,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
+      idea:idea+' A loop inside another loop is called a nested loop. Each required position is visited once, with no need to save the picture first.',
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13?' Labels can use more than one digit for large n.':''),
+      space:'O(1) extra space. The counters and one printed label fit in a fixed amount of space for Java int values. No full row is stored.'};
+    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
       collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
       url:'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
       diagram:'Printed output',methods:[method]};
@@ -3364,6 +3638,69 @@ const PatternArt = (() => {
       ${repeat(4,i=>at(20+i*199,240+i%2*10,'<path d="M-22 0L-12-15L4-18L19 0Z" fill="#7e9db8"/><path d="M-13-14L4-20L11-9L-10-8Z" fill="#efffea"/>'))}`;
   }
 
+  function laboratory(){
+    const tube = color=>`<path d="M-13-61V-22L-34 10Q-39 22-24 22H24Q39 22 34 10L13-22V-61Z" fill="#dcfff8" stroke="#355974" stroke-width="4"/>
+      <path d="M-14-10L-30 13Q-31 18-23 18H23Q30 18 30 13L15-10Z" fill="${color}"/>
+      <path d="M-18-61H18" stroke="#89e4dc" stroke-width="7"/>
+      ${repeat(3,i=>at(i%2?5:-6,-34-i*23,`<circle r="4.5" fill="${color}" stroke="#ebffed" stroke-width="1.5"/>`))}`;
+    return `${sky}
+      ${repeat(9,i=>at(i*88,0,'<path d="M0 0V203" stroke="#618594" stroke-width="3"/>'))}
+      <path d="M0 123H720" stroke="#365368" stroke-width="15"/>
+      ${at(23,93,tube('#42d59a'),.88)}${at(176,91,tube('#fb9171'))}${at(669,95,tube('#c382f8'))}
+      <rect y="189" width="720" height="91" fill="#456683"/>
+      <path d="M0 195H720M0 259H720" stroke="#83c6c7" stroke-width="5"/>
+      <rect x="294" y="8" width="284" height="253" rx="27" fill="#63bcb3" stroke="#20465f" stroke-width="6"/>
+      <rect x="307" y="20" width="259" height="229" rx="16" fill="#142e4b" stroke="#b7ece0" stroke-width="3"/>
+      ${repeat(2,i=>repeat(6,j=>at(i?574:299,32+j*41,'<circle r="3.5" fill="#bcffee"/>')))}`;
+  }
+  function river(){
+    const wheel=`<g stroke="#8d5134" fill="none"><circle r="42" stroke-width="9"/>
+      ${repeat(8,i=>`<path transform="rotate(${i*45})" d="M0 0V-40H-9H9" stroke-width="5"/>`)}
+      <circle r="11" fill="#d48f49" stroke-width="3"/></g>`;
+    return `${sky}<circle cx="412" cy="49" r="33" fill="#fff6b4"/>
+      <path d="M0 109Q130 43 246 94Q390 30 526 97Q654 43 720 100V280H0Z" fill="#67b09a"/>
+      <path d="M0 162Q200 72 418 99Q624 64 720 139V280H0Z" fill="#99cd68"/>
+      <path d="M437 79Q597 72 720 156V280H0V221Q268 187 437 79Z" fill="#6acdd4"/>
+      ${repeat(32,i=>at(150+i*131%570,133+i*23%144,'<path d="M-14 0Q-7-6 0 0Q7-6 14 0" fill="none" stroke="#c2f8ec" stroke-width="3" opacity=".73"/>'))}
+      <path d="M0 264Q143 202 320 221L425 280H0ZM720 191Q602 182 496 280H720Z" fill="#afd569"/>
+      ${at(95,123,wheel,.98)}${at(696,107,wheel,.83)}`;
+  }
+  function carnival(){
+    const tent=`<path d="M-66 0V-72L0-159L66-72V0Z" fill="#fff4ca" stroke="#ad4750" stroke-width="3"/>
+      <path d="M-42 0V-72L0-159L-14-72V0ZM42 0V-72L0-159L14-72V0Z" fill="#df4461"/>
+      <path d="M0-156V-189L39-175Z" fill="#ffbb38" stroke="#9c3f3c" stroke-width="3"/>
+      <path d="M-68-72H68" stroke="#f6b842" stroke-width="9"/>`;
+    return `${sky}${at(64,177,tent)}${at(654,180,tent,.76)}
+      <path d="M0 170Q221 123 445 186Q611 136 720 160V280H0Z" fill="#72bd89"/>
+      <path d="M0 219Q296 159 720 211V280H0Z" fill="#fecb88"/>
+      <rect x="296" y="10" width="285" height="252" rx="14" fill="#734360" stroke="#913848" stroke-width="5"/>
+      <rect x="308" y="19" width="259" height="230" rx="12" fill="#c64e61" stroke="#ffc24b" stroke-width="5"/>
+      ${repeat(2,i=>repeat(12,j=>at(310+j*23,17+i*235,'<circle r="5.2" fill="#fff3a5"/>')))}
+      ${repeat(2,i=>at(i?570:302,32,'<path d="M0 0V200" stroke="#fff5c7" stroke-width="7" stroke-dasharray="13 9"/>'))}`;
+  }
+  function beadShop(){
+    return `${sky}${repeat(6,i=>at(38+i*137,0,`<path d="M0 0V112" stroke="#f6cd75" stroke-width="3"/>
+      ${repeat(5,j=>at(0,20+j*21,`<circle r="8" fill="${['#d07ac0','#75d3dd','#ffe798'][(i+j)%3]}" stroke="#8b4a6d" stroke-width="2"/>`))}`))}
+      <path d="M0 186Q207 142 720 177V280H0Z" fill="#543a68"/>
+      <path d="M0 236Q223 206 720 240V280H0Z" fill="#814875"/>
+      <path d="M0 0Q192 65 332 0M564 0Q639 58 720 0" fill="none" stroke="#c48388" stroke-width="22"/>
+      <rect x="296" y="10" width="282" height="247" rx="62" fill="#6f3a65" stroke="#ffcf87" stroke-width="6"/>
+      <rect x="304" y="18" width="266" height="231" rx="54" fill="#3f2c53" stroke="#c28d7f" stroke-width="2"/>
+      ${repeat(2,i=>at(437,i?252:16,gleam,1.25))}`;
+  }
+  function bookshop(){
+    const books=['#ca5451','#5baeb8','#db9953','#85a455','#b25f85'];
+    return `${sky}
+      ${repeat(3,r=>at(0,68+r*67,`${repeat(32,c=>at(c*23,0,`<rect x="1" y="-${43+c*7%19}" width="21" height="61" rx="3" fill="${books[(r+c)%5]}" stroke="#774442" stroke-width="2"/>
+        <path d="M4-30H20M4-23H20" stroke="#fbd38d" stroke-width="2"/>`))}
+        <path d="M0 2H720" stroke="#8b5342" stroke-width="12"/>`))}
+      <rect y="201" width="720" height="79" fill="#e19e64"/>
+      <path d="M0 211H720M0 265H720" stroke="#efbd73" stroke-width="7"/>
+      <rect x="294" y="7" width="286" height="254" rx="6" fill="#955135" stroke="#5e3642" stroke-width="4"/>
+      <rect x="310" y="22" width="254" height="225" rx="4" fill="#563649" stroke="#e99e62" stroke-width="4"/>
+      <rect x="285" y="5" width="303" height="16" rx="5" fill="#f7b568" stroke="#743935" stroke-width="4"/>`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -3452,6 +3789,57 @@ const PatternArt = (() => {
       stamp:()=>`<path d="M-4 11V17H4V11" fill="#945130" stroke="#613722" stroke-width="2"/>
         <path d="M-16 12L-9 3L-14 3L-6-6H-9L0-17L10-6H7L13 3H9L16 12Z" fill="#278053" stroke="#154f3e" stroke-width="2"/>
         <path d="M0-14L6-7L0-9L-6-6ZM-10 4L-2 7L8 4L4 9H-5Z" fill="#dcffdc"/>`
+    },
+    p11:{
+      backdrop:laboratory, sky:['#447a99','#c6f1ea'], accent:'#ffd858', numbered:true,
+      hat:`<path d="M-67-36Q-8-69 67-36" fill="none" stroke-width="10"/>
+        ${repeat(2,i=>at(i?23:-23,-50,'<circle r="22" fill="#24a8b3"/><circle r="15" fill="#bcf1ff"/><path d="M-8 0L0-8" stroke="white"/>'))}`,
+      rail:'<path d="M-120 0H120" stroke="#468d9b" stroke-width="3"/><circle cx="-122" r="4" fill="#b0ffff"/><circle cx="122" r="4" fill="#b0ffff"/>',
+      tone:symbol=>symbol==='1'?'#ffdc49':'#96acbd',
+      stamp:name=>`<circle r="19" fill="currentColor" opacity=".28"/>
+        <rect x="-8" y="9" width="16" height="9" rx="3" fill="#7695a6" stroke="#192535" stroke-width="2"/>
+        <circle cy="-2" r="14.5" fill="currentColor" stroke="#e9f4f8" stroke-width="1.7"/>
+        <path d="M-10-6Q-8-12-2-12" stroke="#ffffed" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        ${number(name,5)}`
+    },
+    p12:{
+      backdrop:river, sky:['#8bdaf2','#ffffda'], accent:'#ffce68', numbered:true,
+      capacity:[5,10],pitch:[24,34],gripWidth:.57,
+      hat:'<path d="M-57-39Q-70-84-21-77Q0-92 22-77Q73-86 57-39Z" fill="#fff7d2"/><path d="M-56-51H56Q40-23 0-31Q-42-23-56-51Z" fill="#2a6b8c"/><circle cy="-64" r="8" fill="#ffcc4b"/>',
+      tone:(_,n,c)=>c<n?'#fd9565':'#47c5d9',
+      under:'<rect x="-122" y="-2" width="244" height="8" rx="3" fill="#87594c" stroke="#64443e" stroke-width="2"/>',
+      stamp:name=>`<rect x="-11" y="-16" width="22" height="32" rx="3" fill="currentColor" stroke="#663a42" stroke-width="2"/>
+        <rect x="-8" y="-10" width="16" height="21" rx="5" fill="#fff6d4"/>
+        <path d="M-8-13H8M-8 13H8" stroke="#fff5ce" stroke-width="2"/>${number(name,7)}`
+    },
+    p13:{
+      backdrop:carnival, sky:['#71dbe8','#ffe7b1'], accent:'#ffc950', numbered:true,
+      hat:`<path d="M-45-32L-55-96H55L45-32Z" fill="#673968"/><path d="M-47-53H47V-34H-47Z" fill="#f45364"/>
+        <rect x="-66" y="-43" width="132" height="12" rx="6" fill="#803868"/>${at(0,-67,star,1.35)}`,
+      stamp:name=>`<path d="M-20-14H20V-5Q12 0 20 5V14H-20V5Q-12 0-20-5Z" fill="#ffdf7d" stroke="#72373d" stroke-width="2"/>
+        <rect x="-14" y="-11" width="28" height="22" rx="3" fill="#fff5c6" stroke="#dc8741" stroke-dasharray="3 3"/>
+        ${number(name,7)}`
+    },
+    p14:{
+      backdrop:beadShop, sky:['#a371b4','#eaa98b'], accent:'#edabec', numbered:true,
+      hat:`<path d="M-56-33Q0-65 59-33" stroke="#fff4ac" fill="none" stroke-width="8"/>
+        ${repeat(5,i=>at(i*20-40,-49+(i-2)**2*2,'<circle r="10" fill="#ed89b4"/>'))}${at(0,-52,star,1.24)}`,
+      rail:'<path d="M-121-9Q-106 0-93 0H93Q106 0 121-9" stroke="#f2bd68" fill="none" stroke-width="3"/><circle cx="-119" cy="-8" r="5" fill="#ffec87"/><circle cx="119" cy="-8" r="5" fill="#ffec87"/>',
+      tone:(_,n,c)=>['#fd97b1','#70ddd5','#b693f7','#f9bc5c','#82c2fc'][c],
+      stamp:name=>`<circle r="17" fill="currentColor" stroke="#432449" stroke-width="2"/>
+        <circle r="11.5" fill="#fff6e6"/><path d="M-13-6L-7-12" stroke="#fff7e6" stroke-linecap="round" stroke-width="3"/>
+        ${number(name,7)}`
+    },
+    p15:{
+      backdrop:bookshop, sky:['#ffe0aa','#8d4842'], accent:'#97eeb5', numbered:true,
+      hat:`<path d="M-56-44Q-59-87 5-80Q53-94 67-57L42-41Z" fill="#368577"/>
+        <path d="M-58-45Q0-65 59-45V-34Q0-52-58-34Z" fill="#215b61"/>
+        <circle cy="-81" r="10" fill="#fed380"/>`,
+      rail:'<rect x="-126" y="15" width="252" height="5" rx="1" fill="#f7c578" stroke="#a4603b" stroke-width="1.4"/>',
+      tone:(_,n,c)=>['#ea6d6a','#6897e3','#36be96','#cf74bc','#ffb95f'][c],
+      stamp:name=>`<rect x="-15" y="-16" width="30" height="32" rx="3" fill="currentColor" stroke="#432449" stroke-width="2"/>
+        <path d="M-10-14V14M-7-13H12M-7 13H12" stroke="#ffe69d" stroke-width="1.7"/>
+        <rect x="-7" y="-10" width="19" height="21" rx="3" fill="#ffeec9"/>${at(2,0,number(name,7))}`
     }
   };
 
@@ -3473,6 +3861,7 @@ const PatternArt = (() => {
   // columns]. The trace supplies the actual board dimensions for every input.
   function scene(id) {
     const t=themes[id], [rows,cols]=t.capacity??[5,5];
+    const tool=markup=>t.gripWidth?`<g transform="scale(${t.gripWidth} 1)">${markup}</g>`:markup;
     return `<svg class="patternScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
       <defs><linearGradient id="pattern-sky" x2="0" y2="1"><stop stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs>
       <style>
@@ -3493,16 +3882,16 @@ const PatternArt = (() => {
       ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
       ${t.rail?repeat(rows,r=>part('rail'+r,t.rail)):''}
-      ${part('target','<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>')}
+      ${part('target',tool('<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>'))}
       ${oval(76,211,53)}${part('prof',`<g class="prof">${Art.puppets.prof}</g>`)}
       ${part('shade',oval(0,0,61))}
       ${part('stick',`<rect x="0" y="-4" width="100" height="8" rx="3" fill="#472e3c"/>
         <rect x="0" y="-2" width="100" height="4" fill="${t.accent}"/>`)}
       ${builder(t)}
-      ${part('grip',`<path d="M0-14C-34-14-34 14 0 14" stroke="#4b2c35" stroke-width="9" stroke-linecap="round" fill="none"/>
-        <path d="M0-14C-34-14-34 14 0 14" stroke="#ffc956" stroke-width="4" stroke-linecap="round" fill="none"/>`)}
+      ${part('grip',tool(`<path d="M0-14C-34-14-34 14 0 14" stroke="#4b2c35" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M0-14C-34-14-34 14 0 14" stroke="#ffc956" stroke-width="4" stroke-linecap="round" fill="none"/>`))}
       ${repeat(rows,r=>repeat(cols,c=>part('obj'+r+'-'+c,t.stamp('label'+r+'-'+c))))}
-      ${part('flash',`${at(-18,-15,gleam,.86)}${at(17,9,gleam,.6)}`)}
+      ${part('flash',tool(`${at(-18,-15,gleam,.86)}${at(17,9,gleam,.6)}`))}
       ${part('pip',`<g class="pip">${Art.puppets.pip}</g>`)}
       ${part('cheer',`${at(-35,-32,gleam)}${at(34,-6,gleam,.77)}${at(-12,38,gleam,.67)}`)}
       ${sign(77,244,'row')}${sign(645,244,'col')}
@@ -3562,7 +3951,8 @@ const PatternArt = (() => {
 
     for(let r=0;r<rows;r++) {
       if(theme.rail) move('rail'+r,437,centerY(r),1,0,r<height,dy/38);
-      const printed=Array.from(grid[r]??'');
+      // Each token occupies a single position, even for tickets numbered 10+.
+      const printed=frame.tokens?.[r]??Array.from(grid[r]??'');
       for(let c=0;c<cols;c++) {
         const key=r+'-'+c, symbol=printed[c];
         const visible=!!symbol&&symbol!==' ';
@@ -3571,6 +3961,7 @@ const PatternArt = (() => {
         move('obj'+key,visible?centerX(c):carryX,visible?centerY(r):carryY,
           visible?scale:.58,visible?0:-13,visible);
         if(theme.numbered) get('label'+key).textContent=symbol??'';
+        if(theme.tone) get('obj'+key).style.color=theme.tone(symbol,n,c);
       }
     }
   }
@@ -3659,9 +4050,11 @@ const PatternDiagrams = (() => {
   function bridge(lab,method,frame){
     const {phase,vars:{row,col,n},height} = frame;
     const printed = outputRow(frame,row);
-    const symbol = printed[printed.length-1] ?? frame.symbol;
+    const symbol = frame.symbol ?? printed[printed.length-1];
     const scene = {
-      p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope'
+      p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope',
+      p11:'light display in the science lab',p12:'matching towers across the river',
+      p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display'
     }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
@@ -3673,28 +4066,54 @@ const PatternDiagrams = (() => {
       p7:`placing a gold block in row ${row} of the pyramid`,
       p8:`adding a grape to row ${row} of the bunch`,
       p9:`setting a gem in row ${row} of the diamond`,
-      p10:`planting pine tree ${col} in row ${row} on the slope`
+      p10:`planting pine tree ${col} in row ${row} on the slope`,
+      p11:`switching light ${col} in row ${row} ${symbol==='1'?'on (1)':'off (0)'}`,
+      p12:col<=row ? `placing block ${symbol} in the left tower` :
+        `matching block ${symbol} in the right tower`,
+      p13:`giving ticket ${symbol} to guest ${col} in row ${row}`,
+      p14:`stamping ${symbol} on bead ${col} of necklace ${row}`,
+      p15:`putting book ${symbol} in position ${col} on shelf ${row}`
     };
     const gap = {
       p7:'leaving a space to centre the gold blocks',
       p8:'leaving a space to centre the grapes',
-      p9:'leaving a space to centre the gems'
+      p9:'leaving a space to centre the gems',
+      p12:'leaving a space for the river between the towers'
     }[lab.id] || 'leaving one empty space';
+    const first = {
+      p11:`starting at the first light in row ${row}`,
+      p12:'returning to the outside edge of the left tower',
+      p13:`finding the first guest in row ${row}`,
+      p14:`starting necklace ${row} with a place for A`,
+      p15:`starting shelf ${row} at the spot for book A`
+    }[lab.id] || `starting row ${row} at its first position`;
+    const check = {
+      p11:`checking whether row ${row} has a light at position ${col}`,
+      p12:`checking whether position ${col} is within the full width of both banks`,
+      p13:`checking whether row ${row} has a guest in position ${col}`,
+      p14:`checking whether necklace ${row} needs bead ${col}`,
+      p15:`checking whether shelf ${row} has a spot at position ${col}`
+    }[lab.id] || `checking whether position ${col} fits in row ${row}`;
     const moving = row>height ? 'moving past the last row' : {
       p6:'moving to a shorter stretch of track',
       p7:'moving to a wider layer of the pyramid',
       p8:'starting a row with fewer grapes',
       p9:row===n+1 ? 'repeating the widest row of gems' :
         row<=n ? 'moving to a wider row of gems' : 'moving to a narrower row of gems',
-      p10:row<=n ? 'starting a row with one more pine tree' : 'starting a row with one fewer pine tree'
+      p10:row<=n ? 'starting a row with one more pine tree' : 'starting a row with one fewer pine tree',
+      p11:'moving to a row that starts with the opposite light setting',
+      p12:row===n ? 'moving to the row where the two towers meet' : 'narrowing the gap by one place on each bank',
+      p13:'moving to the next row of guests without restarting the ticket numbers',
+      p14:'moving to a necklace with one more letter',
+      p15:'moving to a shelf with room for one fewer book'
     }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {
       start:[`checking the size of the ${scene || 'pattern'}`,firstLine || 'public void pattern(int n)'],
       row:['starting at the first row','row = 1'],
       checkRow:[`checking whether row ${row} belongs in the pattern`,`row <= ${lab.rows}`],
-      first:[`starting row ${row} at its first position`,'col = 1'],
-      checkCol:[`checking whether position ${col} fits in row ${row}`,`col <= ${lab.limit}`],
+      first:[first,'col = 1'],
+      checkCol:[check,`col <= ${lab.limit}`],
       print:[symbol===' '?gap:action[lab.id] || `placing a ${lab.prop} in row ${row}`,`System.out.print(${lab.symbol})`],
       nextCol:[`moving the marker to position ${col}`,'col++'],
       newline:[row===height?'ending the last line':'moving back to the left for a new line','System.out.println()'],
@@ -6095,7 +6514,7 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to 100. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
+    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));

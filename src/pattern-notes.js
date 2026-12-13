@@ -515,6 +515,252 @@ const PatternNotes = {
       ['the trail along the left edge', 'col = 1 at the start of each row'],
       ['planting a pine', "System.out.print('*')"]
     ]
+  },
+  p11: {
+    task: 'Print a triangle of n rows using 1 and 0. Start with 1. Alternate across each row and down the first column. Put one space between neighbours.',
+    intro: 'Kit tests a triangular panel in the science lab. A 1 means a light is on and a 0 means it is off. Moving one place right or one place down must flip the light.',
+    analogy: 'Picture a chessboard with the top-left square lit. Cover the squares to the right of the diagonal. The uncovered rows show 1, then 0 1, then 1 0 1.',
+    think: [
+      'Put row lights on each row, starting with one light at row 1.',
+      'Add row and col. Moving right or down adds 1 to the sum, which changes an even number to odd or an odd number to even.',
+      'The first sum is 1 + 1 = 2. We want a 1 there, so add one more to get 3.',
+      'Take the remainder after dividing by 2. Odd totals leave 1 and even totals leave 0.',
+      'Print a space before each light except the first on its line. End the line after column row.'
+    ],
+    patterns: [
+      'When neighbouring values switch between 0 and 1, try the remainder after dividing by 2.',
+      'If the starting value changes each row, include the row number as well as the column.'
+    ],
+    mistakes: [
+      'Using only col makes every line start alike. Include row to alternate the first light.',
+      'Without the extra 1, the top light is off. Test the formula at row 1, col 1.'
+    ],
+    words: [
+      ['Binary', 'Using two possible digits, 0 and 1.'],
+      ['Alternate', 'Switch between two values on each move.'],
+      ['Parity', 'Whether a whole number is even or odd.'],
+      ['Remainder', 'What is left after making complete groups. Java uses % to find it.'],
+      ['Separator', 'A character between two values. Here it is one space.'],
+      ['Java choice', 'The expression col == 1 ? "" : " " gives empty text in the first column and a space in every other column.']
+    ],
+    exam: 'For each row from 1 through n, visit columns 1 through row. Print (row + col + 1) % 2 with one space between values. Moving right or down changes the sum by one, so the lights alternate. End each row with a line break.',
+    viva: [
+      ['Why does every row end with 1?', 'At the last light, col equals row. Twice the row number plus 1 is always odd.'],
+      ['What happens when n = 1?', 'The only light is 1. There is no space before or after it.']
+    ],
+    quiz: [
+      ['Which lights appear on row 4?', ['1 0 1 0', '0 1 0 1', '1 1 1 1'], 1, 'The first total is 4 + 1 + 1 = 6, so the row starts at 0 and alternates.'],
+      ['At row 3 and col 2, what is printed?', ['0', '1', '6'], 0, 'The sum including the extra 1 is 6. Its remainder after division by 2 is 0.'],
+      ['How many spaces separate five lights?', ['5', '6', '4'], 2, 'Only lights 2, 3, 4 and 5 need a space before them.']
+    ],
+    pseudo: [
+      'Read n and start row at 1.',
+      'Stop if row exceeds n.',
+      'Set col to 1 for the new line.',
+      'While col is at most row, add a space if col exceeds 1, print the remainder of row + col + 1 divided by 2, then increase col.',
+      'End the line, increase row by 1 and repeat the row test.'
+    ],
+    bridge: [
+      ['the number of lights on the line', 'row'],
+      ['the light to test', 'col'],
+      ['the on or off setting', '(row + col + 1) % 2'],
+      ['choosing the gap before a light', 'col == 1 ? "" : " "']
+    ]
+  },
+  p12: {
+    task: 'Print n rows of matching numbers. Count from 1 up to the row number on the left and back down to 1 on the right. Leave 2 × (n − row) spaces between the two sides.',
+    intro: 'Kit builds two towers on opposite banks of a river. Number the blocks from each outside edge towards the water. The banks grow inwards by one block each per row until they meet.',
+    analogy: 'For n = 3, mark six positions. On row 2 the left tower reads 12, the river fills two positions and the right tower reads 21. The final row reads 123321.',
+    think: [
+      'Visit 2 × n positions on each row. Count positions from 1 on the left.',
+      'On row r the left tower fills the first r positions. When col ≤ row, print col.',
+      'The right tower fills the last r positions. It starts just after column 2 × n − row.',
+      'Count a right block from the far edge. The last column gets 1, the previous one gets 2. The formula is 2 × n − col + 1.',
+      'Print one space at every position between the towers. End the line after the final 1.'
+    ],
+    patterns: [
+      'Matching numbers at opposite edges suggest counting from the left on one side and from the right on the other.',
+      'If each bank gains one block, the middle gap loses two spaces per row.'
+    ],
+    mistakes: [
+      'Using ≥ for the right tower starts it one place early. Its first column is 2 × n − row + 1.',
+      'Dropping a copy of the middle number breaks the pair. The final row for n = 2 is 1221.'
+    ],
+    words: [
+      ['Mirror', 'The same labels read in reverse order on the other side.'],
+      ['Gap', 'The run of blank spaces between the towers. Its length becomes zero when the towers meet.'],
+      ['Position', 'One block or space. A label such as 10 takes one position in the loop and two printed digits.'],
+      ['String', 'Text in Java. In "" + col, joining the number to empty text turns it into text so one print instruction can handle numbers and spaces.'],
+      ['Nested choice', 'A test ? yes : no expression chooses a value. Here the no option contains another test to choose between a right block and a space.']
+    ],
+    exam: 'For each row r, visit 2 × n positions. Print col at positions 1 through r and 2 × n − col + 1 at positions beyond 2 × n − r. Print a space everywhere between them. The gap has 2 × (n − r) spaces and closes on the final row.',
+    viva: [
+      ['Why count from the right edge?', 'The final block must say 1 on every line. Counting from that edge keeps the two towers matched.'],
+      ['Does n = 1 give one number or two?', 'It gives 11. Each tower contributes a 1 and the gap is empty.']
+    ],
+    quiz: [
+      ['For n = 4, how many spaces separate the towers on row 2?', ['2', '6', '4'], 2, 'Eight positions minus two blocks on each bank leaves four spaces.'],
+      ['For n = 3 and row = 2, what fills column 5?', ['1', '2', 'A space'], 1, 'The right tower starts at column 5. Counting from the right gives 6 − 5 + 1 = 2.'],
+      ['Which final line fits n = 3?', ['123321', '12321', '123123'], 0, 'Both towers reach 3. Reading left to right gives 123 followed by 321.']
+    ],
+    pseudo: [
+      'Read n and start row at 1.',
+      'Stop when the row number exceeds n.',
+      'Start col at the left edge, position 1.',
+      'For each col through 2 × n, print col if col ≤ row, otherwise print 2 × n − col + 1 if col > 2 × n − row, or a space in the gap.',
+      'End the line, advance row by 1 and check again.'
+    ],
+    bridge: [
+      ['the full crossing', '2 * n positions'],
+      ['a block on the left', 'col <= row'],
+      ['a block on the right', 'col > 2 * n - row'],
+      ['its label from the far bank', '2 * n - col + 1']
+    ]
+  },
+  p13: {
+    task: 'Print n rows of consecutive ticket numbers starting at 1. Row 1 has one ticket, row 2 has two and each next row adds one ticket. Separate numbers with one space.',
+    intro: 'Kit hands out carnival tickets from one long roll. The line of visitors grows by one each round. A new line starts a fresh row of people, but the ticket numbers carry on.',
+    analogy: 'The first visitor takes ticket 1. Two friends get 2 and 3. The next three visitors get 4, 5 and 6. Who gets 7? The first visitor in row 4.',
+    think: [
+      'To find any ticket, count the visitors in all earlier rows, then add the position in this row.',
+      'Before row 4 there are 1 + 2 + 3 = 6 visitors. Its second visitor gets ticket 6 + 2 = 8.',
+      'Before row r, the earlier counts run from 1 to r − 1. Pair a copy of the list with its reverse. Each pair adds to r.',
+      'There are r − 1 pairs. Divide their total by 2 to remove the copy. The earlier count is (r − 1) × r / 2.',
+      'Add col to that count. Print the result with a space before it only when col is greater than 1.'
+    ],
+    patterns: [
+      'If a sequence continues across line breaks, find how many items were printed before the current line.',
+      'When rows grow by one, a sum of consecutive numbers gives that earlier count.'
+    ],
+    mistakes: [
+      'Printing only col restarts the roll at 1. Add the number of earlier visitors.',
+      'Dividing before multiplying can lose a fraction in Java. Multiply the two consecutive numbers first so their product is even.'
+    ],
+    words: [
+      ['Consecutive', 'Following one another without a gap, like 7, 8 and 9.'],
+      ['Triangular number', 'A total made by adding whole numbers from 1 up to a chosen number. The first three rows total 6.'],
+      ['Position', 'The visitor number within one row, starting at 1.'],
+      ['Integer division', 'Java division of two int values drops any fractional part. Here the product divides exactly by 2.'],
+      ['Java choice', 'In col == 1 ? "" : " ", the first column gets empty text. Later columns get a space before the number.']
+    ],
+    exam: 'For row r, the first r − 1 rows contain (r − 1) × r / 2 tickets. Add the current column from 1 through r to get the ticket number. Print a single space between neighbours and a line break after each row. The numbers run from 1 through n × (n + 1) / 2.',
+    viva: [
+      ['Can we use a ticket counter instead?', 'Yes. Start it at 1 and increase it after each ticket. Keep it outside the row loop so it never resets.'],
+      ['Why does the formula work on row 1?', 'No visitors came before it. The earlier count is 0 × 1 / 2 = 0, so the first ticket is 1.']
+    ],
+    quiz: [
+      ['Which tickets belong to row 3?', ['1 2 3', '4 5 6', '3 4 5'], 1, 'The first two rows use three tickets. The next three start with 4.'],
+      ['What is the first ticket of row 5?', ['5', '10', '11'], 2, 'The first four rows use 1 + 2 + 3 + 4 = 10 tickets. Add 1 for the first person in row 5.'],
+      ['Which number resets at the start of every row?', ['Column position', 'Ticket number', 'Total row count'], 0, 'The column starts at 1. The number of people in earlier rows keeps the tickets moving forward.']
+    ],
+    pseudo: [
+      'Read n and begin with row 1.',
+      'Stop if row is greater than n.',
+      'Count earlier visitors as (row − 1) × row / 2.',
+      'Visit columns 1 through row. Before each ticket except the first, print a space. Print the earlier count plus col.',
+      'End the line, advance row and check for another group.'
+    ],
+    bridge: [
+      ['visitors in earlier rows', '(row - 1) * row / 2'],
+      ['the current visitor in this group', 'col'],
+      ['the ticket number', '(row - 1) * row / 2 + col']
+    ]
+  },
+  p14: {
+    task: 'Print n rows of capital letters. Start each row at A and add one more letter per row. Write neighbouring letters together. Use n from 1 to 26.',
+    intro: 'Kit stamps alphabet beads for necklaces. The shortest necklace gets A. The next gets AB, and the next gets ABC. Each bead’s place tells Kit which letter to stamp.',
+    analogy: 'Imagine a dial pointing to A. For the first bead, leave it there. Turn it one click for B and two clicks from A for C. The number of clicks is always one less than the bead position.',
+    think: [
+      'Give row 1 one bead. Each row uses as many beads as its row number.',
+      'Start col at 1 for every necklace. The letter is col − 1 steps from A.',
+      'Java adds the steps to the number for A. At col = 3 it adds 2, giving the number for C.',
+      'Convert that number to a char to print the letter. Increase col after each bead and end the line when col passes row.'
+    ],
+    patterns: [
+      'Letters that follow the alphabet from left to right suggest moving forward from A by the column position minus one.',
+      'If every row begins with A, use a column counter that starts over for each new row.'
+    ],
+    mistakes: [
+      'Adding col directly skips A and begins at B. Subtract 1 so the first bead needs zero clicks.',
+      'Printing the arithmetic result gives a number. Convert the result to char before printing the letter.'
+    ],
+    words: [
+      ['Uppercase', 'The capital form of a letter, such as A or B.'],
+      ['char', 'A Java type that can hold a single English letter such as A.'],
+      ['Character code', 'A number representing a character. The codes for capital A through Z run from 65 through 90 in order.'],
+      ['Offset', 'The distance from the starting letter. C is two steps from A, so its offset is 2.'],
+      ['Cast', 'An explicit conversion to a type. Putting (char) before a number asks Java to treat it as a character.']
+    ],
+    exam: 'For each row from 1 to n, visit columns 1 through row. Print the character obtained by adding col − 1 to the code of A and casting the result to char. End the line after the last bead. With n at most 26 the letters stay within A through Z.',
+    viva: [
+      ['Why can we add a number to A?', 'Java uses a numeric code for each character. The English capital letters occupy consecutive codes.'],
+      ['What is the last letter when n = 26?', 'Column 26 is 25 steps from A. It reaches Z.']
+    ],
+    quiz: [
+      ['Which line belongs to necklace 4?', ['ABCD', 'DDDD', 'BCDE'], 0, 'The four positions are zero, one, two and three steps from A.'],
+      ['How many steps from A reach the third bead?', ['3', '2', '1'], 1, 'Position 3 uses 3 − 1 = 2 steps, giving C.'],
+      ['What makes Java print C instead of its number 67?', ['An extra space', 'A line break', 'A cast to char'], 2, 'The cast turns the numeric result into a character before printing.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Stop when row exceeds n.',
+      'Start the necklace at column 1.',
+      'For each col through row, print the letter col − 1 steps after A.',
+      'End the line, add 1 to row and check for another necklace.'
+    ],
+    bridge: [
+      ['the number of beads needed', 'row'],
+      ['clicks from the A stamp', 'col - 1'],
+      ['the stamped letter', "(char) ('A' + col - 1)"]
+    ]
+  },
+  p15: {
+    task: 'Print n lines of capital letters, with n from 1 to 26. The first line begins at A and has n letters. Remove the last letter each time until only A remains. Leave no spaces.',
+    intro: 'Kit sorts alphabet books onto shelves that get shorter towards the floor. Every shelf begins with book A. The rightmost book changes because each shelf holds one fewer book.',
+    analogy: 'Start with ABCD on a shelf. Cover the book at the right and you see ABC. Cover the next one to reveal AB. Finally only A is visible.',
+    think: [
+      'Start row 1 with all n books. By row 3 two books have disappeared from the right.',
+      'At row r the shelf holds n − (r − 1) books. This gives the final column n − r + 1.',
+      'Count columns from 1. Move col − 1 letters forward from A and convert the result to a Java character.',
+      'Print each letter up to the final column. End the line and move down. The last shelf has width 1, so print just A.'
+    ],
+    patterns: [
+      'When each line keeps the start of the previous line, adjust the last column while keeping the same letter rule.',
+      'If the first and last widths are n and 1, check whether one place disappears on each row.'
+    ],
+    mistakes: [
+      'Starting each shelf at a later letter would turn ABC into BC. Restart from A to get AB.',
+      'Using n − row for the width loses the last shelf. Include the current shelf by adding 1.'
+    ],
+    words: [
+      ['Prefix', 'A beginning portion of a sequence. AB is a prefix of ABC.'],
+      ['Offset', 'The number of steps from A. The first shelf position has offset 0.'],
+      ['Width', 'The number of books on a shelf. It drops by one on each new row.'],
+      ['Character code', 'A number for a symbol. The codes of capital English letters increase by 1 from A to Z.'],
+      ['char cast', 'Writing (char) before the result converts a number into the corresponding Java character.']
+    ],
+    exam: 'Use rows 1 through n. In row r, visit columns 1 through n − r + 1. Convert the code of A plus col − 1 to char and print it. End the line after the last column. Each row keeps the prefix of the previous row up to its new width.',
+    viva: [
+      ['Why is the letter based on col when row controls the width?', 'The same shelf position always holds the same letter. Row only decides how many positions are available.'],
+      ['What happens at the largest input?', 'For n = 26, the first line goes from A to Z, the second ends at Y and the last contains A.']
+    ],
+    quiz: [
+      ['For n = 5, what appears on row 3?', ['CDE', 'ABC', 'ABCDE'], 1, 'Two books have been removed from the right. The first three remain.'],
+      ['Which letter is always on the final shelf?', ['A', 'B', 'Z'], 0, 'The last width is 1. The first position is zero steps from A.'],
+      ['For n = 4, which rule gives widths 4, 3, 2, 1?', ['row', 'n − row', 'n − row + 1'], 2, 'Row 1 gives 4 − 1 + 1 = 4. Row 4 gives 4 − 4 + 1 = 1.']
+    ],
+    pseudo: [
+      'Read n and set row to 1 for the top shelf.',
+      'Finish if row exceeds n.',
+      'Begin the shelf at col = 1.',
+      'For each col through n − row + 1, print the letter col − 1 steps after A.',
+      'End the shelf, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the remaining shelf space', 'n - row + 1'],
+      ['starting again with book A', 'col = 1'],
+      ['the letter on a book', "(char) ('A' + col - 1)"]
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;

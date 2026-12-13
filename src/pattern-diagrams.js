@@ -80,9 +80,11 @@ const PatternDiagrams = (() => {
   function bridge(lab,method,frame){
     const {phase,vars:{row,col,n},height} = frame;
     const printed = outputRow(frame,row);
-    const symbol = printed[printed.length-1] ?? frame.symbol;
+    const symbol = frame.symbol ?? printed[printed.length-1];
     const scene = {
-      p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope'
+      p6:'racetrack',p7:'sand pyramid',p8:'bunch of grapes',p9:'gem diamond',p10:'pine forest on the slope',
+      p11:'light display in the science lab',p12:'matching towers across the river',
+      p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display'
     }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
@@ -94,28 +96,54 @@ const PatternDiagrams = (() => {
       p7:`placing a gold block in row ${row} of the pyramid`,
       p8:`adding a grape to row ${row} of the bunch`,
       p9:`setting a gem in row ${row} of the diamond`,
-      p10:`planting pine tree ${col} in row ${row} on the slope`
+      p10:`planting pine tree ${col} in row ${row} on the slope`,
+      p11:`switching light ${col} in row ${row} ${symbol==='1'?'on (1)':'off (0)'}`,
+      p12:col<=row ? `placing block ${symbol} in the left tower` :
+        `matching block ${symbol} in the right tower`,
+      p13:`giving ticket ${symbol} to guest ${col} in row ${row}`,
+      p14:`stamping ${symbol} on bead ${col} of necklace ${row}`,
+      p15:`putting book ${symbol} in position ${col} on shelf ${row}`
     };
     const gap = {
       p7:'leaving a space to centre the gold blocks',
       p8:'leaving a space to centre the grapes',
-      p9:'leaving a space to centre the gems'
+      p9:'leaving a space to centre the gems',
+      p12:'leaving a space for the river between the towers'
     }[lab.id] || 'leaving one empty space';
+    const first = {
+      p11:`starting at the first light in row ${row}`,
+      p12:'returning to the outside edge of the left tower',
+      p13:`finding the first guest in row ${row}`,
+      p14:`starting necklace ${row} with a place for A`,
+      p15:`starting shelf ${row} at the spot for book A`
+    }[lab.id] || `starting row ${row} at its first position`;
+    const check = {
+      p11:`checking whether row ${row} has a light at position ${col}`,
+      p12:`checking whether position ${col} is within the full width of both banks`,
+      p13:`checking whether row ${row} has a guest in position ${col}`,
+      p14:`checking whether necklace ${row} needs bead ${col}`,
+      p15:`checking whether shelf ${row} has a spot at position ${col}`
+    }[lab.id] || `checking whether position ${col} fits in row ${row}`;
     const moving = row>height ? 'moving past the last row' : {
       p6:'moving to a shorter stretch of track',
       p7:'moving to a wider layer of the pyramid',
       p8:'starting a row with fewer grapes',
       p9:row===n+1 ? 'repeating the widest row of gems' :
         row<=n ? 'moving to a wider row of gems' : 'moving to a narrower row of gems',
-      p10:row<=n ? 'starting a row with one more pine tree' : 'starting a row with one fewer pine tree'
+      p10:row<=n ? 'starting a row with one more pine tree' : 'starting a row with one fewer pine tree',
+      p11:'moving to a row that starts with the opposite light setting',
+      p12:row===n ? 'moving to the row where the two towers meet' : 'narrowing the gap by one place on each bank',
+      p13:'moving to the next row of guests without restarting the ticket numbers',
+      p14:'moving to a necklace with one more letter',
+      p15:'moving to a shelf with room for one fewer book'
     }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {
       start:[`checking the size of the ${scene || 'pattern'}`,firstLine || 'public void pattern(int n)'],
       row:['starting at the first row','row = 1'],
       checkRow:[`checking whether row ${row} belongs in the pattern`,`row <= ${lab.rows}`],
-      first:[`starting row ${row} at its first position`,'col = 1'],
-      checkCol:[`checking whether position ${col} fits in row ${row}`,`col <= ${lab.limit}`],
+      first:[first,'col = 1'],
+      checkCol:[check,`col <= ${lab.limit}`],
       print:[symbol===' '?gap:action[lab.id] || `placing a ${lab.prop} in row ${row}`,`System.out.print(${lab.symbol})`],
       nextCol:[`moving the marker to position ${col}`,'col++'],
       newline:[row===height?'ending the last line':'moving back to the left for a new line','System.out.println()'],

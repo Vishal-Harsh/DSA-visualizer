@@ -10,6 +10,8 @@ const Patterns=(()=>{
   const centred={width:n=>2*n-1};
   const mirror=['2 * n - 1',n=>2*n-1,'Use n growing rows followed by n − 1 shrinking rows. This counts the widest row once.'];
   const doubled=['2 * n',n=>2*n,'There are n rows for each half. The central row appears once in each half.'];
+  const letters=["(char)('A' + col - 1)",(n,r,c)=>String.fromCharCode(64+c),'Java stores letters using whole-number codes. Add col − 1 to the code for A. The (char) conversion makes the answer a character so Java prints the letter.'];
+  const spaced={spaced:true};
   const rules=[
     ['tile','Square patio',['n',n=>n,'Stop after n positions. Every row has the same width.'],star,
       'A square needs the same number of rows and columns. Use n as both limits.',
@@ -47,7 +49,30 @@ const Patterns=(()=>{
     ['pine tree','Mountain trail',
       ['Math.min(row, 2*n - row)',(n,r)=>Math.min(r,2*n-r),'The smaller of row and 2n − row gives lengths that grow to n, then decrease to 1.'],
       star,'Count rows from the nearer end of the trail. Stop growing at n. The first shrinking row has n − 1 trees, so the longest row is used just once.',
-      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}]
+      'The two halves print n × (n + 1) / 2 and n × (n − 1) / 2 stars, or n² together.',{rows:mirror}],
+    ['lamp','Light lab',growing,
+      ['(col == 1 ? "" : " ") + ((row + col + 1) % 2)',(n,r,c)=>String((r+c+1)%2),
+        'Use empty text before the first digit and a space before each later one. The remainder after division by 2 gives 1 when row and col are both even or both odd, otherwise 0.'],
+      'A lamp changes whenever you move one place right or one place down. Use the sum of the row and column to alternate. Add one before taking the remainder to start with 1.',
+      'Row r needs r lamp values, a total of n × (n + 1) / 2.',spaced],
+    ['tower block','River towers',
+      ['2 * n',n=>2*n,'Each row uses two sides of width n. The empty river still takes positions.'],
+      ['col <= row ? "" + col : col > 2*n - row ? "" + (2*n-col+1) : " "',
+        (n,r,c)=>c<=r?String(c):c>2*n-r?String(2*n-c+1):' ',
+        'Test the left tower first. For the right tower, count positions from the far edge. Between them print one space. Adding empty text to a number changes it to text so every choice produces text.'],
+      'Build inward from both banks. Each row has 2n logical positions. The first row has 2n − 2 spaces between the numbers. Each row removes two spaces until both towers meet.',
+      'There are n rows of 2n positions each.',{width:n=>2*n}],
+    ['ticket','Carnival tickets',growing,
+      ['(col == 1 ? "" : " ") + ((row-1)*row/2 + col)',(n,r,c)=>String((r-1)*r/2+c),
+        'The first row − 1 rows contain (row − 1) × row / 2 tickets. Add col to that total to number the current ticket. Use a space between two tickets.'],
+      'You could keep a running ticket number. You can also find any ticket directly. Count how many came before this row, then add its position in the row.',
+      'The ticket count is n × (n + 1) / 2.',spaced],
+    ['bead','Alphabet necklaces',growing,letters,
+      'Each necklace needs one more bead than the previous one. Start each row at A. The column decides which letter goes on the bead.',
+      'Across the n necklaces there are n × (n + 1) / 2 beads.',{maximum:26}],
+    ['book','Alphabet bookshop',shrinking,letters,
+      'Repeat the same alphabet from A on each shelf, removing one book at the right end each time. Keep the letter rule separate from the shrinking row length.',
+      'The n shelves have n × (n + 1) / 2 books altogether.',{maximum:26}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
@@ -71,11 +96,12 @@ const Patterns=(()=>{
       ['}','End the class.']
     ].map(([code,why])=>({code,why}));
     function trace({n}){
-      const frames=[],grid=[];
+      const frames=[],grid=[],tokens=[];
       const h=height(n),w=width(n);
       let row=null,col=null;
       function step(line,phase,actor,speech,note,printed){
-        frames.push({line,phase,actor,speech,note,grid:[...grid],width:w,height:h,symbol:printed,
+        frames.push({line,phase,actor,speech,note,grid:[...grid],tokens:tokens.slice(),width:w,height:h,symbol:printed,
+          write:printed===undefined?undefined:(shape.spaced&&col>1?' ':'')+printed,
           vars:{n,row,col},bound:row&&row<=h?bound(n,row):null,
           result:phase==='end'?grid.join('\n'):undefined});
       }
@@ -89,13 +115,15 @@ const Patterns=(()=>{
         col=1;
         step(5,'first','pip','Restart at the left edge.',`Set col to 1 for row ${row}.`);
         const last=bound(n,row);
+        // Save one logical cell per write, even when a printed label has two digits.
         for(;;){
           step(6,'checkCol','prof','Is there space here?',`${col} ≤ ${last} is ${col<=last} — ${col<=last?'print here':'end this row'}.`);
           if(col>last)break;
           const char=emit(n,row,col);
-          grid[row-1]=(grid[row-1]||'')+char;
+          tokens[row-1]=[...(tokens[row-1]||[]),char];
+          grid[row-1]=tokens[row-1].join(shape.spaced?' ':'');
           step(7,'print','kit',char===' '?'Leave a gap.':`Place the ${prop}!`,
-            `Print ${char===' '?'a space':'“'+char+'”'} at row ${row}, column ${col}.`,char);
+            `Print ${shape.spaced&&col>1?'a space then ':''}${char===' '?'a space':'“'+char+'”'} at row ${row}, column ${col}.`,char);
           ++col;
           step(8,'nextCol','prof','Move one position right.',`Increase col to ${col} without changing row.`);
         }
@@ -111,10 +139,10 @@ const Patterns=(()=>{
       label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest input on the sheet. Check that both loops stop correctly.',whyLimit][i]
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
-      idea:idea+' A loop inside another loop is called a nested loop. Printing each required position once already uses the least possible number of writes.',
-      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'?' Labels can use more than one digit for large n.':''),
-      space:'O(1) extra space. Only n and two counters are needed. Each character goes straight to the output.'};
-    return {id,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
+      idea:idea+' A loop inside another loop is called a nested loop. Each required position is visited once, with no need to save the picture first.',
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13?' Labels can use more than one digit for large n.':''),
+      space:'O(1) extra space. The counters and one printed label fit in a fixed amount of space for Java int values. No full row is stored.'};
+    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
       collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
       url:'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
       diagram:'Printed output',methods:[method]};
