@@ -86,7 +86,9 @@ const PatternDiagrams = (() => {
       p11:'light display in the science lab',p12:'matching towers across the river',
       p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display',
       p16:'badge display at the school fair',p17:'choir on stage',p18:'garden sign display',
-      p19:'puppet theatre curtains',p20:'butterfly wings'
+      p19:'puppet theatre curtains',p20:'butterfly wings',
+      p21:'picture frame in the gallery',p22:'mosaic around the fountain',
+      p23:'checkerboard quilt',p24:'star pattern in the night sky'
     }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
@@ -110,7 +112,14 @@ const PatternDiagrams = (() => {
         col<n ? `asking the singer on the left to sing ${symbol}` : `repeating ${symbol} to match the singer on the left`,
       p18:`painting ${symbol} on garden sign ${col} in row ${row}`,
       p19:`placing a star on the ${col<=n?'left':'right'} curtain`,
-      p20:`adding a star spot to the butterfly’s ${col<=n?'left':'right'} wing`
+      p20:`adding a star spot to the butterfly’s ${col<=n?'left':'right'} wing`,
+      p21:n===1 ? 'making the whole picture frame with one star' :
+        `placing a star on the ${row===1?'top':row===n?'bottom':col===1?'left':'right'} edge of the picture frame`,
+      p22:symbol==='1' ? 'placing tile 1 at the centre of the fountain mosaic' :
+        `placing a tile marked ${symbol} in ring ${symbol} around the fountain`,
+      p23:`sewing a ${symbol==='R'?'red patch (R)':'blue patch (B)'} into row ${row}, column ${col}`,
+      p24:row===col && row+col===n+1 ? 'lighting one star where both diagonals meet' :
+        `lighting a star on the diagonal from the ${row===col?'top left':'top right'} corner`
     };
     const gap = {
       p7:'leaving a space to centre the gold blocks',
@@ -119,7 +128,9 @@ const PatternDiagrams = (() => {
       p12:'leaving a space for the river between the towers',
       p17:'leaving a space so the choir stays centred',
       p19:'leaving a space for the puppet stage between the curtains',
-      p20:'leaving a space between the butterfly wings'
+      p20:'leaving a space between the butterfly wings',
+      p21:'leaving a space for the picture inside the frame',
+      p24:'leaving a space where neither diagonal passes'
     }[lab.id] || 'leaving one empty space';
     const first = {
       p11:`starting at the first light in row ${row}`,
@@ -131,7 +142,11 @@ const PatternDiagrams = (() => {
       p17:'starting at the left edge of the choir stage',
       p18:`picking the first blank sign in garden row ${row}`,
       p19:'starting at the outer edge of the left curtain',
-      p20:'starting at the outer edge of the left wing'
+      p20:'starting at the outer edge of the left wing',
+      p21:'starting at the left edge of the picture frame',
+      p22:'starting at the outer ring on the left of the mosaic',
+      p23:`picking the first patch for row ${row} of the quilt`,
+      p24:'starting at the left edge of the night sky'
     }[lab.id] || `starting row ${row} at its first position`;
     const check = {
       p11:`checking whether row ${row} has a light at position ${col}`,
@@ -143,7 +158,11 @@ const PatternDiagrams = (() => {
       p17:`checking whether position ${col} is at or before the last singer`,
       p18:`checking whether garden row ${row} has a sign at position ${col}`,
       p19:`checking whether position ${col} is still on the puppet stage`,
-      p20:`checking whether position ${col} is within the butterfly’s wingspan`
+      p20:`checking whether position ${col} is within the butterfly’s wingspan`,
+      p21:`checking whether position ${col} is at or before the right edge of the frame`,
+      p22:`checking whether column ${col} fits across the fountain mosaic`,
+      p23:`checking whether quilt row ${row} has room for patch ${col}`,
+      p24:`checking whether column ${col} fits in the square of sky`
     }[lab.id] || `checking whether position ${col} fits in row ${row}`;
     const moving = row>height ? 'moving past the last row' : {
       p6:'moving to a shorter stretch of track',
@@ -163,7 +182,12 @@ const PatternDiagrams = (() => {
       p19:row===n+1 ? 'repeating the row with one star on each curtain' :
         row<=n ? 'opening the curtains one space on each side' : 'closing the curtains one space on each side',
       p20:row===n ? 'reaching the widest row where the two wings meet' :
-        row<n ? 'adding one more spot to each wing in the next row' : 'starting a row with one fewer spot on each wing'
+        row<n ? 'adding one more spot to each wing in the next row' : 'starting a row with one fewer spot on each wing',
+      p21:row===n ? 'moving to the bottom edge of the frame' : 'moving down one row along the sides of the frame',
+      p22:row===n ? 'reaching the row through the centre of the fountain' :
+        row<n ? 'moving one row closer to the fountain' : 'moving one row farther from the fountain',
+      p23:'starting the next row with the opposite colour',
+      p24:2*row===n+1 ? 'reaching the row where the two diagonals meet' : 'moving one row down the night sky'
     }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {

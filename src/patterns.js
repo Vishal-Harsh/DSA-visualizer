@@ -102,13 +102,40 @@ const Patterns=(()=>{
         (n,r,c)=>Math.min(c,2*n-c+1)<=Math.min(r,2*n-r)?'*':' ',
         'The first Math.min counts columns from the nearer edge. The second one counts rows from the nearer end of the butterfly. Print a star if the column count fits into that wing, otherwise a space.'],
       'Find how far each wing reaches into this row. Both wings grow to the middle, then shrink. The middle row occurs once and has no gap.',
-      'Each of the 2n − 1 rows prints 2n positions.',{width:n=>2*n,rows:mirror}]
+      'Each of the 2n − 1 rows prints 2n positions.',{width:n=>2*n,rows:mirror}],
+    ['frame star','Art gallery',
+      ['n',n=>n,'A square always has n columns, including the unprinted part of the picture.'],
+      ["row==1 || row==n || col==1 || col==n ? '*' : ' '",(n,r,c)=>r===1||r===n||c===1||c===n?'*':' ',
+        'The symbol || means or. If any of the four edge tests passes, print one star. If none passes, print a space to preserve the gap.'],
+      'Decide whether each position touches the top, bottom, left or right edge. One combined decision keeps a corner from getting two stars.',
+      'All n rows include n output positions, even on a row with an empty middle.'],
+    ['mosaic tile','Fountain mosaic',
+      ['2 * n - 1',n=>2*n-1,'Use n columns up to the centre and n − 1 more after it. The centre counts once.'],
+      ['(col == 1 ? "" : " ") + (1 + Math.max(Math.abs(n-row), Math.abs(n-col)))',
+        (n,r,c)=>String(1+Math.max(Math.abs(n-r),Math.abs(n-c))),
+        'Math.abs removes a minus sign. Find the horizontal and vertical distances from the centre. Math.max takes the larger distance, the number of rings outwards. Add 1 for the centre and a separating space after the first position.'],
+      'Work from the centre outwards. A position stays in a square ring if its farther distance from the centre row or centre column stays the same. This gives any number directly, without storing a board.',
+      'There are (2n − 1) × (2n − 1) labels.',{...centred,rows:mirror,spaced:true}],
+    ['patch','Checkerboard quilt',
+      ['n',n=>n,'Keep the width of every row at n patches. Only the colour changes.'],
+      ["(row + col) % 2 == 0 ? 'R' : 'B'",(n,r,c)=>(r+c)%2===0?'R':'B',
+        'Divide the sum of the two counters by 2. The remainder is 0 for an even sum. Use R for an even sum and B for an odd sum. The ? and : choose between these two letters.'],
+      'Ask three questions. How many rows are there? How many places are in each row? What changes across a row? A checkerboard switches colour after every move right or down.',
+      'Every one of n rows has exactly n patches.',{guide:'easy-and-medium',title:'Easy and Medium',level:'Medium'}],
+    ['star','Night sky',
+      ['n',n=>n,'Read the night sky from left to right, including all n possible star positions.'],
+      ["row == col || row + col == n + 1 ? '*' : ' '",
+        (n,r,c)=>r===c||r+c===n+1?'*':' ',
+        'The first test follows the line from top left to bottom right. The other diagonal has a constant row and column sum of n + 1. The || means either test may pass. Print just once even at their crossing.'],
+      'For each row, mark the same column number and its mirror position. Only one star belongs at their crossing. Checking both rules together handles odd and even sizes.',
+      'Each of n rows contains n positions. Even the spaces must be printed.',{guide:'hard',title:'Hard',level:'Hard'}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
     const [limit,bound,whyLimit]=limitRule,[symbol,emit,whyPrint]=printRule;
     const [rows,height,whyRows]=shape.rows||['n',n=>n,'The outer loop repeats while row is at most n. It controls the vertical size.'];
     const width=shape.width||(n=>n);
+    const guide=shape.guide;
     const lines=[
       ['class Pattern'+number+' {','The class holds our Java method.'],
       ['  public void pattern(int n) {','Start with a positive whole number n. The word void means this method prints the answer instead of returning a value.'],
@@ -166,15 +193,15 @@ const Patterns=(()=>{
     }
     const examples=[3,1,5].map((n,i)=>({
       input:'n = '+n,values:{n},output:trace({n}).at(-1).result,
-      label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest input on the sheet. Check that both loops stop correctly.',whyLimit][i]
+      label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest allowed input. Check that both loops stop correctly.',whyLimit][i]
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
       idea:idea+' A loop inside another loop is called a nested loop. Each required position is visited once, with no need to save the picture first.',
-      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13?' Labels can use more than one digit for large n.':''),
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13||number===22?' Labels can use more than one digit for large n.':''),
       space:'O(1) extra space. The counters and one printed label fit in a fixed amount of space for Java int values. No full row is stored.'};
-    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
-      collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
-      url:'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
+    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:(shape.title||'Pattern '+number)+' · '+theme,notes:notes[id],task:notes[id].task,level:shape.level||(number<20?'Easy':'Medium'),
+      guided:!!guide,restricted:!!guide,collection:'pattern',module:0,group:guide?'Logic Building (Patterns)':'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
+      url:guide?'https://takeuforward.org/learning/dsa/'+guide+'?tab=solution':'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
       diagram:'Printed output',methods:[method]};
   }
   return rules.map(create);

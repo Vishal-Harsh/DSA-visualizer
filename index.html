@@ -3395,7 +3395,7 @@ const PatternNotes = {
       ['Conditional operator', 'The expression test ? first : second selects first when the test is true and second otherwise. Here it chooses a space or a letter.'],
       ['Cast to char', 'Convert the calculated number to its matching letter with (char).']
     ],
-    exam: 'For row r, visit columns 1 through n + r − 1. Print spaces for the first n − r positions. For each other column, subtract its distance from n from the middle letter’s code. Convert the result to char and print it. This makes a centred palindrome of 2 × r − 1 letters.',
+    exam: 'For row r, visit columns 1 through n + r − 1. Print spaces for the first n − r positions. At each remaining column, find the distance to column n. Subtract that distance from the middle letter’s code, convert the result to char and print it. This makes a centred palindrome of 2 × r − 1 letters.',
     viva: [
       ['Why is the middle letter always the highest?', 'Its distance from the centre is zero. Every other singer moves back at least one letter.'],
       ['How many spaces come before ABA when n = 4?', 'ABA is row 2. Leave 4 − 2 = 2 spaces to put B in column 4.']
@@ -3502,7 +3502,7 @@ const PatternNotes = {
     ],
     quiz: [
       ['For n = 3, how many spaces appear on row 3?', ['2', '4', '6'], 1, 'The stage is six places wide. One star at each edge leaves four spaces.'],
-      ['How many rows does the opening and closing use for n = 4?', ['4', '7', '8'], 2, 'Four rows open the curtains and four close them. The two middle rows show the same gap.'],
+      ['How many rows show the full curtain sequence for n = 4?', ['4', '7', '8'], 2, 'Four rows open the curtains and four close them. The two middle rows show the same gap.'],
       ['At column 6 of a six-place stage, what is the nearer-wall count?', ['1', '0', '6'], 0, 'The rightmost place is the first column counted from the right.']
     ],
     pseudo: [
@@ -3566,6 +3566,206 @@ const PatternNotes = {
       ['the width of one wing', 'Math.min(row, 2 * n - row)'],
       ['the count from the nearer wing tip', 'Math.min(col, 2 * n - col + 1)'],
       ['the one strip where the wings meet', 'row == n']
+    ]
+  },
+  p21: {
+    task: 'Print a hollow square of side n. Put a star on every edge and a space in every inside position. Keep all n rows exactly n characters wide.',
+    intro: 'Kit is framing a picture for the gallery. The top and bottom strips are solid. In the middle rows, the frame touches only the first and last positions.',
+    analogy: 'Slide your finger across a framed picture. At the top you touch the frame all the way across. Halfway down you touch the frame, cross the picture and touch the frame again.',
+    think: [
+      'Draw n rows with n positions in each. Number both rows and columns from 1.',
+      'A position touches the top if row equals 1 and the bottom if row equals n.',
+      'It touches the left edge if col equals 1 and the right edge if col equals n.',
+      'If any edge test passes, print one star. Otherwise print one space to keep the middle open.',
+      'End each row after column n. Try n = 3 to see the first square with a hole.'
+    ],
+    patterns: [
+      'Words like “border”, “outline” and “hollow” suggest testing whether a position touches an edge.',
+      'When several edges can meet at a position, combine the tests before printing one symbol.'
+    ],
+    mistakes: [
+      'Skipping an inside position pulls the right edge to the left. Print a space for each missing tile.',
+      'Printing once for every matching edge doubles the corners. Make one choice per position.'
+    ],
+    words: [
+      ['Border', 'The outside rows and columns of the square.'],
+      ['Interior', 'Positions that touch none of the four edges.'],
+      ['Equality test', 'Java uses == to ask if two values are equal.'],
+      ['Logical OR', 'The Java symbol || joins tests. One true test is enough for the whole choice to be true.'],
+      ['Conditional operator', 'In test ? first : second, Java picks the first value for true and the second for false. Here it chooses a star or a space.']
+    ],
+    exam: 'Visit all n × n positions with two loops. A position is on the border if its row or column is 1 or n. Print one star for a border position and one space for an interior position. End the line after every n characters.',
+    viva: [
+      ['Why is a square of side 2 completely filled?', 'Every position belongs to the first or last row. A hole needs at least three rows and three columns.'],
+      ['How many stars make a frame of side 4?', 'The top and bottom have four each. The middle two rows have two each, giving 4 + 2 + 2 + 4 = 12.']
+    ],
+    quiz: [
+      ['For n = 5, what goes at row 3, column 5?', ['A space', 'A star', 'A line break only'], 1, 'Column 5 is the right edge. Just one matching edge is enough.'],
+      ['How many stars should appear when n = 1?', ['4', '0', '1'], 2, 'All four edges meet at the same position. Kit prints once for that position.'],
+      ['For n = 4, how many spaces are on row 2?', ['2', '3', '4'], 0, 'The first and last columns are stars. Columns 2 and 3 are spaces.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Finish if row exceeds n.',
+      'Start col at 1 on the left.',
+      'While col is at most n, print a star if row or col is 1 or n. Otherwise print a space. Increase col by 1.',
+      'End the line, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the top and bottom strips', 'row == 1 || row == n'],
+      ['the two side strips', 'col == 1 || col == n'],
+      ['joining the four edge tests', '||, meaning any one test can pass'],
+      ['a gap for the picture', "' ', one space"]
+    ]
+  },
+  p22: {
+    task: 'Print a square of numbers with 2 × n − 1 rows and columns. Put 1 in the centre and increase the number by one on each square ring out to n. Separate neighbouring numbers with one space.',
+    intro: 'Kit lays a mosaic around a fountain. The centre tile says 1. Its eight neighbours form a square ring of 2s. Every new ring makes the square one tile wider on each side.',
+    analogy: 'Imagine a square frame that grows around the fountain. A tile two steps up and one step right fits inside the same frame as a tile two steps up and two steps right. Both need a frame reaching two steps out.',
+    think: [
+      'Place the fountain at row n, column n. With n − 1 positions on either side, the side length is 2 × n − 1.',
+      'Find the vertical distance by subtracting row from n and ignoring the sign. Do the same for col to get the horizontal distance.',
+      'A square ring must reach far enough in both directions. The larger distance tells you how far out the ring is.',
+      'Add 1 to that distance. The centre has distances 0 and 0, so its number is 1.',
+      'Print each number with one space before it except in column 1. End the line after 2 × n − 1 numbers.'
+    ],
+    patterns: [
+      'If every square shares the same centre, measure how far each position is from that centre.',
+      'If corners and side tiles on one ring have equal values, use the larger of the two distances.'
+    ],
+    mistakes: [
+      'Adding distances makes corners too large. A diagonal neighbour has distances 1 and 1 and belongs to ring 2. Adding and then increasing by 1 would give 3.',
+      'Using n as the side length leaves no room for both halves. Count the centre once and add n − 1 tiles on each side.'
+    ],
+    words: [
+      ['Concentric squares', 'Squares of different sizes that share a centre.'],
+      ['Ring', 'One square layer of tiles around the centre.'],
+      ['Math.abs', 'Java gives the distance of a number from zero. Both −3 and 3 give 3.'],
+      ['Math.max', 'A Java method that selects the larger of two values. If they match, it returns that value.'],
+      ['Separator', 'The space between two tiles in the printed output. The first number on a line needs no separator before it.']
+    ],
+    exam: 'Use a square of side 2 × n − 1 with centre (n, n). Find the absolute differences between each position and the centre along the two directions. Print 1 plus the larger difference. This labels the centre 1 and the outer ring n. Separate values by spaces and end each row with a line break.',
+    viva: [
+      ['Why does the outside ring always contain n?', 'At least one distance there is n − 1. The other cannot be larger, so adding 1 gives n.'],
+      ['How does the pattern look for n = 1?', 'The side length is 1. The only tile is the fountain tile labelled 1.']
+    ],
+    quiz: [
+      ['For n = 3, how many numbers are in each row?', ['5', '3', '6'], 0, 'There are two tiles to the left, one centre tile and two to the right.'],
+      ['For n = 4, what number goes at row 2, column 5?', ['2', '3', '4'], 1, 'The distances from (4, 4) are 2 and 1. The larger is 2. Add 1 to get 3.'],
+      ['Which operation gives the distance to the correct square ring?', ['Add both distances', 'Take the smaller distance', 'Take the larger distance'], 2, 'A square extends the same amount on both axes. The larger distance is the smallest reach that covers the tile.']
+    ],
+    pseudo: [
+      'Read n and work out the side length 2 × n − 1.',
+      'Start row at 1 and stop if it exceeds the side length.',
+      'Visit every column from 1 through the side length.',
+      'At each tile, find both distances from the centre. Print a space if col exceeds 1, then print 1 plus the larger distance.',
+      'End the line, increase row by 1 and check the height again.'
+    ],
+    bridge: [
+      ['the fountain position', 'row and col both equal n'],
+      ['vertical steps to the fountain', 'Math.abs(n - row)'],
+      ['horizontal steps to the fountain', 'Math.abs(n - col)'],
+      ['the tile number', '1 + Math.max(Math.abs(n - row), Math.abs(n - col))']
+    ]
+  },
+  p23: {
+    task: 'Make an n by n checkerboard using R for red and B for blue. Start with R in the top-left corner. Change colour at each step across or down. Write the letters together.',
+    intro: 'This original quilt exercise gives you three questions for reading a pattern. How many rows do you see? How many places are in each row? Which rule picks the symbol at one place?',
+    analogy: 'Kit sews a red patch into the top-left corner. The patch on its right is blue. The patch below it is blue too. Move right and then down, and the two colour changes bring you back to red.',
+    think: [
+      'Count the rows. The quilt is n patches tall, so row goes from 1 through n.',
+      'Count the places across. Every row is n patches wide, so col goes from 1 through n each time.',
+      'Find the colour rule. At the top left, row + col is 2, an even number. Give every even sum an R.',
+      'A move right or down adds 1 to the sum and makes an even sum odd or an odd sum even. Give odd sums a B.',
+      'Print one letter per patch. End each line after n letters. Check n = 2 by reading RB above BR.'
+    ],
+    patterns: [
+      'Equal row lengths suggest fixed loop limits. Work out the symbol only after you know the shape.',
+      'When horizontal and vertical neighbours always differ, test whether the sum of the two positions is even.'
+    ],
+    mistakes: [
+      'Counting only columns repeats the first row. Include row in the colour rule so the next row starts with the other colour.',
+      'An extra space between patches changes the printed width. Print exactly one letter for each position.'
+    ],
+    words: [
+      ['Checkerboard', 'A grid of two colours where neighbours across an edge always differ.'],
+      ['Symbol', 'The character printed at a position. R and B are the two symbols here.'],
+      ['Parity', 'Whether a whole number is even or odd. An even number divides by 2 with no remainder.'],
+      ['Remainder test', 'In Java, (row + col) % 2 == 0 asks if the sum divides into pairs with nothing left.'],
+      ['Conditional operator', 'The expression test ? first : second chooses the first value for true and the second for false. The choices here are R and B.']
+    ],
+    exam: 'First identify the number of rows, the width of each row and the rule for a symbol. For a square checkerboard, run both counters from 1 through n. Print R when row + col is even and B when it is odd. Each horizontal or vertical move changes the sum by one, so neighbouring patches alternate.',
+    viva: [
+      ['Why do two patches touching only at a corner have the same colour?', 'A diagonal move changes the sum by 2, 0 or −2. Each change keeps the sum even or keeps it odd.'],
+      ['How could you start the quilt with blue?', 'Keep the same rows and columns. Swap the two letter choices so an even sum gives B.']
+    ],
+    quiz: [
+      ['What is the width of row 2 when n = 5?', ['2', '4', '5'], 2, 'Every line has the same five positions. Only the starting colour changes.'],
+      ['Which patch goes at row 3, column 2?', ['B', 'R', 'A space'], 0, 'The sum is 5, which leaves 1 after division by 2. An odd sum gives B.'],
+      ['If the first row is RBR, what is the second?', ['RBR', 'BRB', 'BBB'], 1, 'The patch below each R is B and the patch below B is R.']
+    ],
+    pseudo: [
+      'Read the side length n and start row at 1.',
+      'Stop when row exceeds n.',
+      'Start the new strip at col = 1.',
+      'While col is at most n, print R for an even sum of row and col or B for an odd sum. Add 1 to col.',
+      'End the strip, increase row by 1 and repeat the row test.'
+    ],
+    bridge: [
+      ['the side length of the quilt', 'n'],
+      ['the patch position', 'row and col'],
+      ['checking for a red patch', '(row + col) % 2 == 0'],
+      ['choosing the patch colour', "(row + col) % 2 == 0 ? 'R' : 'B'"]
+    ]
+  },
+  p24: {
+    task: 'Draw an X on an n by n grid. Print a star on either diagonal and a space everywhere else. If both diagonals meet at one position, print just one star there.',
+    intro: 'In this original night-sky exercise, Kit lights two lines of stars from corner to corner. The trick is to find both lines using positions, then decide once whether to light each place.',
+    analogy: 'Imagine two strings of lights stretched across a square window. One starts at each top corner. Follow both down one row at a time. With five places across, they share the middle light. With four, they cross between lights.',
+    think: [
+      'Draw n rows with n positions per row. Keep the spaces so every star stays in its column.',
+      'Trace the line from the top left. From (1, 1), move down one and right one at each step. The row and column numbers always match.',
+      'Trace the line from the top right. It starts at (1, n). As row increases by 1, col decreases by 1, so their sum stays n + 1.',
+      'Join the two tests with OR. If either passes, print one star. If neither passes, print one space.',
+      'End the line after column n. Try n = 3 and n = 4 to see a shared centre and a crossing between positions.'
+    ],
+    patterns: [
+      'A diagonal running down and right has equal row and column numbers when it begins at the top left.',
+      'For its mirror, look for a fixed sum. Test the two top corners and the middle before drawing the whole shape.'
+    ],
+    mistakes: [
+      'Testing row + col == n shifts the second diagonal left. The top-right corner is (1, n), so the sum must be n + 1.',
+      'Two separate print instructions can light the shared centre twice. Combine the tests, then print one symbol for the position.'
+    ],
+    words: [
+      ['Diagonal', 'A line that joins opposite corners of a square.'],
+      ['Symmetry', 'Matching positions on opposite sides. Reflecting the first diagonal across the vertical middle gives the other.'],
+      ['Overlap', 'A position on both lines. This happens once when n is odd.'],
+      ['Logical OR', 'Java uses || to combine tests. The result is true when either test passes, including when both pass.'],
+      ['Conditional operator', 'In test ? first : second, a true test chooses the first value. A false test chooses the second. Here that means a star or a blank space.']
+    ],
+    exam: 'Visit every position of the n by n grid. The first diagonal satisfies row = col. The other satisfies row + col = n + 1. Combine the tests with logical OR and print one star if either holds, or a space otherwise. An odd-sized grid has one shared centre, which is printed once.',
+    viva: [
+      ['How many stars are there in a five-by-five sky?', 'Each diagonal has five stars. The centre belongs to both, so count it once. That gives 5 + 5 − 1 = 9 stars.'],
+      ['Why is there no shared star for even n?', 'A shared star would need twice its row number to equal n + 1. For even n, that sum is odd, so no whole row number works.']
+    ],
+    quiz: [
+      ['For n = 5, which columns light up in row 2?', ['1 and 5', '2 and 4', '2 and 3'], 1, 'Column 2 matches the row. Column 4 makes the sum 6, which is n + 1.'],
+      ['How many stars appear in the middle row of a three-by-three sky?', ['3', '2', '1'], 2, 'Both tests pass at (2, 2). One position gets one star.'],
+      ['Which test finds the diagonal from the top right?', ['row + col == n + 1', 'row == col', 'row + col == n'], 0, 'The top-right position has row 1 and column n. Moving down and left keeps their sum at n + 1.']
+    ],
+    pseudo: [
+      'Read n and start on row 1.',
+      'Stop if row exceeds n.',
+      'Begin the current line at col = 1.',
+      'Visit each column through n. Print a star if row equals col or their sum equals n + 1. Otherwise print one space.',
+      'End the line, add 1 to row and check for another line.'
+    ],
+    bridge: [
+      ['the line from the top left', 'row == col'],
+      ['the line from the top right', 'row + col == n + 1'],
+      ['one choice for both strings of lights', 'row == col || row + col == n + 1'],
+      ['a dark place in the sky', "' ', one space"]
     ]
   }
 };
@@ -3675,13 +3875,40 @@ const Patterns=(()=>{
         (n,r,c)=>Math.min(c,2*n-c+1)<=Math.min(r,2*n-r)?'*':' ',
         'The first Math.min counts columns from the nearer edge. The second one counts rows from the nearer end of the butterfly. Print a star if the column count fits into that wing, otherwise a space.'],
       'Find how far each wing reaches into this row. Both wings grow to the middle, then shrink. The middle row occurs once and has no gap.',
-      'Each of the 2n − 1 rows prints 2n positions.',{width:n=>2*n,rows:mirror}]
+      'Each of the 2n − 1 rows prints 2n positions.',{width:n=>2*n,rows:mirror}],
+    ['frame star','Art gallery',
+      ['n',n=>n,'A square always has n columns, including the unprinted part of the picture.'],
+      ["row==1 || row==n || col==1 || col==n ? '*' : ' '",(n,r,c)=>r===1||r===n||c===1||c===n?'*':' ',
+        'The symbol || means or. If any of the four edge tests passes, print one star. If none passes, print a space to preserve the gap.'],
+      'Decide whether each position touches the top, bottom, left or right edge. One combined decision keeps a corner from getting two stars.',
+      'All n rows include n output positions, even on a row with an empty middle.'],
+    ['mosaic tile','Fountain mosaic',
+      ['2 * n - 1',n=>2*n-1,'Use n columns up to the centre and n − 1 more after it. The centre counts once.'],
+      ['(col == 1 ? "" : " ") + (1 + Math.max(Math.abs(n-row), Math.abs(n-col)))',
+        (n,r,c)=>String(1+Math.max(Math.abs(n-r),Math.abs(n-c))),
+        'Math.abs removes a minus sign. Find the horizontal and vertical distances from the centre. Math.max takes the larger distance, the number of rings outwards. Add 1 for the centre and a separating space after the first position.'],
+      'Work from the centre outwards. A position stays in a square ring if its farther distance from the centre row or centre column stays the same. This gives any number directly, without storing a board.',
+      'There are (2n − 1) × (2n − 1) labels.',{...centred,rows:mirror,spaced:true}],
+    ['patch','Checkerboard quilt',
+      ['n',n=>n,'Keep the width of every row at n patches. Only the colour changes.'],
+      ["(row + col) % 2 == 0 ? 'R' : 'B'",(n,r,c)=>(r+c)%2===0?'R':'B',
+        'Divide the sum of the two counters by 2. The remainder is 0 for an even sum. Use R for an even sum and B for an odd sum. The ? and : choose between these two letters.'],
+      'Ask three questions. How many rows are there? How many places are in each row? What changes across a row? A checkerboard switches colour after every move right or down.',
+      'Every one of n rows has exactly n patches.',{guide:'easy-and-medium',title:'Easy and Medium',level:'Medium'}],
+    ['star','Night sky',
+      ['n',n=>n,'Read the night sky from left to right, including all n possible star positions.'],
+      ["row == col || row + col == n + 1 ? '*' : ' '",
+        (n,r,c)=>r===c||r+c===n+1?'*':' ',
+        'The first test follows the line from top left to bottom right. The other diagonal has a constant row and column sum of n + 1. The || means either test may pass. Print just once even at their crossing.'],
+      'For each row, mark the same column number and its mirror position. Only one star belongs at their crossing. Checking both rules together handles odd and even sizes.',
+      'Each of n rows contains n positions. Even the spaces must be printed.',{guide:'hard',title:'Hard',level:'Hard'}]
   ];
   function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
     const number=index+1,id='p'+number;
     const [limit,bound,whyLimit]=limitRule,[symbol,emit,whyPrint]=printRule;
     const [rows,height,whyRows]=shape.rows||['n',n=>n,'The outer loop repeats while row is at most n. It controls the vertical size.'];
     const width=shape.width||(n=>n);
+    const guide=shape.guide;
     const lines=[
       ['class Pattern'+number+' {','The class holds our Java method.'],
       ['  public void pattern(int n) {','Start with a positive whole number n. The word void means this method prints the answer instead of returning a value.'],
@@ -3739,15 +3966,15 @@ const Patterns=(()=>{
     }
     const examples=[3,1,5].map((n,i)=>({
       input:'n = '+n,values:{n},output:trace({n}).at(-1).result,
-      label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest input on the sheet. Check that both loops stop correctly.',whyLimit][i]
+      label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest allowed input. Check that both loops stop correctly.',whyLimit][i]
     }));
     const method={id:'print',name:'Nested loops',trace,lines,
       idea:idea+' A loop inside another loop is called a nested loop. Each required position is visited once, with no need to save the picture first.',
-      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13?' Labels can use more than one digit for large n.':''),
+      time:'O(n²) print operations. '+work+(symbol==='col'||symbol==='row'||number===12||number===13||number===22?' Labels can use more than one digit for large n.':''),
       space:'O(1) extra space. The counters and one printed label fit in a fixed amount of space for Java int values. No full row is stored.'};
-    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
-      collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
-      url:'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
+    return {id,maximum:shape.maximum||100,spaced:!!shape.spaced,prop,limit,rows,symbol,title:(shape.title||'Pattern '+number)+' · '+theme,notes:notes[id],task:notes[id].task,level:shape.level||(number<20?'Easy':'Medium'),
+      guided:!!guide,restricted:!!guide,collection:'pattern',module:0,group:guide?'Logic Building (Patterns)':'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
+      url:guide?'https://takeuforward.org/learning/dsa/'+guide+'?tab=solution':'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
       diagram:'Printed output',methods:[method]};
   }
   return rules.map(create);
@@ -4053,6 +4280,76 @@ const PatternArt = (() => {
         <ellipse ry="41" rx="6" fill="#744767"/>`)}`;
   }
 
+  function gallery(){
+    const painting=`<rect x="-64" y="-55" width="128" height="110" rx="4" fill="#f6c568" stroke="#7e4638" stroke-width="7"/>
+      <rect x="-55" y="-46" width="110" height="92" fill="#ffe5bb"/>
+      <circle cx="-12" cy="-17" r="22" fill="#f99266"/>
+      <path d="M-55 15L-28-9L-4 7L19-20L55 21V46H-55Z" fill="#418b83"/>`;
+    return `${sky}
+      ${repeat(14,i=>at(16+i*53,0,'<path d="M0 0V226" stroke="#9ad7bc" opacity=".22" stroke-width="5"/>'))}
+      ${at(67,70,painting,.76)}${at(211,77,painting,.68)}${at(667,76,painting,.77)}
+      <rect y="176" width="720" height="104" fill="#b3704d"/>
+      <path d="M0 179H720M0 207H720M0 262H720" stroke="#8e533e" stroke-width="6"/>
+      <path d="M0 172H720" stroke="#ffe295" stroke-width="8"/>
+      <path d="M218 280L312 196H569L669 280" fill="#893c4b" stroke="#eda956" stroke-width="5"/>
+      <path d="M431-5L303 204H571L444-5" fill="#fff6c3" opacity=".21"/>
+      <path d="M355 76L437 11L517 76" stroke="#774437" stroke-width="4" fill="none"/>
+      <circle cx="437" cy="11" r="7" fill="#fbd87a"/>`;
+  }
+  const landscape=`<rect x="-107" y="-107" width="214" height="214" rx="6" fill="#b87931" stroke="#713f2d" stroke-width="5"/>
+    <rect x="-99" y="-99" width="198" height="198" fill="#ffdda1" stroke="#ffed96" stroke-width="6"/>
+    <rect x="-73" y="-73" width="146" height="146" fill="#de8778"/>
+    <circle cx="-12" cy="-11" r="26" fill="#ffec90"/>
+    <path d="M-73 11L-49-17L-9 19L44-27L73-9V73H-73Z" fill="#755377"/>
+    <path d="M-73 10H73V73H-73Z" fill="#5aabbb"/>
+    <path d="M-69 20H4M16 47H68M-42 39H-6" stroke="#9fe6d5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13 11V-19L30 11ZM8 10V-7L-4 10Z" fill="#fff5d9"/>
+    <path d="M-9 16H34L26 25H0Z" fill="#763e45"/>`;
+
+  function plaza(){
+    const fountain=`<path d="M0 35V-39M-46-5Q-40-63 0-35Q40-63 46-5" stroke="#8ceafa" stroke-width="6" fill="none"/>
+      <path d="M-48-10H48Q40 11 10 15V47H-10V15Q-45 8-48-10Z" fill="#ffe8be" stroke="#95614c" stroke-width="3"/>
+      <path d="M-60 38H60L47 61H-47Z" fill="#e6955b" stroke="#995c3d" stroke-width="3"/>`;
+    return `${sky}
+      <path d="M0 100Q203 27 440 142Q599 64 720 93V280H0Z" fill="#68b78a"/>
+      <rect y="146" width="720" height="134" fill="#efca91"/>
+      ${repeat(8,i=>at(15+i*108,145,'<path d="M0 0L-48 135" stroke="#dca96d" stroke-width="4"/>'))}
+      <path d="M0 188H720M0 231H720" stroke="#dca96d" stroke-width="4"/>
+      ${at(73,112,fountain,.89)}${at(661,114,fountain,.83)}
+      <rect x="302" y="3" width="270" height="264" rx="51" fill="#f5c582" stroke="#995742" stroke-width="5"/>
+      <rect x="312" y="12" width="250" height="245" rx="46" fill="#3697ac" stroke="#fff2c9" stroke-width="5"/>
+      ${repeat(4,i=>at(437,134,`<circle r="${32+i*28}" fill="none" stroke="#a8f4ea" stroke-width="3.5" opacity=".65" stroke-dasharray="25 9"/>`))}
+      ${repeat(4,i=>at(i%2?536:337,i>1?231:38,'<path d="M0 0L-6 14Q-7 28 3 24Q13 21 0 0" fill="#c6fbff" stroke="#328ead" stroke-width="2"/>'))}`;
+  }
+
+  function sewing(){
+    const reel=i=>`<rect x="-21" y="-33" width="42" height="65" fill="${['#e97487','#f7cb72','#659ada'][i%3]}" stroke="#63334e" stroke-width="3"/>
+      <path d="M-26-32H26M-26 32H26" stroke-linecap="round" stroke-width="10" stroke="#965732"/>
+      ${repeat(6,j=>at(0,j*8-19,'<path d="M-20 0L20-5" stroke="#fff8ec" stroke-width="2" opacity=".6"/>'))}`;
+    return `${sky}
+      ${repeat(8,i=>at(i*108,0,'<path d="M0 0V184" stroke="#ffccbf" opacity=".47" stroke-width="54"/>'))}
+      ${repeat(12,i=>at(26+i*62,88,reel(i),.9))}
+      <path d="M0 122H720" stroke="#975049" stroke-width="12"/>
+      <rect y="181" width="720" height="99" fill="#efb679"/>
+      <path d="M0 187H720M0 266H720" stroke="#b56a48" stroke-width="6"/>
+      <path d="M305 18Q439 4 564 18V246Q444 268 305 246Z" fill="#fff1cc" stroke="#9a5756" stroke-width="5"/>
+      <rect x="315" y="25" width="244" height="217" rx="9" fill="#ebd59d" stroke="#9a5756" stroke-dasharray="4 5" stroke-width="2"/>
+      ${repeat(4,i=>at(i%2?562:311,i>1?244:23,'<circle r="10" fill="#e5876d" stroke="#ad5549" stroke-width="2"/><circle cx="-3" r="2" fill="#913e49"/><circle cx="3" r="2" fill="#913e49"/>'))}`;
+  }
+
+  function observatory(){
+    return `${sky}
+      <path d="M0 0Q150 62 344 29Q500 73 720 24V89Q593 137 419 99Q184 36 0 107Z" fill="#5acaca" opacity=".20"/>
+      <path d="M0 68Q93 23 278 75Q507 125 720 48" stroke="#b7f1d1" opacity=".19" fill="none" stroke-width="10"/>
+      <path d="M588 21Q574 55 603 63A26 26 0 1 1 588 21" fill="#ffeba0"/>
+      <path d="M0 224L82 108L226 222L336 151L471 233L628 117L720 191V280H0Z" fill="#3b467e"/>
+      <path d="M50 149L82 108L129 153L94 143L82 153L72 136ZM582 151L628 117L676 158L643 143L632 157L610 140Z" fill="#7c94c8"/>
+      <rect y="203" width="720" height="77" fill="#355d94"/>
+      ${repeat(28,i=>at(32+i*97%661,214+i*47%65,'<path d="M-15 0H15" stroke="#72b0d0" opacity=".55" stroke-width="2.5" stroke-linecap="round"/>'))}
+      <path d="M0 192L175 191L315 280H0ZM720 162L645 191L541 280H720Z" fill="#242c53"/>
+      ${repeat(4,i=>at(i%2?712-i*9:i*11,202,'<path d="M-11 0L-5-23L-11-23L0-62L11-23L5-23L11 0" fill="#191d44"/>',1+i%2*.57))}`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -4246,6 +4543,42 @@ const PatternArt = (() => {
       tone:(_,n,c,r)=>['#e96893','#a487ee','#53cadd','#ff9a55','#50cb96'][(Math.min(c,2*n-c-1)+Math.min(r,2*n-r-2))%5],
       stamp:()=>`<ellipse rx="18" ry="17" fill="currentColor" stroke="#513255" stroke-width="3"/>
         ${at(0,0,star,1.22)}`
+    },
+    p21:{
+      backdrop:gallery, sky:['#246674','#68c29a'], accent:'#ffdd6d', pitch:[39,39],
+      canvas:landscape,
+      hat:`<path d="M-55-35Q-91-78-15-76Q35-94 63-58L52-35Q-4-56-55-35Z" fill="#ba3b5a"/>
+        <path d="M-23-72L-32-89" stroke="#733a34" stroke-width="8"/>
+        <path d="M-57-46Q-4-66 53-47V-34Q0-48-57-34Z" fill="#7d2952"/>`,
+      stamp:()=>`<rect x="-19" y="-19" width="38" height="38" rx="2" fill="#d39636" stroke="#995529" stroke-width="2.5"/>
+        <path d="M-15 16V-16H16" stroke="#ffe987" stroke-width="3" fill="none"/>
+        <rect x="-13" y="-13" width="26" height="26" rx="5" fill="#864455"/>
+        ${at(0,0,star,1.13)}`
+    },
+    p22:{
+      backdrop:plaza, sky:['#72d3f0','#e8fff0'], accent:'#59ddd9', capacity:[9,9], pitch:[33,33], numbered:true,
+      hat:'<path d="M-61-40L-43-72Q0-89 43-72L61-40Z" fill="#39adbb"/><path d="M-67-36Q-4-63 67-36" fill="none" stroke="#ffd99a" stroke-width="12"/><path d="M0-82V-107L11-90L34-95L21-77Z" fill="#fff5a2"/>',
+      tone:symbol=>['','#59ddd9','#f4bd4e','#ed8873','#80b5f8','#b398df'][Number(symbol)],
+      stamp:name=>`<rect x="-16" y="-16" width="32" height="32" rx="3" fill="currentColor" stroke="#4b3957" stroke-width="1.6"/>
+        <path d="M-15-15L15 15M-15 15L15-15" stroke="#fff8d3" stroke-width="1.8"/>
+        <circle r="12" fill="#fff8db" stroke="#8f6779" stroke-width="1.1"/>
+        ${at(0,0,number(name,7),1.1)}`
+    },
+    p23:{
+      backdrop:sewing, sky:['#b57695','#f1c8a6'], accent:'#d15169', pitch:[39,39], numbered:true,
+      hat:`<path d="M-61-36Q0-55 61-36" stroke="#3466a4" stroke-width="10" fill="none"/>
+        ${at(27,-56,'<path d="M0 0Q-46-38-36-2Q-31 21 0 3Q31 24 35-4Q38-36 0 0Z" fill="#ef636b"/><circle r="9" fill="#ffe0a3"/>')}`,
+      tone:symbol=>symbol==='R'?'#c9273e':'#2757b0',
+      stamp:name=>`<rect x="-19" y="-19" width="38" height="38" rx="4" fill="currentColor" stroke="#512950" stroke-width="1.5"/>
+        <rect x="-15" y="-15" width="30" height="30" rx="3" stroke="#fff4bd" stroke-width="1.6" stroke-dasharray="4 2" fill="none"/>
+        <text data-pattern="${name}" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fffaf1"/>`
+    },
+    p24:{
+      backdrop:observatory, sky:['#132345','#5e74a4'], accent:'#ffda68', pitch:[40,40], wires:true,
+      hat:`<path d="M-48-45Q0-161 41-76Q14-85 46-46Z" fill="#3b498e"/>
+        <path d="M-69-38Q0-62 69-38L55-27Q0-45-55-27Z" fill="#7460aa"/>${at(1,-65,star,1.14)}`,
+      stamp:()=>`<circle r="20" opacity=".23" fill="#ffe677"/><circle r="15" fill="#ffb248" opacity=".37"/>
+        ${at(0,0,star,1.52)}<circle class="spark" r="5" fill="#fff"/>`
     }
   };
 
@@ -4284,6 +4617,9 @@ const PatternArt = (() => {
         }
       </style>
       ${t.backdrop()}
+      ${t.canvas?part('canvas',t.canvas):''}
+      ${t.wires?repeat(rows-1,r=>repeat(2,side=>part('wire'+r+'-'+side,
+        '<path d="M0 0H100" stroke="#ffdf87" stroke-width="2.3" stroke-linecap="round"/>'))):''}
       ${t.over?part('over',t.over):''}
       ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
@@ -4333,6 +4669,20 @@ const PatternArt = (() => {
     get('row').textContent=end?height+(height===1?' row':' rows'):row==null?'n = '+n:'Row '+row;
     get('col').textContent=end?'Done':p==='newline'?'New line':col==null||p==='nextRow'?'–':'Col '+col;
     move('stripe',437,y,1,0,activeRow,dy/38);
+    if(theme.canvas) move('canvas',437,134,dx*width/200,0,true,dy*height/200);
+    if(theme.wires) {
+      // Both diagonal strings meet at a single lamp in an odd-sized grid.
+      // Connect only cells whose stars have already been printed.
+      const lit=(r,c)=>(frame.tokens?.[r]??grid[r])?.[c]==='*';
+      for(let r=0;r<rows-1;r++) {
+        for(let side=0;side<2;side++) {
+          const step=side?-1:1, c=side?width-1-r:r;
+          const visible=lit(r,c)&&lit(r+1,c+step);
+          move('wire'+r+'-'+side,centerX(c),centerY(r),visible?Math.hypot(dx,dy)/100:0,
+            Math.atan2(dy,step*dx)*180/Math.PI,visible,1);
+        }
+      }
+    }
     if(theme.over) move('over',437,centerY(0)-dy/2);
     if(theme.under) move('under',437,centerY(height-1)+dy/2,dx*width/238,0,true,1);
     move('target',x,y,scale,0,inBounds&&!printing);
@@ -4462,7 +4812,9 @@ const PatternDiagrams = (() => {
       p11:'light display in the science lab',p12:'matching towers across the river',
       p13:'carnival queue',p14:'set of bead necklaces',p15:'bookshop display',
       p16:'badge display at the school fair',p17:'choir on stage',p18:'garden sign display',
-      p19:'puppet theatre curtains',p20:'butterfly wings'
+      p19:'puppet theatre curtains',p20:'butterfly wings',
+      p21:'picture frame in the gallery',p22:'mosaic around the fountain',
+      p23:'checkerboard quilt',p24:'star pattern in the night sky'
     }[lab.id];
     const action = {
       p1:`placing a patio tile at row ${row}, column ${col}`,
@@ -4486,7 +4838,14 @@ const PatternDiagrams = (() => {
         col<n ? `asking the singer on the left to sing ${symbol}` : `repeating ${symbol} to match the singer on the left`,
       p18:`painting ${symbol} on garden sign ${col} in row ${row}`,
       p19:`placing a star on the ${col<=n?'left':'right'} curtain`,
-      p20:`adding a star spot to the butterfly’s ${col<=n?'left':'right'} wing`
+      p20:`adding a star spot to the butterfly’s ${col<=n?'left':'right'} wing`,
+      p21:n===1 ? 'making the whole picture frame with one star' :
+        `placing a star on the ${row===1?'top':row===n?'bottom':col===1?'left':'right'} edge of the picture frame`,
+      p22:symbol==='1' ? 'placing tile 1 at the centre of the fountain mosaic' :
+        `placing a tile marked ${symbol} in ring ${symbol} around the fountain`,
+      p23:`sewing a ${symbol==='R'?'red patch (R)':'blue patch (B)'} into row ${row}, column ${col}`,
+      p24:row===col && row+col===n+1 ? 'lighting one star where both diagonals meet' :
+        `lighting a star on the diagonal from the ${row===col?'top left':'top right'} corner`
     };
     const gap = {
       p7:'leaving a space to centre the gold blocks',
@@ -4495,7 +4854,9 @@ const PatternDiagrams = (() => {
       p12:'leaving a space for the river between the towers',
       p17:'leaving a space so the choir stays centred',
       p19:'leaving a space for the puppet stage between the curtains',
-      p20:'leaving a space between the butterfly wings'
+      p20:'leaving a space between the butterfly wings',
+      p21:'leaving a space for the picture inside the frame',
+      p24:'leaving a space where neither diagonal passes'
     }[lab.id] || 'leaving one empty space';
     const first = {
       p11:`starting at the first light in row ${row}`,
@@ -4507,7 +4868,11 @@ const PatternDiagrams = (() => {
       p17:'starting at the left edge of the choir stage',
       p18:`picking the first blank sign in garden row ${row}`,
       p19:'starting at the outer edge of the left curtain',
-      p20:'starting at the outer edge of the left wing'
+      p20:'starting at the outer edge of the left wing',
+      p21:'starting at the left edge of the picture frame',
+      p22:'starting at the outer ring on the left of the mosaic',
+      p23:`picking the first patch for row ${row} of the quilt`,
+      p24:'starting at the left edge of the night sky'
     }[lab.id] || `starting row ${row} at its first position`;
     const check = {
       p11:`checking whether row ${row} has a light at position ${col}`,
@@ -4519,7 +4884,11 @@ const PatternDiagrams = (() => {
       p17:`checking whether position ${col} is at or before the last singer`,
       p18:`checking whether garden row ${row} has a sign at position ${col}`,
       p19:`checking whether position ${col} is still on the puppet stage`,
-      p20:`checking whether position ${col} is within the butterfly’s wingspan`
+      p20:`checking whether position ${col} is within the butterfly’s wingspan`,
+      p21:`checking whether position ${col} is at or before the right edge of the frame`,
+      p22:`checking whether column ${col} fits across the fountain mosaic`,
+      p23:`checking whether quilt row ${row} has room for patch ${col}`,
+      p24:`checking whether column ${col} fits in the square of sky`
     }[lab.id] || `checking whether position ${col} fits in row ${row}`;
     const moving = row>height ? 'moving past the last row' : {
       p6:'moving to a shorter stretch of track',
@@ -4539,7 +4908,12 @@ const PatternDiagrams = (() => {
       p19:row===n+1 ? 'repeating the row with one star on each curtain' :
         row<=n ? 'opening the curtains one space on each side' : 'closing the curtains one space on each side',
       p20:row===n ? 'reaching the widest row where the two wings meet' :
-        row<n ? 'adding one more spot to each wing in the next row' : 'starting a row with one fewer spot on each wing'
+        row<n ? 'adding one more spot to each wing in the next row' : 'starting a row with one fewer spot on each wing',
+      p21:row===n ? 'moving to the bottom edge of the frame' : 'moving down one row along the sides of the frame',
+      p22:row===n ? 'reaching the row through the centre of the fountain' :
+        row<n ? 'moving one row closer to the fountain' : 'moving one row farther from the fountain',
+      p23:'starting the next row with the opposite colour',
+      p24:2*row===n+1 ? 'reaching the row where the two diagonals meet' : 'moving one row down the night sky'
     }[lab.id] || `moving the row counter to ${row}`;
     const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
     const steps = {
@@ -6957,7 +7331,7 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
+    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));

@@ -1009,6 +1009,206 @@ const PatternNotes = {
       ['the count from the nearer wing tip', 'Math.min(col, 2 * n - col + 1)'],
       ['the one strip where the wings meet', 'row == n']
     ]
+  },
+  p21: {
+    task: 'Print a hollow square of side n. Put a star on every edge and a space in every inside position. Keep all n rows exactly n characters wide.',
+    intro: 'Kit is framing a picture for the gallery. The top and bottom strips are solid. In the middle rows, the frame touches only the first and last positions.',
+    analogy: 'Slide your finger across a framed picture. At the top you touch the frame all the way across. Halfway down you touch the frame, cross the picture and touch the frame again.',
+    think: [
+      'Draw n rows with n positions in each. Number both rows and columns from 1.',
+      'A position touches the top if row equals 1 and the bottom if row equals n.',
+      'It touches the left edge if col equals 1 and the right edge if col equals n.',
+      'If any edge test passes, print one star. Otherwise print one space to keep the middle open.',
+      'End each row after column n. Try n = 3 to see the first square with a hole.'
+    ],
+    patterns: [
+      'Words like “border”, “outline” and “hollow” suggest testing whether a position touches an edge.',
+      'When several edges can meet at a position, combine the tests before printing one symbol.'
+    ],
+    mistakes: [
+      'Skipping an inside position pulls the right edge to the left. Print a space for each missing tile.',
+      'Printing once for every matching edge doubles the corners. Make one choice per position.'
+    ],
+    words: [
+      ['Border', 'The outside rows and columns of the square.'],
+      ['Interior', 'Positions that touch none of the four edges.'],
+      ['Equality test', 'Java uses == to ask if two values are equal.'],
+      ['Logical OR', 'The Java symbol || joins tests. One true test is enough for the whole choice to be true.'],
+      ['Conditional operator', 'In test ? first : second, Java picks the first value for true and the second for false. Here it chooses a star or a space.']
+    ],
+    exam: 'Visit all n × n positions with two loops. A position is on the border if its row or column is 1 or n. Print one star for a border position and one space for an interior position. End the line after every n characters.',
+    viva: [
+      ['Why is a square of side 2 completely filled?', 'Every position belongs to the first or last row. A hole needs at least three rows and three columns.'],
+      ['How many stars make a frame of side 4?', 'The top and bottom have four each. The middle two rows have two each, giving 4 + 2 + 2 + 4 = 12.']
+    ],
+    quiz: [
+      ['For n = 5, what goes at row 3, column 5?', ['A space', 'A star', 'A line break only'], 1, 'Column 5 is the right edge. Just one matching edge is enough.'],
+      ['How many stars should appear when n = 1?', ['4', '0', '1'], 2, 'All four edges meet at the same position. Kit prints once for that position.'],
+      ['For n = 4, how many spaces are on row 2?', ['2', '3', '4'], 0, 'The first and last columns are stars. Columns 2 and 3 are spaces.']
+    ],
+    pseudo: [
+      'Read n and begin at row 1.',
+      'Finish if row exceeds n.',
+      'Start col at 1 on the left.',
+      'While col is at most n, print a star if row or col is 1 or n. Otherwise print a space. Increase col by 1.',
+      'End the line, increase row by 1 and repeat the height check.'
+    ],
+    bridge: [
+      ['the top and bottom strips', 'row == 1 || row == n'],
+      ['the two side strips', 'col == 1 || col == n'],
+      ['joining the four edge tests', '||, meaning any one test can pass'],
+      ['a gap for the picture', "' ', one space"]
+    ]
+  },
+  p22: {
+    task: 'Print a square of numbers with 2 × n − 1 rows and columns. Put 1 in the centre and increase the number by one on each square ring out to n. Separate neighbouring numbers with one space.',
+    intro: 'Kit lays a mosaic around a fountain. The centre tile says 1. Its eight neighbours form a square ring of 2s. Every new ring makes the square one tile wider on each side.',
+    analogy: 'Imagine a square frame that grows around the fountain. A tile two steps up and one step right fits inside the same frame as a tile two steps up and two steps right. Both need a frame reaching two steps out.',
+    think: [
+      'Place the fountain at row n, column n. With n − 1 positions on either side, the side length is 2 × n − 1.',
+      'Find the vertical distance by subtracting row from n and ignoring the sign. Do the same for col to get the horizontal distance.',
+      'A square ring must reach far enough in both directions. The larger distance tells you how far out the ring is.',
+      'Add 1 to that distance. The centre has distances 0 and 0, so its number is 1.',
+      'Print each number with one space before it except in column 1. End the line after 2 × n − 1 numbers.'
+    ],
+    patterns: [
+      'If every square shares the same centre, measure how far each position is from that centre.',
+      'If corners and side tiles on one ring have equal values, use the larger of the two distances.'
+    ],
+    mistakes: [
+      'Adding distances makes corners too large. A diagonal neighbour has distances 1 and 1 and belongs to ring 2. Adding and then increasing by 1 would give 3.',
+      'Using n as the side length leaves no room for both halves. Count the centre once and add n − 1 tiles on each side.'
+    ],
+    words: [
+      ['Concentric squares', 'Squares of different sizes that share a centre.'],
+      ['Ring', 'One square layer of tiles around the centre.'],
+      ['Math.abs', 'Java gives the distance of a number from zero. Both −3 and 3 give 3.'],
+      ['Math.max', 'A Java method that selects the larger of two values. If they match, it returns that value.'],
+      ['Separator', 'The space between two tile numbers. In col == 1 ? "" : " ", Java chooses empty text for the first column and one space for later columns.']
+    ],
+    exam: 'Use a square of side 2 × n − 1 with centre (n, n). Find the absolute differences between each position and the centre along the two directions. Print 1 plus the larger difference. This labels the centre 1 and the outer ring n. Separate values by spaces and end each row with a line break.',
+    viva: [
+      ['Why does the outside ring always contain n?', 'At least one distance there is n − 1. The other cannot be larger, so adding 1 gives n.'],
+      ['How does the pattern look for n = 1?', 'The side length is 1. The only tile is the fountain tile labelled 1.']
+    ],
+    quiz: [
+      ['For n = 3, how many numbers are in each row?', ['5', '3', '6'], 0, 'There are two tiles to the left, one centre tile and two to the right.'],
+      ['For n = 4, what number goes at row 2, column 5?', ['2', '3', '4'], 1, 'The distances from (4, 4) are 2 and 1. The larger is 2. Add 1 to get 3.'],
+      ['Which operation gives the distance to the correct square ring?', ['Add both distances', 'Take the smaller distance', 'Take the larger distance'], 2, 'A square reaches just as far sideways as it does upwards. Use the larger distance to cover both directions.']
+    ],
+    pseudo: [
+      'Read n and work out the side length 2 × n − 1.',
+      'Start row at 1 and stop if it exceeds the side length.',
+      'Visit every column from 1 through the side length.',
+      'At each tile, find both distances from the centre. Print a space if col exceeds 1, then print 1 plus the larger distance.',
+      'End the line, increase row by 1 and check the height again.'
+    ],
+    bridge: [
+      ['the fountain position', 'row and col both equal n'],
+      ['vertical steps to the fountain', 'Math.abs(n - row)'],
+      ['horizontal steps to the fountain', 'Math.abs(n - col)'],
+      ['the tile number', '1 + Math.max(Math.abs(n - row), Math.abs(n - col))']
+    ]
+  },
+  p23: {
+    task: 'Make an n by n checkerboard using R for red and B for blue. Start with R in the top-left corner. Change colour at each step across or down. Write the letters together.',
+    intro: 'This original quilt exercise gives you three questions for reading a pattern. How many rows do you see? How many places are in each row? Which rule picks the symbol at one place?',
+    analogy: 'Kit sews a red patch into the top-left corner. The patch on its right is blue. The patch below it is blue too. Move right and then down, and the two colour changes bring you back to red.',
+    think: [
+      'Count the rows. The quilt is n patches tall, so row goes from 1 through n.',
+      'Count the places across. Every row is n patches wide, so col goes from 1 through n each time.',
+      'Find the colour rule. At the top left, row + col is 2, an even number. Give every even sum an R.',
+      'A move right or down adds 1 to the sum and makes an even sum odd or an odd sum even. Give odd sums a B.',
+      'Print one letter per patch. End each line after n letters. Check n = 2 by reading RB above BR.'
+    ],
+    patterns: [
+      'Equal row lengths suggest fixed loop limits. Work out the symbol only after you know the shape.',
+      'When horizontal and vertical neighbours always differ, test whether the sum of the two positions is even.'
+    ],
+    mistakes: [
+      'Counting only columns repeats the first row. Include row in the colour rule so the next row starts with the other colour.',
+      'An extra space between patches changes the printed width. Print exactly one letter for each position.'
+    ],
+    words: [
+      ['Checkerboard', 'A grid of two colours where neighbours across an edge always differ.'],
+      ['Symbol', 'The character printed at a position. R and B are the two symbols here.'],
+      ['Parity', 'Whether a whole number is even or odd. An even number divides by 2 with no remainder.'],
+      ['Remainder test', 'In Java, (row + col) % 2 == 0 asks if the sum divides into pairs with nothing left.'],
+      ['Conditional operator', 'The expression test ? first : second chooses the first value for true and the second for false. The choices here are R and B.']
+    ],
+    exam: 'First identify the number of rows, the width of each row and the rule for a symbol. For a square checkerboard, run both counters from 1 through n. Print R when row + col is even and B when it is odd. Each horizontal or vertical move changes the sum by one, so neighbouring patches alternate.',
+    viva: [
+      ['Why do two patches touching only at a corner have the same colour?', 'A diagonal move changes the sum by 2, 0 or −2. Each change keeps the sum even or keeps it odd.'],
+      ['How could you start the quilt with blue?', 'Keep the same rows and columns. Swap the two letter choices so an even sum gives B.']
+    ],
+    quiz: [
+      ['What is the width of row 2 when n = 5?', ['2', '4', '5'], 2, 'Every line has the same five positions. Only the starting colour changes.'],
+      ['Which patch goes at row 3, column 2?', ['B', 'R', 'A space'], 0, 'The sum is 5, which leaves 1 after division by 2. An odd sum gives B.'],
+      ['If the first row is RBR, what is the second?', ['RBR', 'BRB', 'BBB'], 1, 'The patch below each R is B and the patch below B is R.']
+    ],
+    pseudo: [
+      'Read the side length n and start row at 1.',
+      'Stop when row exceeds n.',
+      'Start the new strip at col = 1.',
+      'While col is at most n, print R for an even sum of row and col or B for an odd sum. Add 1 to col.',
+      'End the strip, increase row by 1 and repeat the row test.'
+    ],
+    bridge: [
+      ['the side length of the quilt', 'n'],
+      ['the patch position', 'row and col'],
+      ['checking for a red patch', '(row + col) % 2 == 0'],
+      ['choosing the patch colour', "(row + col) % 2 == 0 ? 'R' : 'B'"]
+    ]
+  },
+  p24: {
+    task: 'Draw an X on an n by n grid. Print a star on either diagonal and a space everywhere else. If both diagonals meet at one position, print just one star there.',
+    intro: 'In this original night-sky exercise, Kit lights two lines of stars from corner to corner. The trick is to find both lines using positions, then decide once whether to light each place.',
+    analogy: 'Imagine two strings of lights stretched across a square window. One starts at each top corner. Follow both down one row at a time. With five places across, they share the middle light. With four, they cross between lights.',
+    think: [
+      'Draw n rows with n positions per row. Keep the spaces so every star stays in its column.',
+      'Trace the line from the top left. From (1, 1), move down one and right one at each step. The row and column numbers always match.',
+      'Trace the line from the top right. It starts at (1, n). As row increases by 1, col decreases by 1, so their sum stays n + 1.',
+      'Join the two tests with OR. If either passes, print one star. If neither passes, print one space.',
+      'End the line after column n. Try n = 3 and n = 4 to see a shared centre and a crossing between positions.'
+    ],
+    patterns: [
+      'A diagonal running down and right has equal row and column numbers when it begins at the top left.',
+      'For its mirror, look for a fixed sum. Test the two top corners and the middle before drawing the whole shape.'
+    ],
+    mistakes: [
+      'Testing row + col == n shifts the second diagonal left. The top-right corner is (1, n), so the sum must be n + 1.',
+      'Two separate print instructions can light the shared centre twice. Combine the tests, then print one symbol for the position.'
+    ],
+    words: [
+      ['Diagonal', 'A line that joins opposite corners of a square.'],
+      ['Symmetry', 'Matching positions on opposite sides. Reflecting the first diagonal across the vertical middle gives the other.'],
+      ['Overlap', 'A position on both lines. This happens once when n is odd.'],
+      ['Logical OR', 'Java uses || to combine tests. The result is true when either test passes, including when both pass.'],
+      ['Conditional operator', 'In test ? first : second, a true test chooses the first value. A false test chooses the second. Here that means a star or a blank space.']
+    ],
+    exam: 'Visit every position of the n by n grid. The first diagonal satisfies row = col. The other satisfies row + col = n + 1. Combine the tests with logical OR and print one star if either holds, or a space otherwise. An odd-sized grid has one shared centre, which is printed once.',
+    viva: [
+      ['How many stars are there in a five-by-five sky?', 'Each diagonal has five stars. The centre belongs to both, so count it once. That gives 5 + 5 − 1 = 9 stars.'],
+      ['Why is there no shared star for even n?', 'A shared star would need twice its row number to equal n + 1. For even n, that sum is odd, so no whole row number works.']
+    ],
+    quiz: [
+      ['For n = 5, which columns light up in row 2?', ['1 and 5', '2 and 4', '2 and 3'], 1, 'Column 2 matches the row. Column 4 makes the sum 6, which is n + 1.'],
+      ['How many stars appear in the middle row of a three-by-three sky?', ['3', '2', '1'], 2, 'Both tests pass at (2, 2). One position gets one star.'],
+      ['Which test finds the diagonal from the top right?', ['row + col == n + 1', 'row == col', 'row + col == n'], 0, 'The top-right position has row 1 and column n. Moving down and left keeps their sum at n + 1.']
+    ],
+    pseudo: [
+      'Read n and start on row 1.',
+      'Stop if row exceeds n.',
+      'Begin the current line at col = 1.',
+      'Visit each column through n. Print a star if row equals col or their sum equals n + 1. Otherwise print one space.',
+      'End the line, add 1 to row and check for another line.'
+    ],
+    bridge: [
+      ['the line from the top left', 'row == col'],
+      ['the line from the top right', 'row + col == n + 1'],
+      ['one choice for both strings of lights', 'row == col || row + col == n + 1'],
+      ['a dark place in the sky', "' ', one space"]
+    ]
   }
 };
 if(typeof module!=='undefined')module.exports=PatternNotes;

@@ -26,12 +26,20 @@ const expected={
   p17:n=>seq(n).map(i=>' '.repeat(n-i)+letters.slice(0,i)+letters.slice(0,i-1).split('').reverse().join('')),
   p18:n=>seq(n).map(i=>letters.slice(n-i,n).split('').join(' ')),
   p19:n=>[...seq(n).reverse(),...seq(n)].map(i=>'*'.repeat(i)+' '.repeat(2*(n-i))+'*'.repeat(i)),
-  p20:n=>[...seq(n),...seq(n-1).reverse()].map(i=>'*'.repeat(i)+' '.repeat(2*(n-i))+'*'.repeat(i))
+  p20:n=>[...seq(n),...seq(n-1).reverse()].map(i=>'*'.repeat(i)+' '.repeat(2*(n-i))+'*'.repeat(i)),
+  p21:n=>seq(n).map(i=>i===1||i===n?'*'.repeat(n):'*'+' '.repeat(n-2)+'*'),
+  p22:n=>seq(2*n-1).map(i=>seq(2*n-1).map(j=>n-Math.min(i-1,j-1,2*n-1-i,2*n-1-j)).join(' ')),
+  p23:n=>seq(n).map(i=>(i%2?'RB':'BR').repeat(n).slice(0,n)),
+  p24:n=>seq(n).map(i=>{const row=Array(n).fill(' ');row[i-1]=row[n-i]='*';return row.join('')})
 };
 test('pattern lessons link to the source and explain every output example',()=>{
   assert.deepEqual(patterns.map(l=>l.id),Object.keys(expected));
   for(const lab of patterns){
-    assert.ok(lab.url.startsWith('https://takeuforward.org/practice/dsa/pattern-')&&lab.task);
+    assert.ok(lab.task);
+    if(['p23','p24'].includes(lab.id)){
+      assert.ok(lab.restricted&&lab.guided);
+      assert.equal(lab.url,'https://takeuforward.org/learning/dsa/'+(lab.id==='p23'?'easy-and-medium':'hard')+'?tab=solution');
+    }else assert.equal(lab.url,'https://takeuforward.org/practice/dsa/pattern-'+lab.id.slice(1));
     assert.ok(lab.examples.length>=3);
     for(const ex of lab.examples)assert.equal(ex.output,expected[lab.id](ex.values.n).join('\n'));
     for(const k of ['think','patterns','mistakes','words','exam','viva','quiz','pseudo','bridge'])assert.ok(lab.notes[k].length);
@@ -75,7 +83,7 @@ test('Java prints the right output through n = 100 and every small trace matches
         want.push((f.phase==='print'?f.write??f.symbol:'')+(f.phase==='newline'?'\n':'')+marker.trimEnd());
       }
       assert.equal(printed,expected[lab.id](n).join('\n')+'\n');
-      assert.equal(frames.at(-1).result,printed.trimEnd());
+      assert.equal(frames.at(-1).result,printed.slice(0,-1));
     }
   }
   fs.mkdirSync('.tools',{recursive:true});

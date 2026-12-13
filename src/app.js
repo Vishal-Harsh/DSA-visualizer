@@ -234,7 +234,7 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
+    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));

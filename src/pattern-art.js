@@ -297,6 +297,76 @@ const PatternArt = (() => {
         <ellipse ry="41" rx="6" fill="#744767"/>`)}`;
   }
 
+  function gallery(){
+    const painting=`<rect x="-64" y="-55" width="128" height="110" rx="4" fill="#f6c568" stroke="#7e4638" stroke-width="7"/>
+      <rect x="-55" y="-46" width="110" height="92" fill="#ffe5bb"/>
+      <circle cx="-12" cy="-17" r="22" fill="#f99266"/>
+      <path d="M-55 15L-28-9L-4 7L19-20L55 21V46H-55Z" fill="#418b83"/>`;
+    return `${sky}
+      ${repeat(14,i=>at(16+i*53,0,'<path d="M0 0V226" stroke="#9ad7bc" opacity=".22" stroke-width="5"/>'))}
+      ${at(67,70,painting,.76)}${at(211,77,painting,.68)}${at(667,76,painting,.77)}
+      <rect y="176" width="720" height="104" fill="#b3704d"/>
+      <path d="M0 179H720M0 207H720M0 262H720" stroke="#8e533e" stroke-width="6"/>
+      <path d="M0 172H720" stroke="#ffe295" stroke-width="8"/>
+      <path d="M218 280L312 196H569L669 280" fill="#893c4b" stroke="#eda956" stroke-width="5"/>
+      <path d="M431-5L303 204H571L444-5" fill="#fff6c3" opacity=".21"/>
+      <path d="M355 76L437 11L517 76" stroke="#774437" stroke-width="4" fill="none"/>
+      <circle cx="437" cy="11" r="7" fill="#fbd87a"/>`;
+  }
+  const landscape=`<rect x="-107" y="-107" width="214" height="214" rx="6" fill="#b87931" stroke="#713f2d" stroke-width="5"/>
+    <rect x="-99" y="-99" width="198" height="198" fill="#ffdda1" stroke="#ffed96" stroke-width="6"/>
+    <rect x="-73" y="-73" width="146" height="146" fill="#de8778"/>
+    <circle cx="-12" cy="-11" r="26" fill="#ffec90"/>
+    <path d="M-73 11L-49-17L-9 19L44-27L73-9V73H-73Z" fill="#755377"/>
+    <path d="M-73 10H73V73H-73Z" fill="#5aabbb"/>
+    <path d="M-69 20H4M16 47H68M-42 39H-6" stroke="#9fe6d5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13 11V-19L30 11ZM8 10V-7L-4 10Z" fill="#fff5d9"/>
+    <path d="M-9 16H34L26 25H0Z" fill="#763e45"/>`;
+
+  function plaza(){
+    const fountain=`<path d="M0 35V-39M-46-5Q-40-63 0-35Q40-63 46-5" stroke="#8ceafa" stroke-width="6" fill="none"/>
+      <path d="M-48-10H48Q40 11 10 15V47H-10V15Q-45 8-48-10Z" fill="#ffe8be" stroke="#95614c" stroke-width="3"/>
+      <path d="M-60 38H60L47 61H-47Z" fill="#e6955b" stroke="#995c3d" stroke-width="3"/>`;
+    return `${sky}
+      <path d="M0 100Q203 27 440 142Q599 64 720 93V280H0Z" fill="#68b78a"/>
+      <rect y="146" width="720" height="134" fill="#efca91"/>
+      ${repeat(8,i=>at(15+i*108,145,'<path d="M0 0L-48 135" stroke="#dca96d" stroke-width="4"/>'))}
+      <path d="M0 188H720M0 231H720" stroke="#dca96d" stroke-width="4"/>
+      ${at(73,112,fountain,.89)}${at(661,114,fountain,.83)}
+      <rect x="302" y="3" width="270" height="264" rx="51" fill="#f5c582" stroke="#995742" stroke-width="5"/>
+      <rect x="312" y="12" width="250" height="245" rx="46" fill="#3697ac" stroke="#fff2c9" stroke-width="5"/>
+      ${repeat(4,i=>at(437,134,`<circle r="${32+i*28}" fill="none" stroke="#a8f4ea" stroke-width="3.5" opacity=".65" stroke-dasharray="25 9"/>`))}
+      ${repeat(4,i=>at(i%2?536:337,i>1?231:38,'<path d="M0 0L-6 14Q-7 28 3 24Q13 21 0 0" fill="#c6fbff" stroke="#328ead" stroke-width="2"/>'))}`;
+  }
+
+  function sewing(){
+    const reel=i=>`<rect x="-21" y="-33" width="42" height="65" fill="${['#e97487','#f7cb72','#659ada'][i%3]}" stroke="#63334e" stroke-width="3"/>
+      <path d="M-26-32H26M-26 32H26" stroke-linecap="round" stroke-width="10" stroke="#965732"/>
+      ${repeat(6,j=>at(0,j*8-19,'<path d="M-20 0L20-5" stroke="#fff8ec" stroke-width="2" opacity=".6"/>'))}`;
+    return `${sky}
+      ${repeat(8,i=>at(i*108,0,'<path d="M0 0V184" stroke="#ffccbf" opacity=".47" stroke-width="54"/>'))}
+      ${repeat(12,i=>at(26+i*62,88,reel(i),.9))}
+      <path d="M0 122H720" stroke="#975049" stroke-width="12"/>
+      <rect y="181" width="720" height="99" fill="#efb679"/>
+      <path d="M0 187H720M0 266H720" stroke="#b56a48" stroke-width="6"/>
+      <path d="M305 18Q439 4 564 18V246Q444 268 305 246Z" fill="#fff1cc" stroke="#9a5756" stroke-width="5"/>
+      <rect x="315" y="25" width="244" height="217" rx="9" fill="#ebd59d" stroke="#9a5756" stroke-dasharray="4 5" stroke-width="2"/>
+      ${repeat(4,i=>at(i%2?562:311,i>1?244:23,'<circle r="10" fill="#e5876d" stroke="#ad5549" stroke-width="2"/><circle cx="-3" r="2" fill="#913e49"/><circle cx="3" r="2" fill="#913e49"/>'))}`;
+  }
+
+  function observatory(){
+    return `${sky}
+      <path d="M0 0Q150 62 344 29Q500 73 720 24V89Q593 137 419 99Q184 36 0 107Z" fill="#5acaca" opacity=".20"/>
+      <path d="M0 68Q93 23 278 75Q507 125 720 48" stroke="#b7f1d1" opacity=".19" fill="none" stroke-width="10"/>
+      <path d="M588 21Q574 55 603 63A26 26 0 1 1 588 21" fill="#ffeba0"/>
+      <path d="M0 224L82 108L226 222L336 151L471 233L628 117L720 191V280H0Z" fill="#3b467e"/>
+      <path d="M50 149L82 108L129 153L94 143L82 153L72 136ZM582 151L628 117L676 158L643 143L632 157L610 140Z" fill="#7c94c8"/>
+      <rect y="203" width="720" height="77" fill="#355d94"/>
+      ${repeat(28,i=>at(32+i*97%661,214+i*47%65,'<path d="M-15 0H15" stroke="#72b0d0" opacity=".55" stroke-width="2.5" stroke-linecap="round"/>'))}
+      <path d="M0 192L175 191L315 280H0ZM720 162L645 191L541 280H720Z" fill="#242c53"/>
+      ${repeat(4,i=>at(i%2?712-i*9:i*11,202,'<path d="M-11 0L-5-23L-11-23L0-62L11-23L5-23L11 0" fill="#191d44"/>',1+i%2*.57))}`;
+  }
+
   // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
   // text node keyed by the cell name. Only the actual printed symbol goes on it.
   const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
@@ -490,6 +560,42 @@ const PatternArt = (() => {
       tone:(_,n,c,r)=>['#e96893','#a487ee','#53cadd','#ff9a55','#50cb96'][(Math.min(c,2*n-c-1)+Math.min(r,2*n-r-2))%5],
       stamp:()=>`<ellipse rx="18" ry="17" fill="currentColor" stroke="#513255" stroke-width="3"/>
         ${at(0,0,star,1.22)}`
+    },
+    p21:{
+      backdrop:gallery, sky:['#246674','#68c29a'], accent:'#ffdd6d', pitch:[39,39],
+      canvas:landscape,
+      hat:`<path d="M-55-35Q-91-78-15-76Q35-94 63-58L52-35Q-4-56-55-35Z" fill="#ba3b5a"/>
+        <path d="M-23-72L-32-89" stroke="#733a34" stroke-width="8"/>
+        <path d="M-57-46Q-4-66 53-47V-34Q0-48-57-34Z" fill="#7d2952"/>`,
+      stamp:()=>`<rect x="-19" y="-19" width="38" height="38" rx="2" fill="#d39636" stroke="#995529" stroke-width="2.5"/>
+        <path d="M-15 16V-16H16" stroke="#ffe987" stroke-width="3" fill="none"/>
+        <rect x="-13" y="-13" width="26" height="26" rx="5" fill="#864455"/>
+        ${at(0,0,star,1.13)}`
+    },
+    p22:{
+      backdrop:plaza, sky:['#72d3f0','#e8fff0'], accent:'#59ddd9', capacity:[9,9], pitch:[33,33], numbered:true,
+      hat:'<path d="M-61-40L-43-72Q0-89 43-72L61-40Z" fill="#39adbb"/><path d="M-67-36Q-4-63 67-36" fill="none" stroke="#ffd99a" stroke-width="12"/><path d="M0-82V-107L11-90L34-95L21-77Z" fill="#fff5a2"/>',
+      tone:symbol=>['','#59ddd9','#f4bd4e','#ed8873','#80b5f8','#b398df'][Number(symbol)],
+      stamp:name=>`<rect x="-16" y="-16" width="32" height="32" rx="3" fill="currentColor" stroke="#4b3957" stroke-width="1.6"/>
+        <path d="M-15-15L15 15M-15 15L15-15" stroke="#fff8d3" stroke-width="1.8"/>
+        <circle r="12" fill="#fff8db" stroke="#8f6779" stroke-width="1.1"/>
+        ${at(0,0,number(name,7),1.1)}`
+    },
+    p23:{
+      backdrop:sewing, sky:['#b57695','#f1c8a6'], accent:'#d15169', pitch:[39,39], numbered:true,
+      hat:`<path d="M-61-36Q0-55 61-36" stroke="#3466a4" stroke-width="10" fill="none"/>
+        ${at(27,-56,'<path d="M0 0Q-46-38-36-2Q-31 21 0 3Q31 24 35-4Q38-36 0 0Z" fill="#ef636b"/><circle r="9" fill="#ffe0a3"/>')}`,
+      tone:symbol=>symbol==='R'?'#c9273e':'#2757b0',
+      stamp:name=>`<rect x="-19" y="-19" width="38" height="38" rx="4" fill="currentColor" stroke="#512950" stroke-width="1.5"/>
+        <rect x="-15" y="-15" width="30" height="30" rx="3" stroke="#fff4bd" stroke-width="1.6" stroke-dasharray="4 2" fill="none"/>
+        <text data-pattern="${name}" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fffaf1"/>`
+    },
+    p24:{
+      backdrop:observatory, sky:['#132345','#5e74a4'], accent:'#ffda68', pitch:[40,40], wires:true,
+      hat:`<path d="M-48-45Q0-161 41-76Q14-85 46-46Z" fill="#3b498e"/>
+        <path d="M-69-38Q0-62 69-38L55-27Q0-45-55-27Z" fill="#7460aa"/>${at(1,-65,star,1.14)}`,
+      stamp:()=>`<circle r="20" opacity=".23" fill="#ffe677"/><circle r="15" fill="#ffb248" opacity=".37"/>
+        ${at(0,0,star,1.52)}<circle class="spark" r="5" fill="#fff"/>`
     }
   };
 
@@ -528,6 +634,9 @@ const PatternArt = (() => {
         }
       </style>
       ${t.backdrop()}
+      ${t.canvas?part('canvas',t.canvas):''}
+      ${t.wires?repeat(rows-1,r=>repeat(2,side=>part('wire'+r+'-'+side,
+        '<path d="M0 0H100" stroke="#ffdf87" stroke-width="2.3" stroke-linecap="round"/>'))):''}
       ${t.over?part('over',t.over):''}
       ${t.under?part('under',t.under):''}
       ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
@@ -577,6 +686,20 @@ const PatternArt = (() => {
     get('row').textContent=end?height+(height===1?' row':' rows'):row==null?'n = '+n:'Row '+row;
     get('col').textContent=end?'Done':p==='newline'?'New line':col==null||p==='nextRow'?'–':'Col '+col;
     move('stripe',437,y,1,0,activeRow,dy/38);
+    if(theme.canvas) move('canvas',437,134,dx*width/200,0,true,dy*height/200);
+    if(theme.wires) {
+      // Both diagonal strings meet at a single lamp in an odd-sized grid.
+      // Connect only cells whose stars have already been printed.
+      const lit=(r,c)=>(frame.tokens?.[r]??grid[r])?.[c]==='*';
+      for(let r=0;r<rows-1;r++) {
+        for(let side=0;side<2;side++) {
+          const step=side?-1:1, c=side?width-1-r:r;
+          const visible=lit(r,c)&&lit(r+1,c+step);
+          move('wire'+r+'-'+side,centerX(c),centerY(r),visible?Math.hypot(dx,dy)/100:0,
+            Math.atan2(dy,step*dx)*180/Math.PI,visible,1);
+        }
+      }
+    }
     if(theme.over) move('over',437,centerY(0)-dy/2);
     if(theme.under) move('under',437,centerY(height-1)+dy/2,dx*width/238,0,true,1);
     move('target',x,y,scale,0,inBounds&&!printing);
