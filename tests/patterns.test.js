@@ -1,0 +1,78 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const patterns=require('../src/patterns.js');
+const seq=n=>Array.from({length:n},(_,i)=>i+1);
+const expected={
+  p1:n=>seq(n).map(()=>'*'.repeat(n)),
+  p2:n=>seq(n).map(i=>'*'.repeat(i)),
+  p3:n=>seq(n).map(i=>seq(i).join('')),
+  p4:n=>seq(n).map(i=>String(i).repeat(i)),
+  p5:n=>seq(n).reverse().map(i=>'*'.repeat(i))
+};
+test('pattern lessons link to the source and explain every output example',()=>{
+  assert.deepEqual(patterns.map(l=>l.id),Object.keys(expected));
+  for(const lab of patterns){
+    assert.ok(lab.url.startsWith('https://takeuforward.org/practice/dsa/pattern-')&&lab.task);
+    assert.ok(lab.examples.length>=3);
+    for(const ex of lab.examples)assert.equal(ex.output,expected[lab.id](ex.values.n).join('\n'));
+    for(const k of ['think','patterns','mistakes','words','exam','viva','quiz','pseudo','bridge'])assert.ok(lab.notes[k].length);
+    assert.equal(lab.notes.quiz.length,3);
+    for(const [q,options,answer,why] of lab.notes.quiz)assert.ok(q&&options[answer]&&why&&new Set(options).size===3);
+  }
+});
+test('Java prints the right output through n = 100 and every small trace matches Java after every instruction',()=>{
+  const programs=[],calls=[],want=[];
+  for(const lab of patterns){
+    const m=lab.methods[0],name=m.lines[0].code.split(' ')[1];
+    assert.ok(m.lines.every(l=>l.why&&l.code));
+    programs.push(m.lines.map(l=>l.code).join('\n'));
+    const observed=m.lines.map(({code},i)=>{
+      const line=i+1;
+      const event='Runner.event('+line+',n,'+(line>2?'row':'null')+','+(line>=5&&line<=11?'col':'null')+')';
+      if(line===1)return code.replace(name,'Inspect'+name);
+      if([4,6].includes(line))return code.replace('(', '('+event+' && (').replace(/\) \{$/, ')) {');
+      if(line===13)return event+'; '+code;
+      if([9,12,14].includes(line))return code;
+      return code.split('//')[0]+' '+event+';';
+    }).join('\n');
+    programs.push(observed);
+    for(const n of [1,2,3,4,5,10,100]){
+      calls.push('new '+name+'().pattern('+n+');');
+      want.push(...expected[lab.id](n));
+      if(n>5)continue;
+      calls.push('new Inspect'+name+'().pattern('+n+');');
+      const frames=m.trace({n});
+      let printed='';
+      for(const [idx,f] of frames.entries()){
+        assert.equal(f.result!==undefined,idx===frames.length-1);
+        assert.ok(f.phase&&f.speech&&f.note&&m.lines[f.line-1].code);
+        if(f.phase==='print')printed+=f.symbol;
+        if(f.phase==='newline')printed+='\n';
+        assert.equal(f.grid.join('\n'),printed.replace(/\n$/,''));
+        const {row,col}=f.vars;
+        const marker='@'+[f.line,n,row??'-',col??'-'].join(',');
+        want.push((f.phase==='print'?f.symbol:'')+(f.phase==='newline'?'\n':'')+marker.trimEnd());
+      }
+      assert.equal(printed,expected[lab.id](n).join('\n')+'\n');
+      assert.equal(frames.at(-1).result,printed.trimEnd());
+    }
+  }
+  fs.mkdirSync('.tools',{recursive:true});
+  const dir=fs.mkdtempSync(path.resolve('.tools','java-'));
+  const file=path.join(dir,'Runner.java');
+  fs.writeFileSync(file,programs.join('\n')+`
+    class Runner {
+      static boolean event(int line,int n,Integer row,Integer col){
+        System.out.println("@"+line+","+n+","+(row==null?"-":row)+","+(col==null?"-":col));return true;
+      }
+      public static void main(String[] args){
+        ${calls.join('\n')}
+      }
+    }`);
+  execFileSync('javac',['-encoding','UTF-8',file],{cwd:dir});
+  const actual=execFileSync('java',['-cp',dir,'Runner'],{encoding:'utf8',maxBuffer:12e6}).replace(/\r/g,'');
+  assert.equal(actual,want.join('\n')+'\n');
+});

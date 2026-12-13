@@ -785,6 +785,43 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 }
 @keyframes pathdg-arrive{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
+.patdg{
+  display:flex;align-items:center;justify-content:center;gap:clamp(5px,2cqi,14px);
+  min-height:84px;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums
+}
+.patdg-board{
+  --cell:min(var(--patdg-size),max(14px,(100cqi - 126px) / var(--patdg-cols) - 1px));
+  display:grid;gap:1px;grid-template-columns:repeat(var(--patdg-cols),var(--cell));
+  grid-auto-rows:var(--cell);font:700 min(17px,calc(var(--cell) * .8))/1 var(--mono)
+}
+.patdg-cell{
+  display:grid;place-items:center;border-radius:4px;
+  background:var(--soft);color:var(--ink);white-space:pre
+}
+.patdg-ink{background:var(--tint)}
+.patdg-star{font-size:1.25em;padding-top:.16em;line-height:.82}
+.patdg-space{box-shadow:inset 0 0 0 1px var(--border)}
+.patdg-now{color:white;background:var(--button)}
+.patdg-next{outline:2px dashed var(--blue);outline-offset:-2px;background:var(--surface)}
+.patdg-gutter{background:transparent}
+.patdg-pending,.patdg-turn{font:900 1.1em/1 system-ui;color:var(--amber)}
+.patdg-turn{background:var(--button);color:white}
+.patdg-info{display:grid;gap:4px;min-width:110px;line-height:1.3;font-size:14px}
+.patdg-info b{color:var(--green);font-size:16px}
+.patdg-info small{color:var(--text);font-size:13px}
+@container (max-width:390px){
+  .patdg-info,.patdg-info small{font-size:12px}
+  .patdg-info b{font-size:14px}
+}
+@container (max-width:270px){
+  .patdg{flex-wrap:wrap}
+  .patdg-info{min-width:0;text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  .patdg-now,.patdg-turn{animation:patdg-write .22s ease-out}
+}
+@keyframes patdg-write{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+
 #badge{width:auto;min-width:19px;padding-inline:4px}
 #startLesson{white-space:normal;text-align:left;line-height:1.35;padding-block:10px}
 #startLesson .ico{flex-shrink:0}
@@ -849,6 +886,146 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
   .activity #live .var{font-size:10.5px;padding-inline:4px}
   .lessonLink{gap:8px}
   .lessonLink .easy{font-size:12px;padding-inline:8px}
+}
+
+.catalogTools,.catalogTools>div,.catalogHint,.rowType,.pathGroup>summary{display:flex;align-items:center;gap:8px}
+.catalogTools,.catalogHint{justify-content:space-between;flex-wrap:wrap}
+.catalogTools{margin:16px 0 12px}
+.catalogTools>div{gap:3px;background:var(--surface);padding:4px;border:1px solid var(--border);border-radius:14px}
+.catalogTools button{border-radius:10px;color:var(--text);font-size:14px;padding:9px 13px;gap:6px;min-height:38px}
+.catalogTools button[aria-pressed=true]{background:var(--tint);color:var(--green)}
+.catalogTools button:hover{background:var(--soft)}
+.catalogTools button span{font-size:.9em}
+.catalogTools a,.catalogHint{font-size:14px}
+.catalogTools .ico{width:16px;height:16px}
+.catalogHint{color:var(--sub);margin:0 0 14px}
+#matches{font-weight:900;color:var(--ink)}
+#modules{grid-template-columns:1fr;gap:10px}
+.module{padding:0 20px}
+.moduleBody{border:0;padding:0}
+.module summary{list-style:none}
+.module summary::-webkit-details-marker{display:none}
+.moduleBody>summary{padding:18px 0;flex-wrap:nowrap;gap:12px}
+.module summary:hover{color:var(--green)}
+.moduleBody>summary>.ico{transition:transform .25s}
+.moduleBody[open]>summary>.ico{transform:rotate(180deg)}
+.moduleTitle small.playCount{background:var(--tint);color:var(--green);padding:4px 9px;border-radius:20px;font-weight:850}
+.module:not(:has(.moduleBody[open])){border-color:var(--border)}
+.pathGroup{padding:0}
+.pathGroup summary{padding:14px 1px;color:var(--text);font-size:15px}
+.pathGroup summary .ico{width:16px;transition:transform .22s}
+.pathGroup[open] summary .ico{transform:rotate(90deg)}
+.pathGroup summary small{margin-left:auto;font-weight:700;color:var(--sub);white-space:nowrap}
+.pathGroup[open] summary{color:var(--green)}
+.pathGroup:not([open]) summary:hover,.lessonLink:hover{background:var(--soft)}
+.pathGroup .lessonLink,#revision .lessonLink{width:100%;padding:13px 8px 13px 24px;margin:0;border-top:1px solid var(--border);font-size:15px;line-height:1.4}
+.pathGroup .lessonLink strong{font-weight:800}
+.pathGroup .lessonLink .easy{min-width:80px;text-align:center}
+.lessonLink .easy[data-difficulty=Concept]{background:var(--soft);color:var(--text)}
+.lessonLink .easy[data-difficulty=Medium]{color:var(--amber);background:color-mix(in srgb,var(--amber) 11%,var(--surface))}
+.lessonLink .easy[data-difficulty=Hard]{color:var(--purple);background:color-mix(in srgb,var(--purple) 11%,var(--surface))}
+.rowType{font-size:14px;color:var(--green);gap:6px}
+.independent .rowType{color:var(--sub)}
+.independent:hover .rowType{color:var(--green)}
+#revision .empty:has(.lessonLink){padding:6px 16px}
+#revision .lessonLink:first-child{border:0}
+.study .printed{display:inline-block;vertical-align:top;white-space:pre;line-height:1.4;text-align:left}
+.printing .study-example .printed{margin-top:4px;display:block;width:fit-content;max-width:100%;padding:8px 12px}
+.printing .line code{white-space:pre-wrap}
+@media(max-width:740px){
+  .module{padding:0 12px}
+  .moduleBody>summary{gap:6px;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;padding:14px 0}
+  .moduleBody>summary:has(.playCount){grid-template-rows:auto auto}
+  .moduleTitle small.playCount{grid-column:2;grid-row:2;justify-self:start;font-size:12px;padding:1px 6px}
+  .moduleBody>summary small:not(.playCount){grid-column:3;grid-row:1}
+  .moduleBody>summary>.ico{grid-column:4;grid-row:1;width:16px}
+  .moduleTitle h3,.pathGroup summary{font-size:14px}
+  .pathGroup .lessonLink,#revision .lessonLink{gap:7px;font-size:14px;padding:13px 1px}
+  .pathGroup .lessonLink .easy,#revision .easy{font-size:11px;min-width:58px;padding:4px}
+  .catalogTools{gap:12px}
+  .catalogTools button{padding:8px;font-size:13px;gap:4px}
+  .catalogHint{font-size:13px}
+  .rowType>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rowType .ico{width:19px}
+}
+@media(max-width:370px){
+  .catalogTools button{font-size:12px;padding-inline:6px}
+  .catalogTools button .ico{display:none}
+  .moduleBody>summary small:not(.playCount){font-size:11px}
+  .pathGroup summary{gap:4px}
+}
+
+#notebook{
+  --nb-inset:clamp(14px,3vw,24px);padding:0;width:min(95vw,790px);
+  max-width:95vw;max-height:92vh;max-height:92dvh;overflow-wrap:anywhere
+}
+#notebook[open]{display:flex;flex-direction:column}
+#notebook :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#notebook .btn{max-width:100%;padding:8px 12px;white-space:normal}
+#notebook .ico{flex:none;width:17px;height:17px}
+#notebook button:disabled{opacity:.53}
+#notebook p{color:var(--text);margin:5px 0 10px}
+.nb-top,.nb-start,.nb-controls,.nb-controls>div,.nb-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.nb-top,.nb-bottom{flex:none;padding:14px var(--nb-inset)}
+.nb-top{border-bottom:1px solid var(--border);align-items:start}
+.nb-top span{color:var(--green);font-size:14px;font-weight:850}
+.nb-top h2{margin-top:3px}
+#nbClose{flex:none;width:40px;height:40px}
+.nb-body{padding:16px var(--nb-inset) 4px;overflow:auto;overscroll-behavior:contain}
+.nb-start{background:var(--info);padding:12px;border-radius:13px}
+.nb-start svg{display:block;width:44px;height:44px}
+#nbIntro{margin:0;flex:1}
+#nbSource{color:var(--green)}
+.nb-prompts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.nb-prompts>div{display:flex;flex-direction:column}
+#notebook textarea{
+  width:100%;display:block;resize:vertical;min-height:46px;max-height:32vh;
+  margin-top:auto;padding:9px;border-radius:10px;border:1px solid var(--border);
+  background:var(--soft);font:600 16px/1.4 nunito,"Segoe UI",sans-serif;color:var(--ink)
+}
+#notebook textarea:focus{background:var(--surface);border-color:var(--blue)}
+.nb-controls{margin:10px 0;flex-wrap:wrap}
+.nb-controls>div{gap:6px}
+#notebook .nb-controls .btn{min-height:37px;font-size:14px;gap:5px}
+#nbPosition,#nbAdd,#nbRemove{font-size:14px;color:var(--green);font-weight:850}
+#nbRemove{padding:7px 0}
+.nb-scroll{max-height:252px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+#nbTrace{table-layout:fixed;border-collapse:separate}
+#nbTrace td,#nbTrace th{padding:7px}
+#nbTrace th{white-space:normal}
+#nbTrace thead{position:sticky;top:0;z-index:1}
+#nbTrace tr>*:first-child{width:56px;text-align:center}
+#nbTrace tbody th{background:transparent}
+#nbTrace tbody tr:last-child>*{border-bottom:0}
+#nbTrace tbody button{color:var(--text);width:35px;height:35px;border-radius:10px}
+#nbTrace [aria-current]{background:var(--tint)}
+#nbTrace [aria-current] button{background:var(--button);color:white}
+#nbTrace textarea{background:var(--surface);padding:6px}
+#nbTrace [data-cell="values"]{font:500 15px/1.5 var(--mono)}
+#notebook details{margin-top:8px;border:none}
+#notebook #nbNotes{margin-top:10px}
+.nb-bottom{border-top:1px solid var(--border);flex-wrap:wrap}
+#nbStatus{font-size:14px;color:var(--sub);flex:1;min-width:125px}
+#nbStatus.nb-warning{color:var(--amber);font-weight:850}
+#nbSave[aria-pressed=true]{color:var(--green);background:var(--tint);border-color:var(--green)}
+@media(max-width:660px){
+  .nb-prompts{grid-template-columns:1fr}
+  .nb-top h2{font-size:19px}
+  .nb-start{flex-wrap:wrap}
+  #nbSource{width:100%}
+  .nb-controls>div{width:100%}
+  #notebook .nb-controls .btn{padding:9px 5px;flex:auto}
+  #nbTrace tr>*:first-child{width:44px}
+  #nbTrace th,#nbTrace td{padding:6px 4px}
+  #nbTrace [data-cell="values"]{font-size:16px}
+  .nb-bottom{gap:6px;padding-block:10px}
+  #nbStatus{flex-basis:100%;font-size:13px}
+  #notebook .nb-bottom .btn{flex:1;min-width:0;font-size:14px;padding-inline:5px;gap:5px}
+}
+@media(max-height:520px){
+  #notebook[open]{display:block}
 }
 </style>
 </head>
@@ -975,11 +1152,20 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
     <div class="listHead"><h2>All topics <span>20</span></h2><label class="searchBox"><i data-icon="search"></i><input id="search" type="search" aria-label="Search topics or questions" placeholder="Search topics or questions"></label>
       <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Concept</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
     </div>
-    <p><b id="coverage"></b> of 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a> are playable. Concepts include a practice story for the linked article.</p>
+    <div class="catalogTools">
+      <div role="group" aria-label="Show lessons">
+        <button data-mode="all" aria-pressed="true">Full sheet <span>495</span></button>
+        <button data-mode="animated" aria-pressed="false"><i data-icon="playCircle"></i>Animated <span id="coverage"></span></button>
+        <button data-mode="todo" aria-pressed="false">To do</button>
+      </div>
+      <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">Original sheet <i data-icon="external"></i></a>
+    </div>
+    <div class="catalogHint"><span id="matches" role="status"></span> <span>Play a story or use a notebook to work through the original problem.</span></div>
     <div id="modules"></div>
   </section>
   <section id="revision" hidden></section>
 </main>
+<dialog id="notebook"></dialog>
 <dialog id="editor" aria-labelledby="editTitle">
   <form id="custom">
     <div class="dialogHead"><h2 id="editTitle">Try your own input</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
@@ -2353,6 +2539,732 @@ const CourseLabs=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=CourseLabs;
 
+const PatternNotes = {
+  p1: {
+    task: 'Print a square with n rows of n stars each. Put the stars together with no spaces. Start a new line after each row.',
+    intro: 'Kit is laying a square patio. Trace one finger across a row and move another down the side. The first finger counts tiles in a row. The second counts how many rows you finish. Java can keep those two counts for you.',
+    analogy: 'For a patio three tiles wide, Kit lays three tiles, returns to the left edge and starts another strip. Three strips of three fill the square.',
+    think: [
+      'Read n, the length of one side. The question accepts 1 to 100. Try 1 to 5 in the player so every tile fits on screen.',
+      'Start row at 1. As long as row is at most n, there is another strip to lay.',
+      'Set col to 1 at the start of each strip. The last column is always n.',
+      'While col is at most n, print one star and add 1 to col. The star stays on the current line.',
+      'When col passes n, end the line. Increase row by 1 and check for another strip.'
+    ],
+    patterns: [
+      'Equal row lengths suggest a fixed limit for the inner loop. Read the width from any row.',
+      'If a picture has n rows and n columns, use n twice. One loop moves down and one moves across.'
+    ],
+    mistakes: [
+      'If only the first line has stars, check where col starts. Reset it to 1 inside the row loop.',
+      'If every star gets its own line, move the line break outside the column loop. Break once per row.'
+    ],
+    words: [
+      ['Row', 'One horizontal line of tiles, read from left to right.'],
+      ['Column', 'A position across a row. Tiles in the same column line up vertically.'],
+      ['Counter', 'A variable that keeps track of a number, such as the current row.'],
+      ['While loop', 'Instructions that repeat while a test is true. The test comes before each repetition.'],
+      ['Nested loops', 'One loop inside another. The outer loop starts a row. The inner loop fills it.'],
+      ['Asterisk', 'The star symbol *. Each printed star stands for one tile.'],
+      ['Line break', 'A move to the start of the next line. Java print writes a value and println() ends the line.']
+    ],
+    exam: 'Use two nested loops. For each row from 1 to n, reset col to 1 and print a star for each column through n. End the line after the inner loop. The program prints n × n stars and needs only two counters besides the input.',
+    viva: [
+      ['Why does the inner loop start again at 1?', 'Every strip starts at the left edge. The old col value is n + 1, so keeping it would skip the new strip.'],
+      ['What happens when n is 1?', 'Each loop runs once. One star and a line break complete the square.']
+    ],
+    quiz: [
+      ['A patio has side length 4. How many stars appear altogether?', ['4', '8', '16'], 2, 'There are four rows of four stars. Multiply 4 by 4 to get 16.'],
+      ['Which value starts each row at the left edge?', ['col = 1', 'row = 1', 'col = n + 1'], 0, 'Column 1 is the first position. Resetting the row would send Kit back to the top.'],
+      ['For n = 3, how many times does the program end a line?', ['1', '3', '9'], 1, 'Each of the three rows ends once, after all three tiles in it.']
+    ],
+    pseudo: [
+      'Read the side length n and start row at 1.',
+      'If row is greater than n, stop.',
+      'Start the current row with col at 1.',
+      'While col is at most n, print a star and increase col by 1.',
+      'End the completed line.',
+      'Increase row by 1 and return to the row check.'
+    ],
+    bridge: [
+      ['the patio side length', 'n'],
+      ['the strip Kit is laying', 'row'],
+      ['the next tile position', 'col'],
+      ['placing a tile', "System.out.print('*')"],
+      ['moving to the next line', 'System.out.println()']
+    ]
+  },
+  p2: {
+    task: 'Print n rows of stars. Begin with one star and add one more star in each new row. Keep the left edge straight and leave no spaces.',
+    intro: 'Kit wants a triangle of glowing lanterns. The top row holds one, the second holds two and the third holds three. Can the number of a row also tell Kit how many lanterns it needs?',
+    analogy: 'Imagine shelves that get one place wider as you move down. Shelf 4 has room for four lanterns. Kit fills the shelf from the left, then starts the next one.',
+    think: [
+      'Read the number of rows n. Use 1 to 5 in the player to explore the rule for inputs up to 100.',
+      'Number the rows from 1 at the top to n at the bottom. The width of each row equals its number.',
+      'Begin each row at col = 1. Print a star and move right by one place while col is at most row.',
+      'When col becomes row + 1, end the line. Increase row by 1 and check whether it still fits within n.',
+      'For n = 4 the row lengths are 1, 2, 3 and 4. Add them to check that the display has 10 lanterns.'
+    ],
+    patterns: [
+      'When the first row has one item and each next row gains one, the row number gives the width directly.',
+      'A straight left edge means every row begins immediately. You can start printing without adding any blank spaces.'
+    ],
+    mistakes: [
+      'Using n as the width on every row makes a square. Compare col with row so the width grows.',
+      'Using col < row skips the last lantern. Include equality so even the first row has a star.'
+    ],
+    words: [
+      ['Ascending', 'Growing from a smaller value to a larger one. Here each row gains a star.'],
+      ['Width', 'The number of lanterns on a particular row.'],
+      ['Outer loop', 'The repetition that chooses which row to fill.'],
+      ['Inner loop', 'The repetition inside the row that prints one star at a time.'],
+      ['Inclusive limit', 'The final value is allowed. With col ≤ row, the column equal to row gets a star.'],
+      ['Increment', 'Increase a value by 1. In Java col++ moves the column counter one step forward.']
+    ],
+    exam: 'Run the outer loop from row 1 to n. In each row print one star for every column from 1 through row, then end the line. Each row gains one star. The total number of stars is n × (n + 1) / 2.',
+    viva: [
+      ['How can we predict the bottom width?', 'The last row has number n. Its column limit is also n, so it contains n stars.'],
+      ['Where does the formula for the total come from?', 'Pair two triangles, turning one upside down. Each paired row has n + 1 stars. Divide the n paired rows by two to count one triangle.']
+    ],
+    quiz: [
+      ['With n = 5, how many stars belong in row 2?', ['2', '3', '5'], 0, 'Row 2 allows columns 1 and 2. The value 5 sets the total number of rows.'],
+      ['Kit has placed three lanterns in row 3. Which col value stops that row?', ['2', '3', '4'], 2, 'After placing lantern 3, col increases to 4. The check 4 ≤ 3 fails.'],
+      ['Which column test produces a growing triangle?', ['col ≤ n', 'col ≤ row', 'col < 1'], 1, 'The limit row changes from 1 to 2 to 3 as Kit moves down.']
+    ],
+    pseudo: [
+      'Read the height n and set row to 1.',
+      'Stop if the row number exceeds n.',
+      'Put col at 1 for the new shelf.',
+      'While col is at most row, print one star and add 1 to col.',
+      'Move to a new line once the shelf is full.',
+      'Add 1 to row and repeat the height check.'
+    ],
+    bridge: [
+      ['the number of shelves', 'n'],
+      ['the width of this shelf', 'row'],
+      ['checking for another lantern position', 'col <= row'],
+      ['lighting one lantern', "System.out.print('*')"],
+      ['moving to a wider shelf', 'row++']
+    ]
+  },
+  p3: {
+    task: 'Print n rows of numbers. In each row, start at 1 and count up to the row number. Write the numbers side by side without spaces.',
+    intro: 'Kit numbers the seats in a small theatre. Row 3 needs three labels. A visitor looking for seat 2 expects the second chair in that row to say 2. Which counter already knows that number?',
+    analogy: 'At the start of every theatre row, Kit opens a fresh roll of stickers beginning at 1. Row 4 uses stickers 1, 2, 3 and 4. The next row gets a fresh roll too.',
+    think: [
+      'Take n rows, starting at 1. The full range is 1 to 100. In the player you can try 1 to 5.',
+      'First count the seats. Row 3 has three, so its last column is 3. In general the last column is row.',
+      'Now decide what goes on a seat. Its position in the row gives the label, so print col.',
+      'Start col at 1, print the current value and add 1 to col. Repeat while col is at most row.',
+      'End the line, move to the next row and begin numbering at 1 again. Stop after row n.'
+    ],
+    patterns: [
+      'If the numbers rise as your finger moves right, look for a rule based on the column.',
+      'If every line starts with 1, reset the label counter when a new row starts.'
+    ],
+    mistakes: [
+      'Printing row makes every chair in row 3 say 3. Print col to get 123.',
+      'Increasing col before printing shifts the first label to 2. Print the current value first, then increase it.'
+    ],
+    words: [
+      ['Position', 'A place counted from the start. The first seat here is at position 1.'],
+      ['Column counter', 'The variable col. It tracks the current seat and also supplies the label to print.'],
+      ['Row limit', 'The last seat allowed on this row. Its number equals row.'],
+      ['Reset', 'Give a counter its starting value again. Each new row resets col to 1.'],
+      ['Digit', 'One written symbol from 0 to 9. Seat 10 has a single label made of two digits.'],
+      ['Output', 'The text the program prints. Three print calls with 1, 2 and 3 on one line show 123.']
+    ],
+    exam: 'For row numbers 1 through n, run a column loop from 1 through row. Print the column number before increasing it. End the line after the column loop. This produces 1 on the first line, 12 on the second and 123 on the third when n is 3.',
+    viva: [
+      ['Why does seat 1 appear on every line?', 'The inner loop starts with col = 1 each time a row begins. The first print uses that value.'],
+      ['How many labels are on row 10?', 'Ten labels. The printed line is 12345678910, which contains eleven digits because 10 uses two.']
+    ],
+    quiz: [
+      ['What appears on the fourth line?', ['4444', '1234', '0123'], 1, 'The column visits 1, 2, 3 and 4. Printing these values together gives 1234.'],
+      ['At row 5 and col 2, what should Kit print next?', ['5', '7', '2'], 2, 'The row sets the last seat. The column tells Kit the current label, which is 2.'],
+      ['Why does each line begin with 1?', ['Kit resets col to 1', 'Kit resets row to 1', 'Kit prints n first'], 0, 'The first seat in each row receives the value of col before it increases.']
+    ],
+    pseudo: [
+      'Read the number of rows n and set row to 1.',
+      'Check whether row exceeds n. If it does, stop.',
+      'Restart the seat numbers with col at 1.',
+      'While col is at most row, print col and then increase it by 1.',
+      'End the line after the last seat.',
+      'Advance row by 1 and check the row number again.'
+    ],
+    bridge: [
+      ['the theatre row', 'row'],
+      ['the first sticker on a fresh roll', 'col = 1'],
+      ['the label on the current chair', 'System.out.print(col)'],
+      ['peeling off the next sticker', 'col++']
+    ]
+  },
+  p4: {
+    task: 'Print n rows of numbers. On each line repeat the row number as many times as its value. Leave no spaces between the numbers.',
+    intro: 'Every parcel on one shelf is going to the same floor. Kit writes 2 on both parcels for floor 2 and 3 on all three parcels for floor 3. The parcel position changes while the destination stays the same.',
+    analogy: 'Picture a stamp set to the delivery floor. On shelf 4, Kit presses the stamp four times before changing its number. The stamp controls the label and Kit’s hand counts the parcels.',
+    think: [
+      'Read n, the number of shelves. The question allows 1 to 100, and the player displays 1 to 5.',
+      'Take row 1 first. Its number tells us both the floor to print and how many parcels belong there.',
+      'Start col at 1. While col is at most row, print row on the next parcel and increase col by 1.',
+      'For row 3, col moves through 1, 2 and 3. The value printed each time is 3, so the line reads 333.',
+      'When the shelf is full, end the line and increase row by 1. Stop when row passes n.'
+    ],
+    patterns: [
+      'If every value in one line is identical, find a value that stays fixed while moving across the line.',
+      'When a line shows its own number that many times, use row for both the label and the limit. Use col to count the copies.'
+    ],
+    mistakes: [
+      'Printing col makes labels increase along a shelf. Use row for the floor stamped on each parcel.',
+      'Changing row inside the parcel loop also changes the stopping point. Increase only col there and change row after the line break.'
+    ],
+    words: [
+      ['Row number', 'The shelf number, counting from 1. It stays fixed until that shelf is full.'],
+      ['Column number', 'The position of a parcel within its shelf. It increases after every stamp.'],
+      ['Loop limit', 'The last value allowed by the loop test. Here col can reach row.'],
+      ['Repetition', 'Doing the same action again. Each pass through the inner loop prints one copy of row.'],
+      ['Printed value', 'The number sent to the output. The expression inside print decides which number appears.']
+    ],
+    exam: 'Use an outer loop for row numbers 1 through n. For each row start col at 1 and print row while col is at most row, increasing col after each print. End the line and advance row. The result is row copies of the same number on each line.',
+    viva: [
+      ['Do we still need col if the floor number never changes across a shelf?', 'Yes in this loop. It counts the parcel positions so the program knows when it has printed enough copies.'],
+      ['Which test quickly distinguishes row labels from seat labels?', 'Try n = 2. The first line is 1 for both patterns. The second is 22 for floor labels and 12 for seat labels.']
+    ],
+    quiz: [
+      ['Which line belongs to shelf 3?', ['123', '33', '333'], 2, 'Shelf 3 needs three parcels, and each parcel gets the floor number 3.'],
+      ['Kit moves from parcel 1 to parcel 2 on shelf 4. What changes?', ['col', 'row', 'n'], 0, 'The next parcel has a new position. The floor stays 4 and the number of shelves stays fixed.'],
+      ['How many times does Kit stamp the number 5 when n = 5?', ['1', '5', '15'], 1, 'Only shelf 5 gets that label. Five of the fifteen parcels are on that shelf.']
+    ],
+    pseudo: [
+      'Read n and begin with shelf row = 1.',
+      'If row is larger than n, finish.',
+      'Set the first parcel position col to 1.',
+      'While col is at most row, print row and increase col by 1.',
+      'After the final parcel, start a new line.',
+      'Increase row by 1 and return to the shelf check.'
+    ],
+    bridge: [
+      ['the floor on the stamp', 'row'],
+      ['the parcel position', 'col'],
+      ['checking whether this shelf still needs parcels', 'col <= row'],
+      ['stamping the floor number', 'System.out.print(row)']
+    ]
+  },
+  p5: {
+    task: 'Print n rows of stars. The first row has n stars. Each new row has one fewer, down to a single star. Start every line at the left edge with no spaces.',
+    intro: 'Kit hangs icicles along a cave roof, starting with the longest on the left. Look across the roof and you see every icicle. Look one level lower and the shortest has ended. How many icicles reach each level?',
+    analogy: 'Imagine four icicles reaching down 4, 3, 2 and 1 levels. Slide a ruler down the wall. It touches four icicles at level 1, three at level 2, two at level 3 and one at level 4.',
+    think: [
+      'Start at the roof with n icicles. The problem accepts 1 to 100. Try 1 to 5 in the player.',
+      'Count the levels already passed. On row 1 that is zero. On row 3 it is two. In general, row − 1 levels have passed.',
+      'Subtract that count from n. The width is n − (row − 1), which equals n − row + 1.',
+      'Set col to 1. While col is at most this width, print a star and increase col by 1.',
+      'End the line and move down one row. Repeat until row n, where n − n + 1 gives the final star.'
+    ],
+    patterns: [
+      'When a width starts at n and falls by one per line, subtract the number of completed rows from n.',
+      'Check a shrinking pattern at both ends. Row 1 must have the maximum width and row n must still have one star.'
+    ],
+    mistakes: [
+      'The rule n − row makes the first line too short and the last line empty. Add 1 because the first row has no completed rows above it.',
+      'Reducing n itself also changes when the outer loop stops. Keep n fixed and work out each width using row.'
+    ],
+    words: [
+      ['Descending', 'Decreasing from a larger number to a smaller one. The widths here drop by one.'],
+      ['Level', 'One horizontal slice through the icicles. Each level becomes one printed row.'],
+      ['Width', 'The number of icicles that reach the current level.'],
+      ['Expression', 'A calculation that produces a value. Here n − row + 1 gives the width.'],
+      ['Off-by-one error', 'Counting one too many or one too few. Testing the first and last row often reveals it.'],
+      ['Loop test', 'The question checked before each repetition. A false answer ends that loop.']
+    ],
+    exam: 'Number the rows from 1 through n. At the start of each row, row − 1 lines are complete, so the width is n − row + 1. Print that many stars from the left and end the line. The first width is n, the last is 1 and the total is n × (n + 1) / 2 stars.',
+    viva: [
+      ['Why does the column counter increase when the picture shrinks?', 'Kit still moves from left to right. The last allowed column gets smaller on each new row.'],
+      ['Do the growing and shrinking triangles use the same number of stars?', 'Yes. They use the same row lengths in reverse order. For n = 3, both 1 + 2 + 3 and 3 + 2 + 1 give 6.']
+    ],
+    quiz: [
+      ['There are five icicles at the roof. How many stars appear on row 3?', ['2', '3', '5'], 1, 'Two levels have passed, so 5 − 2 = 3 icicles reach row 3.'],
+      ['Which width rule gives n on the first row and 1 on the last?', ['n − row', 'row', 'n − row + 1'], 2, 'With row = 1 the subtraction and addition cancel. With row = n only the extra 1 remains.'],
+      ['For n = 1, what should Kit print?', ['One star', 'An empty line', 'Two stars'], 0, 'The first level is also the last. Its width is 1 − 1 + 1 = 1.']
+    ],
+    pseudo: [
+      'Read n and start at level row = 1.',
+      'Stop when row is greater than n.',
+      'Set col to 1 at the left edge.',
+      'While col is at most n − row + 1, print a star and increase col by 1.',
+      'End the line after the last visible icicle.',
+      'Increase row by 1 and check the next level.'
+    ],
+    bridge: [
+      ['the number of icicles at the roof', 'n'],
+      ['the current level in the cave', 'row'],
+      ['the width left at this level', 'n - row + 1'],
+      ['a visible piece of ice', "System.out.print('*')"],
+      ['looking one level lower', 'row++']
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports=PatternNotes;
+
+'use strict';
+// The same loop structure draws each shape. Every width and symbol rule
+// pairs its Java source with a browser evaluator, checked against the JDK.
+const Patterns=(()=>{
+  const notes=typeof module!=='undefined'?require('./pattern-notes.js'):PatternNotes;
+  const star=["'*'",()=>'*','The quotes make * one character. Print it without moving to another line.'];
+  const growing=['row',(n,r)=>r,'Each row ends when the column passes the current row number.'];
+  const shrinking=['n - row + 1',(n,r)=>n-r+1,'Subtract one place each time. The + 1 keeps the last row one place wide.'];
+  const column=['col',(n,r,c)=>String(c),'Print the current column number. It starts at 1 again in every row.'];
+  const rules=[
+    ['tile','Square patio',['n',n=>n,'Stop after n positions. Every row has the same width.'],star,
+      'A square needs the same number of rows and columns. Use n as both limits.',
+      'The n rows have n tiles each.'],
+    ['lantern','Lantern steps',growing,star,
+      'The first row holds one lantern. Each row adds one. Use the row number as the last column.',
+      'The rows use 1 + 2 + … + n lanterns. This is n × (n + 1) / 2.'],
+    ['seat','Theatre seats',growing,column,
+      'Make the row longer by one seat each time. Print the column because seat numbers restart at 1 on every row.',
+      'There are n × (n + 1) / 2 seat numbers.'],
+    ['parcel','Parcel shelves',growing,['row',(n,r)=>String(r),'Print the shelf number. It stays the same until this row is complete.'],
+      'The shelf number tells you how many parcels fit and which number to print on each parcel. The column just counts repetitions.',
+      'There are n × (n + 1) / 2 parcel labels.'],
+    ['icicle','Ice cave',shrinking,star,
+      'Start with n icicles. Row 1 loses none. Row 2 loses one. Row r loses r − 1, so its width is n − r + 1.',
+      'The rows use n, n − 1 down to 1 icicle. There are n × (n + 1) / 2 in total.']
+  ];
+  function create([prop,theme,limitRule,printRule,idea,work,shape={}],index){
+    const number=index+1,id='p'+number;
+    const [limit,bound,whyLimit]=limitRule,[symbol,emit,whyPrint]=printRule;
+    const [rows,height,whyRows]=shape.rows||['n',n=>n,'The outer loop repeats while row is at most n. It controls the vertical size.'];
+    const width=shape.width||(n=>n);
+    const lines=[
+      ['class Pattern'+number+' {','The class holds our Java method.'],
+      ['  public void pattern(int n) {','Start with a positive whole number n. The word void means this method prints the answer instead of returning a value.'],
+      ['    int row = 1; // Top row','Create a whole-number counter for the horizontal lines. Row 1 is the top line.'],
+      [`    while (row <= ${rows}) {`,whyRows],
+      ['      int col = 1; // Restart','Begin every row at column 1, the leftmost position. The old counter is gone when the previous row finishes.'],
+      [`      while (col <= ${limit}) {`,whyLimit],
+      [`        System.out.print(${symbol});`,whyPrint],
+      ['        col++;','Increase col by one. The next check decides whether another symbol fits.'],
+      ['      }','Go back to the inner while test on line 6.'],
+      ['      System.out.println();','End the printed line once. The next print will start on a new line.'],
+      ['      row++;','Move the outer counter ahead by one. The col variable belongs only to this loop body.'],
+      ['    }','Leave the current row and test the outer loop again.'],
+      ['  }','The outer test failed. The picture is complete and the method finishes.'],
+      ['}','End the class.']
+    ].map(([code,why])=>({code,why}));
+    function trace({n}){
+      const frames=[],grid=[];
+      const h=height(n),w=width(n);
+      let row=null,col=null;
+      function step(line,phase,actor,speech,note,printed){
+        frames.push({line,phase,actor,speech,note,grid:[...grid],width:w,height:h,symbol:printed,
+          vars:{n,row,col},bound:row&&row<=h?bound(n,row):null,
+          result:phase==='end'?grid.join('\n'):undefined});
+      }
+      step(2,'start','kit',`Can we build the ${theme.toLowerCase()}?`,`Read n = ${n} and plan ${h} row${h===1?'':'s'}.`);
+      row=1;
+      step(3,'row','prof','Begin at the top.', 'Set row to 1 before the first test.');
+      for(;;){
+        col=null;
+        step(4,'checkRow','kit','Do we need another row?',`${row} ≤ ${h} is ${row<=h} — ${row<=h?'start this row':'stop the outer loop'}.`);
+        if(row>h)break;
+        col=1;
+        step(5,'first','pip','Restart at the left edge.',`Set col to 1 for row ${row}.`);
+        const last=bound(n,row);
+        for(;;){
+          step(6,'checkCol','prof','Is there space here?',`${col} ≤ ${last} is ${col<=last} — ${col<=last?'print here':'end this row'}.`);
+          if(col>last)break;
+          const char=emit(n,row,col);
+          grid[row-1]=(grid[row-1]||'')+char;
+          step(7,'print','kit',char===' '?'Leave a gap.':`Place the ${prop}!`,
+            `Print ${char===' '?'a space':'“'+char+'”'} at row ${row}, column ${col}.`,char);
+          ++col;
+          step(8,'nextCol','prof','Move one position right.',`Increase col to ${col} without changing row.`);
+        }
+        step(10,'newline','pip','End the line just once.',`Finish row ${row} with a line break.`);
+        ++row;
+        step(11,'nextRow','kit','Ready for the next check.',`Increase row to ${row} before testing it again.`);
+      }
+      step(13,'end','prof','The whole picture is ready!',`The method ends after printing ${h} row${h===1?'':'s'}.`);
+      return frames;
+    }
+    const examples=[3,1,5].map((n,i)=>({
+      input:'n = '+n,values:{n},output:trace({n}).at(-1).result,
+      label:['Example','Smallest','Five'][i],why:[idea,'This is the smallest input on the sheet. Check that both loops stop correctly.',whyLimit][i]
+    }));
+    const method={id:'print',name:'Nested loops',trace,lines,
+      idea:idea+' A loop inside another loop is called a nested loop. Printing each required position once already uses the least possible number of writes.',
+      time:'O(n²) print operations. '+work+' Each number fits in a Java int. The number of characters per label can grow when numbers reach 10 or 100.',
+      space:'O(1) extra space. Only n and two counters are needed. Each character goes straight to the output.'};
+    return {id,prop,limit,rows,symbol,title:'Pattern '+number+' · '+theme,notes:notes[id],task:notes[id].task,level:number<20?'Easy':'Medium',
+      collection:'pattern',module:0,group:'Patterns',tags:'printing nested loops symbols '+prop+' '+theme,href:'#learn/'+id,
+      url:'https://takeuforward.org/practice/dsa/pattern-'+number,fields:[['n','Pattern size',1,5]],examples,
+      diagram:'Printed output',methods:[method]};
+  }
+  return rules.map(create);
+})();
+if(typeof module!=='undefined')module.exports=Patterns;
+
+// A stage is shared by all printing lessons. Each theme supplies its own
+// scenery and prop, while the recorded output controls which slots are filled.
+const PatternArt = (() => {
+  const repeat = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const at = (x,y,contents,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${contents}</g>`;
+  const part = (name,contents)=>`<g data-pattern="${name}">${contents}</g>`;
+  const gleam = '<path class="spark" d="M0-10Q2-2 9 0Q2 2 0 10Q-2 2-9 0Q-2-2 0-10" fill="#fffead" stroke="#ffc740" stroke-width="1.8"/>';
+  const star = '<path d="M0-10L3-4L10-3L5 2L6 9L0 6L-6 9L-5 2L-10-3L-3-4Z" fill="#fffaca" stroke="#c48226" stroke-width="1.5"/>';
+  const sign = (x,y,key)=>at(x,y,`<rect x="-56" y="-17" width="112" height="34" rx="13" fill="#274056" stroke="#fff6d9" stroke-width="3"/>
+      <text data-pattern="${key}" text-anchor="middle" font-size="19" font-weight="900" y="7" fill="#fffbda"/>`);
+  const sky = '<rect width="720" height="280" fill="url(#pattern-sky)"/>';
+  const oval = (x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="9" fill="#241533" opacity=".22"/>`;
+
+  function patio(){
+    const flower=`<path d="M0 9L-8-1L0 3L8-2L2 9" fill="#579445"/>
+      <circle cx="-4" r="5" fill="#fffbed"/><circle cx="4" r="5" fill="#fffbed"/>
+      <circle cy="-4" r="5" fill="#fffbed"/><circle r="3.5" fill="#ffb335"/>`;
+    return `${sky}
+      <path d="M0 85Q135 0 351 96Q493 17 720 75V280H0Z" fill="#79b99c"/>
+      <path d="M0 116Q88 72 310 106Q590 46 720 98V280H0Z" fill="#b4df7a"/>
+      <path d="M0 100H720M0 121H720" stroke="#c7824b" stroke-width="10"/>
+      ${repeat(17,i=>at(11+i*44,143,'<path d="M-10 0V-62L0-74L10-62V0Z" fill="#ffe8b8" stroke="#b17748" stroke-width="2"/>'))}
+      <path d="M0 152Q67 116 233 153Q523 112 720 144V280H0Z" fill="#8cca60"/>
+      <path d="M0 221Q175 156 367 246L208 280H0Z" fill="#f4ce83"/>
+      ${repeat(21,i=>at((i*131+29)%718,248+(i*9%31),flower,.55+i%4*.18))}
+      <rect x="301" y="12" width="273" height="254" rx="22" fill="#9d6249"/>
+      <rect x="301" y="7" width="273" height="251" rx="22" fill="#f7c67d" stroke="#945d41" stroke-width="4"/>
+      <rect x="311" y="17" width="253" height="232" rx="14" fill="#cfa66c" stroke="#ffe3a2" stroke-width="4"/>
+      ${repeat(90,i=>at(319+i*83%237,34+i*113%207,'<circle r="2.5" fill="#a77a48" opacity=".35"/>'))}`;
+  }
+
+  function festival(){
+    const roof=`<path d="M-68 15Q0 2 0-23Q2 2 68 15Q28 28-68 15Z" fill="#2b2c54" stroke="#ca7490" stroke-width="3"/>
+      <path d="M-40 21H40V58H-40Z" fill="#623f6b"/>
+      <path d="M-31 27H31V46H-31Z" fill="#ffca70"/>
+      ${repeat(4,i=>`<path d="M${-24+16*i} 25V48" stroke="#8a4a4a" stroke-width="5"/>`)}`;
+    return `${sky}
+      <circle cx="192" cy="41" r="38" fill="#ffe8a4"/>
+      ${repeat(44,i=>at(28+i*131%703,7+i*97%210,gleam,.25+i%4*.11))}
+      <path d="M0 139Q116 69 312 146L615 150L720 93V280H0Z" fill="#6a508b"/>
+      ${at(38,109,roof,1.3)}${at(186,130,roof)}${at(671,105,roof,1.6)}
+      <path d="M0 182Q363 153 720 186V280H0Z" fill="#382e62"/>
+      <path d="M0 246L371 190L720 251V280H0Z" fill="#966188"/>
+      <path d="M289 25H584L560 242H319Z" fill="#352457" opacity=".75"/>
+      ${repeat(2,i=>at(i?567:308,13,`<rect x="-8" y="2" width="16" height="245" rx="5" fill="#bd4d51" stroke="#643143" stroke-width="4"/>
+        ${repeat(4,j=>at(0,j*70+18,'<rect x="-10" width="20" height="9" rx="3" fill="#ffb850"/>'))}
+        <rect x="-16" y="230" width="32" height="20" rx="6" fill="#ff8849"/>`))}
+      <path d="M287 9Q454 25 587 9L579 26H298Z" fill="#d76350" stroke="#8d3f4a" stroke-width="3"/>`;
+  }
+
+  function theatre(){
+    const curtain=`<path d="M0 0H318Q284 88 142 105Q224 171 243 280H0Z" fill="#961e47"/>
+      <path d="M237 0Q215 54 107 86Q148 39 148 0M102 0Q67 71 17 89Q52 49 50 0Z" fill="#f55e61"/>
+      <path d="M144 105Q195 171 194 280H156Q173 204 144 105M86 132Q131 193 112 280H52Z" fill="#dc3a52"/>
+      <path d="M0 110Q55 147 154 103" stroke="#f8b956" stroke-width="13" fill="none"/>`;
+    return `${sky}<rect y="221" width="720" height="59" fill="#90364f"/>
+      ${curtain}<g transform="translate(720) scale(-1 1)">${curtain}</g>
+      <rect x="289" y="11" width="294" height="248" rx="30" fill="#472944" stroke="#ffbf53" stroke-width="5"/>
+      ${repeat(2,i=>repeat(11,j=>at(i?571:301,32+j*20,'<circle r="4.1" fill="#ffeba1"/>')))}
+      <path d="M319 246H556L583 270H295Z" fill="#c85954" stroke="#ffac48" stroke-width="3"/>
+      <path d="M311 256H567" stroke="#ffb877" stroke-width="4"/>`;
+  }
+
+  function depot(){
+    const bin = `<rect x="-47" y="-38" width="94" height="76" rx="5" fill="#ca7a42" stroke="#88452d" stroke-width="3"/>
+      <rect x="-10" y="-38" width="20" height="76" fill="#e8ad66"/>
+      <path d="M13 26V7L7 14M30 26V7L24 14" stroke="#85472d" stroke-width="4" fill="none"/>`;
+    return `${sky}
+      ${repeat(3,i=>at(i*100+35,185,`${bin}${at(0,-78,bin)}`))}
+      ${at(678,180,bin,1.3)}${at(649,93,bin,.91)}
+      <rect y="211" width="720" height="69" fill="#ba7a4f"/>
+      <path d="M0 221H720M0 266H720" stroke="#d49759" stroke-width="7"/>
+      <rect x="299" y="7" width="276" height="254" rx="8" fill="#73495a" stroke="#492f3b" stroke-width="4"/>
+      ${repeat(8,i=>at(327+i*32,19,'<path d="M0 0V223" stroke="#523445" stroke-width="2"/>'))}
+      ${repeat(2,i=>at(i?565:309,14,`<rect x="-9" width="18" height="240" rx="3" fill="#da935b" stroke="#66383d" stroke-width="3"/>
+        ${repeat(9,j=>at(0,j*26+16,'<circle r="3.7" fill="#89513d"/>'))}`))}
+      <rect x="290" y="6" width="295" height="17" rx="6" fill="#ffbd74" stroke="#83402f" stroke-width="3"/>`;
+  }
+
+  function cavern(){
+    return `${sky}
+      <path d="M137 252Q145 55 419-20Q722 83 710 255" fill="#233960"/>
+      <path d="M242 238L272 134L256 127L338 1H557L619 88L597 104L666 244Z" fill="#305884"/>
+      ${repeat(50,i=>at(28+i*83%682,8+i*97%219,gleam,.2+i%5*.08))}
+      <path d="M0 0H720V165L671 82L643 115L607 60L564 26L498 11L367 17L301 35L226 132L112 95L0 218Z" fill="#659fbe"/>
+      <path d="M0 72L99 112L138 0L180 40L268 0H0ZM586 0L659 80L673 39L720 109V0Z" fill="#99dfea"/>
+      <path d="M0 240Q61 200 273 224L576 234Q642 199 720 214V280H0Z" fill="#cdf5f7"/>
+      <path d="M0 255Q245 231 537 260L720 240V280H0Z" fill="#8bd3eb"/>
+      ${repeat(2,i=>at(i?682:36,242,`<path d="M0 5L-35-70L-17-61L-13-111L8-92L21-68L33-77L20 0" fill="#76d5f4" stroke="#4176b0" stroke-width="3"/>
+        <path d="M-13-111L-1-56L8-92L21-68L12 1" fill="#d2ffff"/>`))}
+      ${repeat(3,i=>at(330+99*i,254,'<ellipse rx="30" ry="6" fill="#ecffff" opacity=".53"/>'))}`;
+  }
+
+  // Art is drawn around (0,0) in a 44 × 36 cell. A numbered prop has one
+  // text node keyed by the cell name. Only the actual printed symbol goes on it.
+  const number = (name,y)=>`<text data-pattern="${name}" y="${y}" text-anchor="middle" font-size="19" font-weight="900" fill="#512b3a"/>`;
+  const themes = {
+    p1:{
+      backdrop:patio, sky:['#93dbf4','#f6fad1'], accent:'#fd9745',
+      hat:`<path d="M-65-38Q-63-96 0-96Q60-93 65-38" fill="#ffbf36"/>
+        <path d="M-11-54V-99H11V-54" fill="#ffdc66"/>
+        <path d="M-75-38Q-8-58 75-38L67-26Q0-43-67-26Z" fill="#ffd952"/>`,
+      stamp:()=>`<rect x="-19" y="-16" width="38" height="32" rx="5" fill="#217774" stroke="#184e52" stroke-width="2"/>
+        <rect x="-17" y="-15" width="34" height="27" rx="4" fill="#55cdb2"/>
+        <path d="M-14 8V-12H13" fill="none" stroke="#a8f5ce" stroke-width="2"/>${star}`
+    },
+    p2:{
+      backdrop:festival, sky:['#372d67','#ee7f94'], accent:'#ffb42e',
+      hat:'<path d="M-63-32Q0-61 63-32V-19Q0-46-63-19Z" fill="#ed6261"/><circle cy="-41" r="12" fill="#ffe680"/>',
+      rail:'<path d="M-126-18H126" stroke="#ffd680" stroke-width="2.6"/>',
+      stamp:()=>`<ellipse rx="21" ry="18" fill="#ff9c25" opacity=".20"/>
+        <rect x="-8" y="-17" width="16" height="34" rx="3" fill="#febb50" stroke="#8f362e" stroke-width="2"/>
+        <rect x="-16" y="-13" width="32" height="26" rx="12" fill="#f04d41" stroke="#a83243" stroke-width="2"/>
+        <ellipse rx="10" ry="13" fill="#ff9d39"/>${star}`
+    },
+    p3:{
+      backdrop:theatre, sky:['#68264b','#540c2d'], accent:'#ec6078', numbered:true,
+      hat:`<path d="M-52-36L-61-75Q0-91 61-75L52-36Z" fill="#b32351"/>
+        <path d="M-53-49Q0-59 53-49V-36Q0-46-53-36Z" fill="#ffc456"/>${at(0,-65,star)}`,
+      rail:'<path d="M-120 17H120" stroke="#986181" stroke-width="2"/>',
+      stamp:name=>`<rect x="-16" y="-16" width="32" height="30" rx="8" fill="#bf264e" stroke="#781b3c" stroke-width="2"/>
+        <path d="M-18 3V13H18V3" stroke="#f96e63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="-11" y="-13" width="22" height="22" rx="7" fill="#fff0b1"/>${number(name,5)}`
+    },
+    p4:{
+      backdrop:depot, sky:['#5a8791','#c4c585'], accent:'#39b9ad', numbered:true,
+      hat:'<path d="M-53-34Q-41-76 0-76Q46-76 53-34Z" fill="#1b9589"/><path d="M-53-33Q57-63 76-26L64-17Q46-39-53-33Z" fill="#62d4aa"/>',
+      rail:'<rect x="-126" y="14" width="252" height="6" rx="2" fill="#d68755" stroke="#794035" stroke-width="1.5"/>',
+      stamp:name=>`<rect x="-18" y="-15" width="36" height="28" rx="3" fill="#f4a34b" stroke="#853d2b" stroke-width="2.5"/>
+        <path d="M-11-13V12" stroke="#ffdf8c" stroke-width="6"/>
+        <rect x="-8" y="-12" width="22" height="22" rx="3" fill="#fff6d8"/>${at(3,0,number(name,6))}`
+    },
+    p5:{
+      backdrop:cavern, sky:['#39618c','#c5effb'], accent:'#8bdffe',
+      hat:`<path d="M-66 0Q-65-130 66 0" fill="none" stroke="#db4659" stroke-width="12"/>
+        ${repeat(2,i=>at(i?69:-69,0,'<ellipse rx="18" ry="25" fill="#dd5360"/><ellipse rx="12" ry="18" fill="#ffd1ca" stroke="none"/>'))}`,
+      rail:'<path d="M-124-18H124" stroke="#9adaed" stroke-width="3" stroke-linecap="round"/>',
+      stamp:()=>`<path d="M-15-16H15L8 0L1 17L-10 2Z" fill="#77dffb" stroke="#efffff" stroke-width="2"/>
+        <path d="M-13-15L-3-3L0 14L8-16Z" fill="#368eda"/>
+        <path d="M6-13L1 8L12-13Z" fill="#c4f9ff"/>${at(0,-6,star,.77)}`
+    }
+  };
+
+  function builder(theme) {
+    return part('kit',`<g class="kit"><g stroke="#783922" stroke-width="4">
+      <path d="M-27 85Q-87 103-80 41Q-145 81-79 107L-29 113Z" fill="url(#fur)"/>
+      <path d="M-80 41Q-100 54-104 70L-96 67L-94 78L-78 64Z" fill="url(#cream)" stroke="none"/>
+      ${repeat(2,i=>at(i?-31:31,100,'<rect x="-18" y="-9" width="36" height="26" fill="#326767"/><rect x="-22" y="12" width="44" height="14" rx="6" fill="#ffecc7"/>'))}
+      </g>${Art.puppets.kit}
+      <g stroke="#763422" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        ${theme.hat}
+        <path d="M-58 74Q-18 60-26 87Q-45 103-60 92Q-74 80-58 74" fill="url(#cream)"/>
+        ${at(48,74,part('paw',`<path d="M-3-11H35V11H-3" fill="#0e977a"/>
+          <path d="M30-10Q35-19 44-11Q64-11 58 6Q54 17 30 11Z" fill="url(#cream)"/>`))}
+      </g></g>`);
+  }
+
+  // For larger patterns give the theme a capacity of [maximum rows, maximum
+  // columns]. The trace supplies the actual board dimensions for every input.
+  function scene(id) {
+    const t=themes[id], [rows,cols]=t.capacity??[5,5];
+    return `<svg class="patternScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="pattern-sky" x2="0" y2="1"><stop stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs>
+      <style>
+        .patternScene [data-pattern]{transform-box:view-box;transform-origin:0 0}
+        .patternScene[data-face="glad"] .kit .joy,.patternScene[data-face="think"] .kit .hmm{opacity:1}
+        .patternScene[data-face="glad"] .kit .blink,.patternScene[data-face="think"] .kit .smile{visibility:hidden}
+        .patternScene[data-face="think"] .kit .head{transform:rotate(-5deg)}
+        .patternScene[data-face="glad"] .kit .head{transform:rotate(4deg) translateY(-5px)}
+        @media (prefers-reduced-motion:no-preference){
+          .patternScene[data-motion="on"] [data-pattern]{transition:transform .36s cubic-bezier(.28,.64,.25,1),opacity .22s ease}
+        }
+        @media (prefers-reduced-motion:reduce){
+          .patternScene *{animation:none!important;transition:none!important}
+        }
+      </style>
+      ${t.backdrop()}
+      ${part('stripe','<rect x="-117" y="-19" width="234" height="38" rx="10" fill="#fff68e" opacity=".23"/>')}
+      ${t.rail?repeat(rows,r=>part('rail'+r,t.rail)):''}
+      ${part('target','<rect x="-20" y="-17" width="40" height="34" rx="7" fill="#ffffca" fill-opacity=".43" stroke="#fffaba" stroke-width="3.3" stroke-dasharray="5 4"/>')}
+      ${oval(76,211,53)}${part('prof',`<g class="prof">${Art.puppets.prof}</g>`)}
+      ${part('shade',oval(0,0,61))}
+      ${part('stick',`<rect x="0" y="-4" width="100" height="8" rx="3" fill="#472e3c"/>
+        <rect x="0" y="-2" width="100" height="4" fill="${t.accent}"/>`)}
+      ${builder(t)}
+      ${part('grip',`<path d="M0-14C-34-14-34 14 0 14" stroke="#4b2c35" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M0-14C-34-14-34 14 0 14" stroke="#ffc956" stroke-width="4" stroke-linecap="round" fill="none"/>`)}
+      ${repeat(rows,r=>repeat(cols,c=>part('obj'+r+'-'+c,t.stamp('label'+r+'-'+c))))}
+      ${part('flash',`${at(-18,-15,gleam,.86)}${at(17,9,gleam,.6)}`)}
+      ${part('pip',`<g class="pip">${Art.puppets.pip}</g>`)}
+      ${part('cheer',`${at(-35,-32,gleam)}${at(34,-6,gleam,.77)}${at(-12,38,gleam,.67)}`)}
+      ${sign(77,244,'row')}${sign(645,244,'col')}
+    </svg>`;
+  }
+
+  function update(root,id,frame,prior) {
+    const {phase:p,vars:{row,col,n},width=n,height=n,grid}=frame;
+    const theme=themes[id], [rows,cols]=theme.capacity??[5,5];
+    const svg=root.querySelector('.patternScene');
+    const get=name=>root.querySelector(`[data-pattern="${name}"]`);
+    function move(name,x,y,s=1,angle=0,visible=true,sy=s) {
+      const node=get(name);
+      node.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg) scale(${s},${sy})`;
+      node.style.opacity=visible?'1':'0';
+    }
+
+    const printing=p==='print', end=p==='end', check=p==='checkCol'||p==='checkRow';
+    const activeRow=row!=null&&row<=height;
+    const inBounds=activeRow&&col!=null&&col<=(frame.bound??width)&&p!=='nextRow';
+    const dx=Math.min(62,232/width), dy=Math.min(50,204/height);
+    const scale=Math.min(dx/44,dy/38);
+    const centerX=c=>437+dx*(c-(width-1)/2);
+    const centerY=r=>134+dy*(r-(height-1)/2);
+    const y=activeRow?centerY(row-1):134;
+    const x=inBounds?centerX(col-1):437;
+
+    svg.setAttribute('data-motion',prior?'on':'off');
+    svg.setAttribute('data-face',end?'glad':check?'think':'');
+    get('row').textContent=end?height+(height===1?' row':' rows'):row==null?'n = '+n:'Row '+row;
+    get('col').textContent=end?'Done':p==='newline'?'New line':col==null||p==='nextRow'?'–':'Col '+col;
+    move('stripe',437,y,1,0,activeRow,dy/38);
+    move('target',x,y,scale,0,inBounds&&!printing);
+    move('prof',76,162,.63,p==='checkRow'?9:-3);
+    move('pip',639,end?132:Math.max(91,Math.min(177,y)),.65,p==='newline'?-15:printing?8:0);
+    move('cheer',639,132,1.26,0,end);
+
+    // The wrist turns toward the row. The telescoping tool starts at the
+    // wrist and delivers the printed piece to the same coordinate as the grid.
+    const kitX=printing?228:211, kitY=154+(y-65)*.145, k=.565;
+    const tilt=printing?Math.atan2(y-kitY-41,x-kitX-26):check?-.74:end?-1.15:-.2;
+    const wristX=kitX+k*(48+48*Math.cos(tilt)), wristY=kitY+k*(74+48*Math.sin(tilt));
+    const carryX=292,carryY=kitY+11;
+    const tipX=printing?x:carryX,tipY=printing?y:carryY;
+    const a=tipX-wristX,b=tipY-wristY;
+    move('kit',kitX,kitY,k);
+    move('shade',kitX,kitY+k*126,.94);
+    move('paw',0,0,1,tilt*180/Math.PI);
+    move('stick',wristX,wristY,Math.hypot(a,b)/100,Math.atan2(b,a)*180/Math.PI,!end,1);
+    move('grip',tipX,tipY,printing?scale:.77,0,!end);
+    move('flash',x,y,scale,0,printing&&frame.symbol!==' ');
+
+    for(let r=0;r<rows;r++) {
+      if(theme.rail) move('rail'+r,437,centerY(r),1,0,r<height,dy/38);
+      const printed=Array.from(grid[r]??'');
+      for(let c=0;c<cols;c++) {
+        const key=r+'-'+c, symbol=printed[c];
+        const visible=!!symbol&&symbol!==' ';
+        // Keep unprinted pieces at the grip, ready to move on the next write.
+        // Blank characters still occupy their printed column.
+        move('obj'+key,visible?centerX(c):carryX,visible?centerY(r):carryY,
+          visible?scale:.58,visible?0:-13,visible);
+        if(theme.numbered) get('label'+key).textContent=symbol??'';
+      }
+    }
+  }
+  return {scene,update};
+})();
+
+'use strict';
+
+const PatternDiagrams = (() => {
+  const safe = text => escapeHTML(String(text)).replaceAll('"','&quot;');
+  const spoken = ch => ch==='*' ? 'star' : ch===' ' ? 'space' : ch;
+  const location = (row,col) => `Row ${row} · Col ${col}`;
+
+  // Read the printed text directly. The loop counter and the print cursor
+  // differ just after print(), and again immediately after println().
+  function focus({phase,vars:{row,col},grid,height,bound,symbol}){
+    const used = Array.from(grid[row-1] || '').length;
+    const last = row===height;
+    const at = (r,c) => ({row:r,col:c});
+    if(phase==='start')return {title:'Output',detail:'Nothing printed yet'};
+    if(phase==='end' || row>height)return {
+      title:phase==='end'?'Output complete':'No more rows',
+      detail:`${height} row${height===1?'':'s'} printed`
+    };
+    if(phase==='newline')return {
+      title:'New line',detail:last?'Last row finished':`Next · row ${row+1}, col 1`,
+      turn:at(row,used+1),next:last?null:at(row+1,1)
+    };
+    const printed = phase==='print';
+    // On row++, col still holds the previous line's final counter.
+    const cursor = printed ? used+1 : phase==='nextRow' ? 1 : col ?? 1;
+    const full = bound!=null && cursor>bound;
+    const next = full ? null : at(row,cursor);
+    const turn = full ? at(row,used+1) : null;
+    if(printed)return {
+      title:symbol===' '?'Printed a space':`Printed ${symbol}`,
+      detail:location(row,used),now:at(row,used),next,turn
+    };
+    if(full)return {title:`Row ${row} is full`,detail:'New line next',turn};
+    return {title:'Next position',detail:location(row,cursor),next};
+  }
+
+  function draw(lab,method,frame){
+    const {grid,width,height,phase} = frame;
+    const state = focus(frame);
+    const matches = (cell,r,c) => cell?.row===r && cell.col===c;
+    let cells = '';
+    const output = [];
+    for(let r=1;r<=height;r++){
+      const chars = Array.from(grid[r-1] || '');
+      if(chars.length)output.push(`Row ${r} prints ${chars.map(spoken).join(' ')}`);
+      // Reserve one gutter column so a full-width row has room for its turn.
+      for(let c=1;c<=width+1;c++){
+        const ch = chars[c-1];
+        const turn = matches(state.turn,r,c);
+        const styles = ['patdg-cell'];
+        if(ch!=null)styles.push('patdg-ink');
+        if(ch==='*')styles.push('patdg-star');
+        if(ch===' ')styles.push('patdg-space');
+        if(matches(state.now,r,c))styles.push('patdg-now');
+        if(matches(state.next,r,c))styles.push('patdg-next');
+        if(c>width)styles.push('patdg-gutter');
+        if(turn)styles.push(phase==='newline'?'patdg-turn':'patdg-pending');
+        cells+=`<span class="${styles.join(' ')}">${turn?'↵':safe(ch ?? '')}</span>`;
+      }
+    }
+    const guide = state.turn && phase!=='newline' ? '↵ New line next' :
+      state.next ? `Next · column ${state.next.col}` : '';
+    const label = [state.title,state.detail,phase==='print'?guide:'',...output].filter(Boolean).join('. ');
+    const size = height<=3 ? 25 : height===4 ? 21 : height===5 ? 17 : 16;
+    return `<div class="patdg" role="img" aria-label="${safe(label)}">
+      <div class="patdg-board" style="--patdg-cols:${width+1};--patdg-size:${size}px">${cells}</div>
+      <div class="patdg-info"><b>${safe(state.title)}</b>
+        <span>${safe(state.detail)}</span>
+        ${phase==='print' ? `<small>${safe(guide)}</small>` : ''}
+      </div></div>`;
+  }
+
+  function bridge(lab,method,frame){
+    const {phase,vars:{row,col},height,symbol} = frame;
+    const action = {
+      p1:`placing a patio tile at row ${row}, column ${col}`,
+      p2:`lighting lantern ${col} in row ${row}`,
+      p3:`labelling a seat with its position, ${col}`,
+      p4:`labelling a parcel with shelf number ${row}`,
+      p5:`hanging icicle ${col} in row ${row}`
+    };
+    const firstLine = method.lines?.[frame.line-1]?.code.trim().replace(/\s*\{.*$/,'');
+    const steps = {
+      start:['checking the size of the pattern',firstLine || 'public void pattern(int n)'],
+      row:['starting at the first row','row = 1'],
+      checkRow:[`checking whether row ${row} belongs in the pattern`,`row <= ${lab.rows}`],
+      first:[`starting row ${row} at its first position`,'col = 1'],
+      checkCol:[`checking whether position ${col} fits in row ${row}`,`col <= ${lab.limit}`],
+      print:[symbol===' '?'leaving one empty space':action[lab.id] || `placing a ${lab.prop} in row ${row}`,`System.out.print(${lab.symbol})`],
+      nextCol:[`moving the marker to position ${col}`,'col++'],
+      newline:[row===height?'ending the last line':'moving back to the left for a new line','System.out.println()'],
+      nextRow:[`moving the row counter to ${row}`,'row++'],
+      end:['finishing the pattern and putting the tools away','}']
+    };
+    const [story,code] = steps[phase];
+    return `In the story this was ${safe(story)}, in the code it is <code>${safe(code)}</code>.`;
+  }
+
+  return {draw,bridge};
+})();
+
 // One frame drives the entire picture, including partially loaded boats and
 // completed rows of lights. Rewinding never requires replaying earlier frames.
 const FundamentalArt = (() => {
@@ -3408,7 +4320,7 @@ const Study = (() => {
       + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
         ${lab.examples.map(e => `<div class="study-example">
           <div><b>Input</b> <code>${safe(e.input)}</code></div>
-          <div><b>Output</b> <code>${safe(e.output)}</code></div>
+          <div><b>Output</b> <code class="printed">${safe(e.output)}</code></div>
           <p>${safe(e.why)}</p></div>`).join('')}`)
       + card(lab.methods.length > 1 ? 'Compare the approaches' : 'How it works',
         `<p>Time tells us how the work grows as the input gets bigger. Space tells us how much extra memory we need.</p>
@@ -3424,14 +4336,14 @@ const Study = (() => {
 
   function dry({method, frames, pos}) {
     const keys = [...new Set(frames.flatMap(frame => Object.keys(frame.vars)))];
-    return card(`Dry run · ${method.name}`, `<p>A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
+    return card(`Dry run · ${method.name}`, `<p>${frames[0].grid?'In the Output column, ↵ marks the step that starts a new line. ':''}A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
       <div class="scrollTable study-trace" tabindex="0" role="region" aria-label="Dry run for your input">
       <table><thead><tr><th scope="col">Step</th><th scope="col">Line</th>
         ${keys.map(k => `<th scope="col">${safe(k)}</th>`).join('')}<th scope="col">Output</th><th scope="col">What happened?</th>
       </tr></thead><tbody>${frames.map((f, i) => `<tr${i === pos ? ' class="here" aria-current="step"' : ''}>
         <th scope="row">${replay(i, i+1)}</th><td>${safe(f.line)}</td>
         ${keys.map(k => `<td>${value(f.vars[k])}</td>`).join('')}
-        <td>${value(f.result)}</td><td>${safe(f.note)}</td></tr>`).join('')}</tbody></table></div>
+        <td>${f.grid?('<code class="printed">'+(f.grid.length?safe(f.grid.join('\n'))+(f.phase==='newline'?'↵':''):'—')+'</code>'):value(f.result)}</td><td>${safe(f.note)}</td></tr>`).join('')}</tbody></table></div>
       <div class="study-row">${go('watch', 'Back to the animation')} ${go('quiz', 'Try the quiz')}</div>`, true);
   }
 
@@ -3563,6 +4475,956 @@ const Study = (() => {
   return {render, click};
 })();
 
+// Public syllabus snapshot from the linked takeUforward sheet. Group order follows the 20 modules in the app.
+// Each row has a slug, title, display level, source type and optional article path.
+const SheetData=[
+  [
+    ["Fundamentals of Programming",[
+      ["breaking-the-myth","Breaking The Myth","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/breaking-the-myth-dsa-is-language-independent"],
+      ["programming-and-what-are-computers","Programming and What Are Computers?","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/programming-and-computers"],
+      ["how-to-think-like-a-programmer","How to Think Like a Programmer","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/how-to-think-like-a-programmer"],
+      ["flowcharts-and-pseudocode","Flowcharts and Pseudocode","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/flowcharts-and-pseudocode"],
+      ["flowchart-problem-solving","Flowchart Problem-Solving","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/flowchart-problem-solving"],
+      ["dry-runs-edge-cases-and-debugging","Dry Runs, Edge Cases and Debugging","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/dry-runs-edge-cases-and-debugging"],
+      ["programming-languages-and-choosing-a-path","Programming Languages and Choosing a Path","Concept","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/programming-languages-and-choosing-a-path"]
+    ]],
+    ["Language Basics",[
+      ["learn-cpp","Learn C++","Easy","learning"],
+      ["learn-java","Learn Java","Easy","learning"],
+      ["learn-python","Learn Python","Easy","learning"]
+    ]],
+    ["Logic Building (Patterns)",[
+      ["easy-and-medium","Easy and Medium","Medium","learning"],
+      ["hard","Hard","Hard","learning"]
+    ]],
+    ["Patterns",[
+      ["pattern-1","Pattern 1","Easy","practice"],
+      ["pattern-2","Pattern 2","Easy","practice"],
+      ["pattern-3","Pattern 3","Easy","practice"],
+      ["pattern-4","Pattern 4","Easy","practice"],
+      ["pattern-5","Pattern 5","Easy","practice"],
+      ["pattern-6","Pattern 6","Easy","practice"],
+      ["pattern-7","Pattern 7","Easy","practice"],
+      ["pattern-8","Pattern 8","Easy","practice"],
+      ["pattern-9","Pattern 9","Easy","practice"],
+      ["pattern-10","Pattern 10","Easy","practice"],
+      ["pattern-11","Pattern 11","Easy","practice"],
+      ["pattern-12","Pattern 12","Easy","practice"],
+      ["pattern-13","Pattern 13","Easy","practice"],
+      ["pattern-14","Pattern 14","Easy","practice"],
+      ["pattern-15","Pattern 15","Easy","practice"],
+      ["pattern-16","Pattern 16","Easy","practice"],
+      ["pattern-17","Pattern 17","Easy","practice"],
+      ["pattern-18","Pattern 18","Easy","practice"],
+      ["pattern-19","Pattern 19","Easy","practice"],
+      ["pattern-20","Pattern 20","Medium","practice"],
+      ["pattern-21","Pattern 21","Medium","practice"],
+      ["pattern-22","Pattern 22","Medium","practice"]
+    ]],
+    ["Time Complexity",[
+      ["theory-with-examples","Theory with examples","Medium","learning"]
+    ]],
+    ["Standard Libraries & Collections",[
+      ["stl","STL","Medium","learning"],
+      ["java-collections","Java Collections","Medium","learning"],
+      ["python-libraries-part-1","Python Libraries Part 1","Easy","learning"],
+      ["python-libraries-part-2","Python Libraries Part 2","Medium","learning"]
+    ]],
+    ["Concept Basics",[
+      ["basic-maths","Basic Maths","Easy","learning"],
+      ["basic-arrays-hashing-and-strings","Basic Arrays","Easy","learning","/blogs/data-structure-and-algorithm/arrays/array-basics"],
+      ["basic-hashing","Basic Hashing","Easy","learning","/blogs/data-structure-and-algorithm/hashing/hashing-data-structures"],
+      ["basic-string","Basic String","Easy","learning","/blogs/data-structure-and-algorithm/hashing/string-introduction-vowels-consonants-search-frequency-reverse-and-case-conversion"]
+    ]],
+    ["Basic Maths",[
+      ["count-all-digits-of-a-number","Count all Digits of a Number","Easy","practice"],
+      ["count-number-of-odd-digits-in-a-number","Count number of odd digits in a number","Easy","practice"],
+      ["reverse-a-number","Reverse a number","Medium","practice"],
+      ["palindrome-number","Palindrome Number","Easy","practice"],
+      ["return-the-largest-digit-in-a-number","Return the Largest Digit in a Number","Easy","practice"],
+      ["factorial-of-a-given-number-i","Factorial of a given number","Easy","practice"],
+      ["check-if-the-number-if-armstrong","Check if the Number is Armstrong","Easy","practice"],
+      ["check-for-perfect-number","Check for Perfect Number","Easy","practice"],
+      ["check-for-prime-number","Check for Prime Number","Medium","practice"],
+      ["count-of-prime-numbers-till-n","Count of Prime Numbers till N","Easy","practice"],
+      ["gcd-of-two-numbers","GCD of Two Numbers","Medium","practice"],
+      ["lcm-of-two-numbers","LCM of two numbers","Medium","practice"],
+      ["divisors-of-a-number","Divisors of a Number","Medium","practice"]
+    ]],
+    ["Basic Arrays",[
+      ["sum-of-array-elements","Sum of Array Elements","Easy","practice"],
+      ["count-of-odd-numbers-in-array","Count of odd numbers in Array","Easy","practice"],
+      ["check-if-the-array-is-sorted-i","Check if the Array is Sorted I","Easy","practice"],
+      ["reverse-an-array","Reverse an array","Easy","practice"]
+    ]],
+    ["Basic Hashing",[
+      ["highest-occurring-element-in-an-array","Highest Occurring Element in an Array","Medium","practice"],
+      ["second-highest-occurring-element","Second Highest Occurring Element","Medium","practice"],
+      ["sum-of-highest-and-lowest-frequency","Sum of Highest and Lowest Frequency","Medium","practice"]
+    ]],
+    ["Basic Strings",[
+      ["reverse-a-string-ii","Reverse a String II","Easy","practice"],
+      ["palindrome-check","Palindrome Check","Medium","practice"],
+      ["largest-odd-number-in-a-string","Largest Odd Number in a String","Medium","practice"],
+      ["longest-common-prefix","Longest Common Prefix","Medium","practice"],
+      ["isomorphic-string","Isomorphic Strings","Easy","practice"],
+      ["rotate-string","Rotate String","Medium","practice"],
+      ["valid-anagram","Valid Anagram","Easy","practice"],
+      ["sort-characters-by-frequency","Sort Characters by Frequency","Medium","practice"]
+    ]],
+    ["Basic Recursion",[
+      ["recursion-theory","Recursion Theory","Medium","learning"],
+      ["recursion-concepts-with-parameters","Recursion Concepts with Parameters","Medium","learning"],
+      ["sum-of-first-n-numbers","Sum of First N Numbers","Easy","practice"],
+      ["factorial-of-a-given-number-ii","Factorial of a Given Number","Easy","practice"],
+      ["sum-of-array-elements-ii","Sum of Array Elements II","Easy","practice"],
+      ["reverse-a-string-i","Reverse a String I","Easy","practice"],
+      ["check-if-string-is-palindrome-or-not-","Check if String is Palindrome or Not","Easy","practice"],
+      ["check-if-a-number-is-prime-or-not","Check if a Number is Prime or Not","Medium","practice"],
+      ["reverse-an-array-ii","Reverse an array 2","Medium","practice"],
+      ["check-if-the-array-is-sorted-ii","Check if the Array is Sorted II","Easy","practice"],
+      ["sum-of-digits-in-a-given-number","Sum of Digits in a Given Number","Easy","practice"],
+      ["fibonacci-number","Fibonacci Number","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Algorithms",[
+      ["selection-sort","Selection Sort","Medium","practice"],
+      ["bubble-sort","Bubble Sort","Medium","practice"],
+      ["insertion-sorting","Insertion Sorting","Medium","practice"],
+      ["merge-sorting","Merge Sorting","Medium","practice"],
+      ["quick-sorting","Quick Sorting","Medium","practice"],
+      ["recursive-bubble-sort","Recursive Bubble Sort","Medium","practice"],
+      ["recursive-insertion-sort","Recursive Insertion Sort","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Fundamentals",[
+      ["linear-search","Linear Search","Easy","practice"],
+      ["largest-element","Largest Element","Easy","practice"],
+      ["second-largest-element","Second Largest Element","Easy","practice"],
+      ["maximum-consecutive-ones","Maximum Consecutive Ones","Easy","practice"],
+      ["left-rotate-array-by-one","Left Rotate Array by One","Easy","practice"],
+      ["left-rotate-array","Left Rotate Array by K Places","Medium","practice"]
+    ]],
+    ["Logic Building",[
+      ["move-zeros-to-end","Move Zeros to End","Easy","practice"],
+      ["remove-duplicates-from-sorted-array","Remove duplicates from sorted array","Easy","practice"],
+      ["find-missing-number","Find missing number","Easy","practice"],
+      ["union-of-two-sorted-arrays","Union of two sorted arrays","Medium","practice"],
+      ["intersection-of-two-sorted-arrays","Intersection of two sorted arrays","Medium","practice"]
+    ]],
+    ["FAQs(Medium)",[
+      ["majority-element-i","Majority Element-I","Medium","practice"],
+      ["leaders-in-an-array","Leaders in an Array","Medium","practice"],
+      ["rearrange-array-elements-by-sign","Rearrange array elements by sign","Medium","practice"],
+      ["print-the-matrix-in-spiral-manner","Print the matrix in spiral manner","Medium","practice"],
+      ["pascals-triangle-i","Pascal's Triangle I","Medium","practice"],
+      ["pascals-triangle-ii","Pascal's Triangle II","Medium","practice"],
+      ["pascals-triangle-iii","Pascal's Triangle III","Medium","practice"],
+      ["rotate-matrix-by-90-degrees","Rotate matrix by 90 degrees","Medium","practice"],
+      ["set-matrix-zeroes","Set Matrix Zeroes","Medium","practice"],
+      ["two-sum","Two Sum","Easy","practice"],
+      ["3-sum","3 Sum","Medium","practice"],
+      ["4-sum","4 Sum","Hard","practice"],
+      ["sort-an-array-of-0's-1's-and-2's","Sort an array of 0's 1's and 2's","Medium","practice"],
+      ["kadane's-algorithm","Kadane's Algorithm","Medium","practice"],
+      ["next-permutation","Next Permutation","Medium","practice"]
+    ]],
+    ["FAQs(Hard)",[
+      ["majority-element-ii","Majority Element-II","Medium","practice"],
+      ["find-the-repeating-and-missing-number","Find the repeating and missing number","Medium","practice"],
+      ["count-inversions","Count Inversions","Hard","practice"],
+      ["reverse-pairs","Reverse Pairs","Hard","practice"],
+      ["maximum-product-subarray-in-an-array","Maximum Product Subarray in an Array","Medium","practice"],
+      ["merge-two-sorted-arrays-without-extra-space","Merge two sorted arrays without extra space","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Theory",[
+      ["basic-hashing","Basic Hashing","Easy","learning","/blogs/data-structure-and-algorithm/hashing/hashing-data-structures"]
+    ]],
+    ["FAQs",[
+      ["longest-consecutive-sequence-in-an-array","Longest Consecutive Sequence in an Array","Medium","practice"],
+      ["longest-subarray-with-sum-k","Longest subarray with sum K","Medium","practice"],
+      ["largest-subarray-with-sum-0","Largest Subarray with Sum 0","Medium","practice"],
+      ["count-subarrays-with-given-sum","Count subarrays with given sum","Medium","practice"],
+      ["count-subarrays-with-given-xor-k","Count subarrays with given xor K","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Fundamentals",[
+      ["search-x-in-sorted-array","Search X in sorted array","Easy","practice"],
+      ["lower-bound-","Lower Bound","Medium","practice"],
+      ["upper-bound","Upper Bound","Medium","practice"]
+    ]],
+    ["Logic Building",[
+      ["search-insert-position","Search insert position","Easy","practice"],
+      ["floor-and-ceil-in-sorted-array","Floor and Ceil in Sorted Array","Medium","practice"],
+      ["first-and-last-occurrence","First and last occurrence","Medium","practice"],
+      ["search-in-rotated-sorted-array-i","Search in rotated sorted array-I","Medium","practice"],
+      ["search-in-rotated-sorted-array-2","Search in rotated sorted array-II","Medium","practice"],
+      ["find-minimum-in-rotated-sorted-array","Find minimum in Rotated Sorted Array","Medium","practice"],
+      ["find-out-how-many-times-the-array-is-rotated","Find out how many times the array is rotated","Medium","practice"],
+      ["single-element-in-sorted-array","Single element in sorted array","Medium","practice"],
+      ["count-occurrences-in-a-sorted-array","Count Occurrences in a Sorted Array","Medium","practice"]
+    ]],
+    ["On answers",[
+      ["find-square-root-of-a-number","Find square root of a number","Medium","practice"],
+      ["find-nth-root-of-a-number","Find Nth root of a number","Medium","practice"],
+      ["find-the-smallest-divisor","Find the smallest divisor","Medium","practice"],
+      ["koko-eating-bananas","Koko eating bananas","Hard","practice"],
+      ["minimum-days-to-make-m-bouquets","Minimum days to make M bouquets","Hard","practice"],
+      ["capacity-to-ship-packages-within-d-days","Capacity to Ship Packages Within D Days","Hard","practice"],
+      ["kth-missing-positive-number","Kth Missing Positive Number","Hard","practice"],
+      ["painters-partition","Painter's Partition","Hard","practice"]
+    ]],
+    ["FAQs",[
+      ["aggressive-cows","Aggressive Cows","Hard","practice"],
+      ["book-allocation-problem","Book Allocation Problem","Hard","practice"],
+      ["find-peak-element","Find peak element","Medium","practice"],
+      ["median-of-2-sorted-arrays","Median of 2 sorted arrays","Hard","practice"],
+      ["kth-element-of-2-sorted-arrays","Kth element of 2 sorted arrays","Hard","practice"],
+      ["minimise-max-distance-to-gas-stations","Minimize Max Distance to Gas Station","Hard","practice"],
+      ["split-array---largest-sum","Split array - largest sum","Hard","practice"]
+    ]],
+    ["2D Arrays",[
+      ["find-row-with-maximum-1's","Find row with maximum 1's","Medium","practice"],
+      ["search-in-a-2d-matrix","Search in a 2D Matrix","Medium","practice"],
+      ["search-in-2d-matrix-ii","Search in 2D matrix - II","Medium","practice"],
+      ["find-peak-element-ii","Find Peak Element - II","Medium","practice"],
+      ["matrix-median","Matrix Median","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Parentheses",[
+      ["remove-outermost-parentheses","Remove Outermost Parentheses","Medium","practice"],
+      ["maximum-nesting-depth-of-the-parentheses","Maximum Nesting Depth of the Parentheses","Medium","practice"]
+    ]],
+    ["String Conversions",[
+      ["roman-to-integer","Roman to Integer","Easy","practice"],
+      ["string-to-integer-atoi","String to Integer (atoi)","Medium","practice"]
+    ]],
+    ["Substring Problems",[
+      ["count-number-of-substring","Count Number of Substrings","Hard","practice"],
+      ["longest-palindromic-substring","Longest Palindromic Substring","Medium","practice"],
+      ["sum-of-beauty-of-all-substrings","Sum of Beauty of All Substrings","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Implementation Problems",[
+      ["pow(x,n)","Pow(x,n)","Medium","practice"],
+      ["generate-parentheses","Generate Parentheses","Medium","practice"],
+      ["power-set","Power Set","Medium","practice"],
+      ["count-good-numbers","Count Good Numbers","Medium","practice"],
+      ["reverse-a-stack","Reverse a Stack","Medium","practice"]
+    ]],
+    ["Subsequence Pattern Problems",[
+      ["learn-all-patterns-of-subsequences","Learn All Patterns of Subsequences (Theory)","Concept","learning"],
+      ["check-if-there-exists-a-subsequence-with-sum-k","Check if there exists a subsequence with sum K","Medium","practice"],
+      ["count-all-subsequences-with-sum-k","Count all subsequences with sum K","Medium","practice"],
+      ["generate-binary-strings-without-consecutive-1s","Generate Binary Strings Without Consecutive 1s","Medium","practice"]
+    ]],
+    ["FAQs (Medium)",[
+      ["combination-sum","Combination Sum","Medium","practice"],
+      ["combination-sum-ii","Combination Sum II","Medium","practice"],
+      ["subsets-i","Subsets I","Medium","practice"],
+      ["subsets-ii","Subsets II","Medium","practice"],
+      ["combination-sum-iii","Combination Sum III","Hard","practice"]
+    ]],
+    ["Hard",[
+      ["letter-combinations-of-a-phone-number","Letter Combinations of a Phone Number","Hard","practice"]
+    ]],
+    ["FAQs (Hard)",[
+      ["palindrome-partitioning","Palindrome partitioning","Hard","practice"],
+      ["word-search","Word Search","Hard","practice"],
+      ["n-queen","N Queen","Hard","practice"],
+      ["rat-in-a-maze","Rat in a Maze","Hard","practice"],
+      ["m-coloring-problem","M Coloring Problem","Hard","practice"],
+      ["sudoko-solver","Sudoku Solver","Hard","practice"],
+      ["expression-add-operators","Expression Add Operators","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Fundamentals (Single LL)",[
+      ["introduction-to-singly-linkedlist","Introduction to Singly LinkedList","Easy","learning","/blogs/data-structure-and-algorithm/linked-lists/singly-linked-list"],
+      ["traversal-in-linked-list","Traversal in Linked List","Easy","practice"],
+      ["deletion-in-linked-list","Deletion in Linked List","Medium","learning"],
+      ["insertion-in-linked-list","Insertion in Linked List","Medium","learning"],
+      ["deletion-of-the-head-of-ll","Deletion of the head of LL","Medium","practice"],
+      ["deletion-of-the-tail-of-ll","Deletion of the tail of Linked List","Medium","practice"],
+      ["deletion-of-the-kth-element-of-ll","Deletion of the Kth element of Linked List","Medium","practice"],
+      ["delete-the-element-with-value-x","Delete the element with value X","Medium","practice"],
+      ["insertion-at-the-head-of-ll","Insertion at the head of Linked List","Medium","practice"],
+      ["insertion-at-the-tail-of-ll","Insertion at the tail of Linked List","Medium","practice"],
+      ["insertion-at-the-kth-position-of-ll","Insertion at the Kth position of Linked List","Medium","practice"],
+      ["insertion-before-the-value-x-in-ll","Insertion before the value X in Linked List","Medium","practice"],
+      ["find-the-length-of-the-linked-list","Find the length of the Linked List","Easy","practice"],
+      ["search-in-linked-list","Search in Linked List","Medium","practice"]
+    ]],
+    ["Fundamentals (Doubly LL)",[
+      ["introduction-to-doubly-ll","Introduction to Doubly LL","Easy","learning","/blogs/data-structure-and-algorithm/linked-lists/doubly-linked-list"],
+      ["deletion-in-doubly-ll","Deletion in Doubly LL","Medium","learning"],
+      ["insertion-in-dll","Insertion in DLL","Medium","learning"],
+      ["convert-array-to-dll","Convert Array to Doubly Linked List","Medium","practice"],
+      ["delete-tail-of-dll","Delete Tail of Doubly Linked List","Medium","practice"],
+      ["delete-kth-element-of-dll","Delete Kth Element of Doubly Linked List","Medium","practice"],
+      ["removing-given-node-in-dll","Removing given node in Doubly Linked List","Medium","practice"],
+      ["insert-node-before-head-in-dll","Insert node before head in Doubly Linked List","Medium","practice"],
+      ["insert-node-before-tail-in-dll","Insert node before tail in Doubly Linked List","Medium","practice"],
+      ["insert-node-before-kth-node-in-dll","Insert node before (kth node) in Doubly Linked List","Medium","practice"],
+      ["insert-before-given-node-in-dll","Insert before given node in Doubly Linked List","Medium","practice"],
+      ["delete-head-of-dll","Delete head of Doubly Linked List","Medium","practice"],
+      ["reverse-a-doubly-linked-list","Reverse a Doubly Linked List","Medium","practice"]
+    ]],
+    ["Logic Building",[
+      ["add-two-numbers-in-ll","Add two numbers in Linked List","Medium","practice"],
+      ["segregate-odd-and-even-nodes-in-ll","Segregate odd and even nodes in Linked List","Medium","practice"],
+      ["sort-a-ll-of-0's-1's-and-2's","Sort a Linked List of 0's 1's and 2's","Medium","practice"],
+      ["remove-nth-node-from-the-back-of-the-ll","Remove Nth node from the back of the LL","Medium","practice"],
+      ["reverse-a-ll","Reverse a LL","Medium","practice"]
+    ]],
+    ["FAQs (Medium)",[
+      ["add-one-to-a-number-represented-by-ll","Add one to a number represented by LL","Medium","practice"],
+      ["find-middle-of-linked-list","Find Middle of Linked List","Easy","practice"],
+      ["delete-the-middle-node-in-ll","Delete the middle node in LL","Medium","practice"],
+      ["check-if-ll-is-palindrome-or-not","Check if LL is palindrome or not","Medium","practice"],
+      ["find-the-intersection-point-of-y-ll","Find the intersection point of Y LL","Medium","practice"],
+      ["detect-a-loop-in-ll","Detect a loop in LL","Medium","practice"],
+      ["find-the-starting-point-in-ll","Find the starting point in LL","Medium","practice"],
+      ["length-of-loop-in-ll","Length of loop in LL","Medium","practice"]
+    ]],
+    ["FAQs (Hard)",[
+      ["reverse-ll-in-group-of-given-size-k","Reverse LL in group of given size K","Hard","practice"],
+      ["rotate-a-ll","Rotate a LL","Medium","practice"],
+      ["merge-sorted-lists-","Merge two Sorted Lists","Easy","practice"],
+      ["flattening-of-ll","Flattening of LL","Hard","practice"],
+      ["sort-ll","Sort LL","Medium","practice"],
+      ["clone-a-ll-with-random-and-next-pointer","Clone a LL with random and next pointer","Hard","practice"]
+    ]],
+    ["FAQS (DLL)",[
+      ["delete-all-occurrences-of-a-key-in-dll","Delete all occurrences of a key in DLL","Medium","practice"],
+      ["remove-duplicated-from-sorted-dll","Remove duplicates from sorted DLL","Medium","practice"],
+      ["find-pairs-with-given-sum-in-doubly-linked-list","Find Pairs with Given Sum in Doubly Linked List","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Theory",[
+      ["introduction-to-bits-and-tricks","Introduction to Bits and Tricks","Easy","learning","/blogs/data-structure-and-algorithm/programming-fundamentals/bit-basics-and-operators"]
+    ]],
+    ["Bit Fundamentals",[
+      ["check-if-the-i-th-bit-is-set-or-not","Check if the i-th bit is Set or Not","Easy","practice"],
+      ["check-if-a-number-is-odd-or-not","Check if a Number is Odd or Not","Easy","practice"],
+      ["check-if-a-number-is-power-of-2-or-not","Check if a Number is Power of 2 or Not","Easy","practice"],
+      ["count-the-number-of-set-bits","Count the Number of Set Bits","Easy","practice"],
+      ["set-the-rightmost-unset-bit","Set the Rightmost Unset Bit","Easy","practice"],
+      ["swap-two-numbers","Swap Two Numbers","Easy","practice"]
+    ]],
+    ["Problems",[
+      ["minimum-bit-flips-to-convert-number","Minimum Bit Flips to Convert Number","Easy","practice"],
+      ["single-number---i","Single Number - I","Easy","practice"],
+      ["single-number---ii","Single Number - II","Medium","practice"],
+      ["single-number---iii","Single Number - III","Hard","practice"],
+      ["divide-two-numbers-without-multiplication-and-division","Divide two numbers without multiplication and division","Medium","practice"],
+      ["power-set-bit-manipulation","Power Set Bit Manipulation","Medium","practice"],
+      ["xor-of-numbers-in-a-given-range","XOR of numbers in a given range","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Easy",[
+      ["assign-cookies","Assign Cookies","Medium","practice"],
+      ["lemonade-change","Lemonade Change","Medium","practice"],
+      ["fractional-knapsack","Fractional Knapsack","Medium","practice"],
+      ["jump-game---i","Jump Game - I","Medium","practice"]
+    ]],
+    ["Scheduling and Interval Problems",[
+      ["shortest-job-first","Shortest Job First","Medium","practice"],
+      ["job-sequencing-problem","Job sequencing Problem","Medium","practice"],
+      ["n-meetings-in-one-room","N meetings in one room","Medium","practice"],
+      ["non-overlapping-intervals","Non-overlapping Intervals","Medium","practice"],
+      ["insert-interval","Insert Interval","Medium","practice"],
+      ["merge-intervals","Merge Intervals","Medium","practice"],
+      ["minimum-number-of-platforms-required-for-a-railway","Minimum number of platforms required for a railway","Medium","practice"]
+    ]],
+    ["Hard",[
+      ["valid-paranthesis-checker","Valid Parenthesis Checker","Hard","practice"],
+      ["candy","Candy","Hard","practice"],
+      ["jump-game-ii","Jump Game II","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Pattern and Template",[
+      ["theory","Theory","Medium","learning","/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/template-mental-model"]
+    ]],
+    ["Constant Window",[
+      ["maximum-points-you-can-obtain-from-cards-","Maximum Points You Can Obtain from Cards","Medium","practice"]
+    ]],
+    ["Longest and Smallest Window Problems",[
+      ["longest-substring-without-repeating-characters","Longest Substring Without Repeating Characters","Medium","practice"],
+      ["max-consecutive-ones-iii","Max Consecutive Ones III","Medium","practice"],
+      ["fruit-into-baskets","Fruit Into Baskets","Medium","practice"],
+      ["longest-substring-with-at-most-k-distinct-characters","Longest Substring With At Most K Distinct Characters","Hard","practice"],
+      ["longest-repeating-character-replacement","Longest Repeating Character Replacement","Hard","practice"],
+      ["minimum-window-substring-","Minimum Window Substring","Hard","practice"],
+      ["minimum-window-subsequence","Minimum Window Subsequence","Hard","practice"]
+    ]],
+    ["Counting Subarrays / Substrings Problems",[
+      ["number-of-substrings-containing-all-three-characters","Number of Substrings Containing All Three Characters","Medium","practice"],
+      ["binary-subarrays-with-sum","Binary Subarrays With Sum","Medium","practice"],
+      ["count-number-of-nice-subarrays","Count number of Nice subarrays","Hard","practice"],
+      ["subarrays-with-k-different-integers","Subarrays with K Different Integers","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Implementation",[
+      ["implementation-using-different-ds","Implementation using different DS","Medium","learning"],
+      ["implement-stack-using-arrays","Implement Stack using Arrays","Medium","practice"],
+      ["implement-queue-using-arrays","Implement Queue using Arrays","Medium","practice"],
+      ["implement-stack-using-queue","Implement Stack using Queue","Medium","practice"],
+      ["implement-queue-using-stack","Implement Queue using Stack","Medium","practice"],
+      ["implement-stack-using-linkedlist","Implement stack using Linkedlist","Medium","practice"],
+      ["implement-queue-using-linkedlist","Implement queue using Linkedlist","Medium","practice"],
+      ["balanced-paranthesis","Balanced Paranthesis","Medium","practice"]
+    ]],
+    ["Prefix, Infix and Postfix Conversions",[
+      ["infix-to-postfix-conversion","Infix to Postfix Conversion","Medium","practice"],
+      ["infix-to-prefix-conversion","Infix to Prefix Conversion","Medium","practice"],
+      ["prefix-to-infix-conversion","Prefix to Infix Conversion","Medium","practice"],
+      ["prefix-to-postfix-conversion","Prefix to Postfix Conversion","Medium","practice"],
+      ["postfix-to-infix-conversion","Postfix to Infix Conversion","Medium","practice"],
+      ["postfix-to-prefix-conversion","Postfix to Prefix Conversion","Medium","practice"]
+    ]],
+    ["Monotonic Stack",[
+      ["next-greater-element","Next Greater Element","Medium","practice"],
+      ["next-greater-element---2","Next Greater Element - 2","Medium","practice"],
+      ["asteroid-collision","Asteroid Collision","Medium","practice"],
+      ["sum-of-subarray-minimums","Sum of Subarray Minimums","Medium","practice"],
+      ["sum-of-subarray-ranges","Sum of Subarray Ranges","Medium","practice"],
+      ["remove-k-digits","Remove K Digits","Medium","practice"],
+      ["next-smaller-element","Next Smaller Element","Medium","practice"]
+    ]],
+    ["FAQs",[
+      ["implement-min-stack","Implement Min Stack","Medium","practice"],
+      ["sliding-window-maximum","Sliding Window Maximum","Hard","practice"],
+      ["trapping-rainwater","Trapping Rainwater","Hard","practice"],
+      ["largest-rectangle-in-a-histogram","Largest rectangle in a histogram","Hard","practice"],
+      ["maximum-rectangles","Maximum Rectangles","Hard","practice"],
+      ["stock-span-problem","Stock span problem","Medium","practice"],
+      ["celebrity-problem","Celebrity Problem","Medium","practice"],
+      ["lru-cache","LRU Cache","Hard","practice"],
+      ["lfu-cache","LFU Cache","Hard","practice"],
+      ["number-of-greater-elements-to-the-right","Number of Greater Elements to the Right","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Theory/Traversals",[
+      ["introduction-","Introduction","Easy","learning","/blogs/data-structure-and-algorithm/trees/binary-tree-data-structure"],
+      ["inorder-traversal","Inorder Traversal","Easy","practice"],
+      ["preorder-traversal","Preorder Traversal","Easy","practice"],
+      ["postorder-traversal","Postorder Traversal","Easy","practice"],
+      ["level-order-traversal","Level Order Traversal","Medium","practice"],
+      ["pre,-post,-inorder-in-one-traversal","Pre, Post, Inorder in one traversal","Medium","practice"]
+    ]],
+    ["Medium Problems",[
+      ["maximum-depth-in-bt","Maximum Depth in BT","Medium","practice"],
+      ["check-if-two-trees-are-identical-or-not","Check if two trees are identical or not","Medium","practice"],
+      ["check-for-balanced-binary-tree","Check for balanced binary tree","Medium","practice"],
+      ["diameter-of-binary-tree","Diameter of Binary Tree","Medium","practice"],
+      ["maximum-path-sum-","Maximum path sum","Hard","practice"],
+      ["check-for-symmetrical-bts","Check for symmetrical BTs","Medium","practice"],
+      ["children-sum-property-in-binary-tree","Children Sum Property in Binary Tree","Medium","practice"]
+    ]],
+    ["FAQs",[
+      ["zig-zag-or-spiral-traversal","Zig Zag or Spiral Traversal","Medium","practice"],
+      ["boundary-traversal","Boundary Traversal","Medium","practice"],
+      ["vertical-order-traversal","Vertical Order Traversal","Hard","practice"],
+      ["top-view-of-bt","Top View of BT","Medium","practice"],
+      ["bottom-view-of-bt","Bottom view of BT","Medium","practice"],
+      ["right-left-view-of-bt","Right/Left View of BT","Medium","practice"],
+      ["print-root-to-leaf-path-in-bt","Print root to leaf path in BT","Medium","practice"],
+      ["lca-in-bt","Lowest Common Ancestor in BT","Hard","practice"],
+      ["maximum-width-of-bt","Maximum Width of BT","Hard","practice"],
+      ["print-all-nodes-at-a-distance-of-k-in-bt","Print all nodes at a distance of K in BT","Hard","practice"],
+      ["minimum-time-taken-to-burn-the-bt-from-a-given-node","Minimum time taken to burn the BT from a given Node","Hard","practice"],
+      ["count-total-nodes-in-a-complete-bt","Count total nodes in a complete BT","Medium","practice"],
+      ["flatten-binary-tree-to-linked-list","Flatten Binary Tree to Linked List","Hard","practice"]
+    ]],
+    ["Construction Problems",[
+      ["requirements-needed-to-construct-a-unique-bt","Requirements needed to construct a unique BT","Medium","practice"],
+      ["construct-a-bt-from-preorder-and-inorder","Construct a BT from Preorder and Inorder","Medium","practice"],
+      ["construct-a-bt-from-postorder-and-inorder","Construct a BT from Postorder and Inorder","Medium","practice"],
+      ["serialize-and-de-serialize-bt","Serialize and De-serialize BT","Hard","practice"]
+    ]],
+    ["Traversal in Constant Space",[
+      ["morris-inorder-traversal-","Morris Inorder Traversal","Hard","practice"],
+      ["morris-preorder-traversal-","Morris Preorder Traversal","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Theory and Basics",[
+      ["introduction-to-bst","Introduction to BST","Easy","learning","/blogs/data-structure-and-algorithm/binary-search-trees/binary-search-tree"],
+      ["search-in-bst","Search in BST","Easy","practice"],
+      ["floor-and-ceil-in-a-bst","Floor and Ceil in a BST","Medium","practice"],
+      ["minimum-and-maximum-in-bst","Minimum and Maximum in BST","Easy","practice"]
+    ]],
+    ["Medium",[
+      ["insert-a-given-node-in-bst","Insert a given node in BST","Medium","practice"],
+      ["delete-a-node-in-bst","Delete a node in BST","Medium","practice"],
+      ["kth-smallest-and-largest-element-in-bst","Kth Smallest and Largest element in BST","Medium","practice"],
+      ["check-if-a-tree-is-a-bst-or-not","Check if a tree is a BST or not","Medium","practice"],
+      ["lca-in-bst","LCA in BST","Medium","practice"],
+      ["construct-a-bst-from-a-preorder-traversal","Construct a BST from a preorder traversal","Medium","practice"],
+      ["inorder-successor-and-predecessor-in-bst","Inorder successor and predecessor in BST","Medium","practice"]
+    ]],
+    ["FAQs",[
+      ["bst-iterator","BST iterator","Medium","practice"],
+      ["two-sum-in-bst","Two sum in BST","Medium","practice"],
+      ["correct-bst-with-two-nodes-swapped","Correct BST with two nodes swapped","Hard","practice"],
+      ["largest-bst-in-binary-tree","Largest BST in Binary Tree","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Theory and Implementation",[
+      ["heaps-theory","Heaps (Theory Video)","Medium","learning","/blogs/data-structure-and-algorithm/heaps-and-priority-queues/introduction-to-heap"],
+      ["heapify-algorithm","Heapify Algorithm","Medium","practice"],
+      ["build-heap-from-a-given-array","Build heap from a given Array","Medium","practice"],
+      ["implement-min-heap","Implement Min Heap","Medium","practice"],
+      ["implement-max-heap","Implement Max Heap","Medium","practice"],
+      ["check-if-an-array-represents-a-min-heap-","Check if an array represents a min heap","Medium","practice"],
+      ["convert-min-heap-to-max-heap","Convert Min Heap to Max Heap","Medium","practice"],
+      ["heap-sort","Heap Sort","Hard","practice"],
+      ["k-th-largest-element-in-an-array","K-th Largest element in an array","Hard","practice"]
+    ]],
+    ["FAQs",[
+      ["kth-largest-element-in-a-stream-of-running-integers","Kth largest element in a stream of running integers","Hard","practice"],
+      ["sort-a-k-sorted-array","Sort a K-Sorted Array","Medium","practice"],
+      ["merge-k-sorted-lists","Merge K sorted Lists","Hard","practice"],
+      ["replace-elements-by-their-rank","Replace Elements by Their Rank","Medium","practice"],
+      ["task-scheduler","Task Scheduler","Medium","practice"],
+      ["hand-of-straights","Hand of Straights","Medium","practice"],
+      ["design-twitter","Design Twitter","Medium","practice"],
+      ["minimum-cost-to-connect-sticks","Minimum Cost to Connect Sticks","Medium","practice"],
+      ["maximum-sum-combination","Maximum Sum Combination","Medium","practice"],
+      ["find-median-from-data-stream","Find Median from Data Stream","Hard","practice"],
+      ["top-k-frequent-elements","Top K Frequent Elements","Medium","practice"]
+    ]]
+  ],
+  [
+    ["Theory and traversals",[
+      ["introduction-to-graph","Introduction to Graph","Easy","learning","/blogs/data-structure-and-algorithm/graphs/introduction-to-graph"],
+      ["traversal-techniques","Traversal Techniques","Medium","practice"],
+      ["connected-components","Connected Components","Medium","practice"]
+    ]],
+    ["Traversal Problems",[
+      ["number-of-provinces","Number of provinces","Medium","practice"],
+      ["number-of-islands","Number of islands","Medium","practice"],
+      ["flood-fill-algorithm","Flood fill algorithm","Medium","practice"],
+      ["number-of-enclaves","Number of enclaves","Medium","practice"],
+      ["rotten-oranges","Rotten Oranges","Medium","practice"],
+      ["distance-of-nearest-cell-having-one","Distance of nearest cell having one","Medium","practice"],
+      ["surrounded-regions","Surrounded Regions","Medium","practice"],
+      ["number-of-distinct-islands","Number of distinct islands","Medium","practice"]
+    ]],
+    ["Cycles",[
+      ["detect-a-cycle-in-an-undirected-graph","Detect a cycle in an undirected graph","Medium","practice"],
+      ["bipartite-graph","Bipartite graph","Medium","practice"],
+      ["topological-sort-or-kahns-algorithm","Topological sort or Kahn's algorithm","Medium","practice"],
+      ["detect-a-cycle-in-a-directed-graph","Detect a cycle in a directed graph","Medium","practice"]
+    ]],
+    ["Hard Problems",[
+      ["find-eventual-safe-states","Find eventual safe states","Hard","practice"],
+      ["course-schedule-i","Course Schedule I","Hard","practice"],
+      ["course-schedule-ii","Course Schedule II","Hard","practice"],
+      ["alient-dictionary","Alien Dictionary","Hard","practice"],
+      ["shortest-path-in-dag","Shortest path in DAG","Medium","practice"],
+      ["shortest-path-in-undirected-graph-with-unit-weights","Shortest path in undirected graph with unit weights","Medium","practice"],
+      ["word-ladder-i","Word ladder I","Hard","practice"],
+      ["word-ladder-ii","Word ladder II","Hard","practice"]
+    ]],
+    ["Shortest Path Algorithms",[
+      ["dijkstra's-algorithm","Dijkstra's algorithm","Medium","practice"],
+      ["print-shortest-path-","Print Shortest Path","Medium","practice"],
+      ["shortest-path-with-minimum-effort","Shortest Distance in a Binary Maze","Medium","practice"],
+      ["path-with-minimum-effort","Path with minimum effort","Medium","practice"],
+      ["cheapest-flight-within-k-stops","Cheapest flight within K stops","Hard","practice"],
+      ["minimum-multiplications-to-reach-end","Minimum multiplications to reach end","Hard","practice"],
+      ["number-of-ways-to-arrive-at-destination","Number of ways to arrive at destination","Hard","practice"],
+      ["bellman-ford-algorithm","Bellman ford algorithm","Hard","practice"],
+      ["floyd-warshall-algorithm","Floyd warshall algorithm","Hard","practice"],
+      ["find-the-city-with-the-smallest-number-of-neighbors","Find the city with the smallest number of neighbors","Hard","practice"],
+      ["network-delay-time","Network Delay Time","Medium","practice"],
+      ["swim-in-rising-water","Swim in Rising Water","Hard","practice"]
+    ]],
+    ["Minimum Spanning Tree",[
+      ["mst-theory","MST theory","Medium","learning"],
+      ["disjoint-set-","Disjoint Set","Medium","practice"],
+      ["find-the-mst-weight","Find the MST weight","Medium","practice"]
+    ]],
+    ["Hard Problems II",[
+      ["number-of-operations-to-make-network-connected","Number of operations to make network connected","Medium","practice"],
+      ["accounts-merge","Accounts merge","Medium","practice"],
+      ["number-of-islands-ii","Number of islands II","Hard","practice"],
+      ["making-a-large-island","Making a large island","Hard","practice"],
+      ["most-stones-removed-with-same-row-or-column","Most stones removed with same row or column","Hard","practice"]
+    ]],
+    ["Additional Algorithms",[
+      ["kosaraju's-algorithm","Kosaraju's algorithm","Hard","practice"],
+      ["bridges-in-graph","Bridges in graph","Hard","practice"],
+      ["articulation-point-in-graph","Articulation point in graph","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Introduction",[
+      ["introduction-to-dp","Introduction to DP","Easy","learning","/blogs/data-structure-and-algorithm/dynamic-programming/dynamic-programming-memoization-tabulation"]
+    ]],
+    ["1D DP",[
+      ["climbing-stairs","Climbing stairs","Medium","practice"],
+      ["frog-jump","Frog Jump","Medium","practice"],
+      ["frog-jump-with-k-distances","Frog jump with K distances","Medium","practice"],
+      ["maximum-sum-of-non-adjacent-elements","Maximum sum of non adjacent elements","Medium","practice"],
+      ["house-robber","House robber","Medium","practice"]
+    ]],
+    ["2D DP",[
+      ["ninja's-training","Ninja's training","Medium","practice"]
+    ]],
+    ["DP on grids",[
+      ["grid-unique-paths","Grid unique paths","Medium","practice"],
+      ["unique-paths-ii","Unique paths II","Hard","practice"],
+      ["minimum-falling-path-sum","Minimum Falling Path Sum","Medium","practice"],
+      ["triangle","Triangle","Medium","practice"],
+      ["cherry-pickup-ii","Cherry pickup II","Hard","practice"],
+      ["count-square-submatrices-with-all-one","Count Square Submatrices with All Ones","Hard","practice"]
+    ]],
+    ["DP on stocks",[
+      ["best-time-to-buy-and-sell-stock","Best time to buy and sell stock","Medium","practice"],
+      ["best-time-to-buy-and-sell-stock-ii","Best time to buy and sell stock II","Medium","practice"],
+      ["best-time-to-buy-and-sell-stock-iii","Best time to buy and sell stock III","Hard","practice"],
+      ["best-time-to-buy-and-sell-stock-iv","Best time to buy and sell stock IV","Hard","practice"],
+      ["best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees","Best time to buy and sell stock with transaction fees","Medium","practice"],
+      ["best-time-to-buy-and-sell-stock-with-cooldown","Best Time to Buy and Sell Stock with Cooldown","Medium","practice"]
+    ]],
+    ["DP on subsequences",[
+      ["subset-sum-equals-to-target","Subset sum equals to target","Medium","practice"],
+      ["partition-equal-subset-sum","Partition equal subset sum","Medium","practice"],
+      ["partition-a-set-into-two-subsets-with-minimum-absolute-sum-difference","Partition a set into two subsets with minimum absolute sum difference","Hard","practice"],
+      ["count-subsets-with-sum-k","Count subsets with sum K","Medium","practice"],
+      ["count-partitions-with-given-difference","Count partitions with given difference","Medium","practice"],
+      ["0-and-1-knapsack","0 and 1 Knapsack","Medium","practice"],
+      ["minimum-coins","Minimum coins","Medium","practice"],
+      ["target-sum","Target sum","Medium","practice"],
+      ["coin-change-ii","Coin change II","Hard","practice"],
+      ["unbounded-knapsack","Unbounded knapsack","Medium","practice"],
+      ["rod-cutting-problem","Rod cutting problem","Hard","practice"]
+    ]],
+    ["LIS",[
+      ["longest-increasing-subsequence","Longest Increasing Subsequence","Medium","practice"],
+      ["print-longest-increasing-subsequence","Print Longest Increasing Subsequence","Hard","practice"],
+      ["largest-divisible-subset","Largest Divisible Subset","Medium","practice"],
+      ["longest-string-chain","Longest String Chain","Medium","practice"],
+      ["longest-bitonic-subsequence","Longest Bitonic Subsequence","Medium","practice"],
+      ["number-of-longest-increasing-subsequences","Number of Longest Increasing Subsequences","Medium","practice"]
+    ]],
+    ["DP on strings",[
+      ["longest-common-subsequence","Longest common subsequence","Medium","practice"],
+      ["longest-common-substring","Longest common substring","Medium","practice"],
+      ["longest-palindromic-subsequence","Longest palindromic subsequence","Medium","practice"],
+      ["minimum-insertions-to-make-string-palindrome","Minimum insertions to make string palindrome","Hard","practice"],
+      ["minimum-insertions-or-deletions-to-convert-string-a-to-b","Minimum insertions or deletions to convert string A to B","Medium","practice"],
+      ["shortest-common-supersequence","Shortest common supersequence","Hard","practice"],
+      ["distinct-subsequences","Distinct subsequences","Hard","practice"],
+      ["edit-distance","Edit distance","Hard","practice"],
+      ["wildcard-matching","Wildcard matching","Hard","practice"],
+      ["word-break","Word Break","Medium","practice"],
+      ["count-palindromic-subsequences","Count Palindromic Subsequences","Hard","practice"]
+    ]],
+    ["MCM DP",[
+      ["matrix-chain-multiplication","Matrix chain multiplication","Hard","practice"],
+      ["burst-balloons","Burst balloons","Hard","practice"],
+      ["palindrome-partitioning-ii-","Palindrome partitioning II","Hard","practice"],
+      ["partition-array-for-maximum-sum","Partition Array for Maximum Sum","Hard","practice"],
+      ["minimum-cost-to-cut-the-stick","Minimum cost to cut the stick","Hard","practice"],
+      ["different-ways-to-evaluate-a-boolean-expression","Different Ways to Evaluate a Boolean Expression","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Theory",[
+      ["bit-prerequisites-for-trie-problems","Bit PreRequisites for TRIE Problems","Concept","learning"],
+      ["trie-implementation-and-operations","Trie Implementation and Operations","Medium","practice"],
+      ["trie-implementation-and-advanced-operations","Trie Implementation and Advanced Operations","Medium","practice"]
+    ]],
+    ["Problems",[
+      ["longest-word-with-all-prefixes","Longest Word with All Prefixes","Medium","practice"],
+      ["number-of-distinct-substrings-in-a-string","Number of distinct substrings in a string","Hard","practice"],
+      ["maximum-xor-of-two-numbers-in-an-array","Maximum XOR of two numbers in an array","Medium","practice"],
+      ["maximum-xor-with-an-element-from-an-array","Maximum Xor with an element from an array","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Medium Problems",[
+      ["reverse-every-word-in-a-string","Reverse every word in a string","Medium","practice"],
+      ["minimum-number-of-bracket-reversals-to-make-an-expression-balanced","Minimum number of bracket reversals to make an expression balanced","Medium","practice"],
+      ["count-and-say","Count and say","Medium","practice"]
+    ]],
+    ["Advanced Problems (Less asked)",[
+      ["hashing-in-strings-theory","Hashing In Strings | Theory","Concept","learning","/blogs/data-structure-and-algorithm/hashing/string-hashing-rolling-hash"],
+      ["rabin-karp-algorithm","Rabin Karp Algorithm","Hard","practice"],
+      ["z-function","Z function","Hard","practice"],
+      ["kmp-algorithm-or-lps-array","KMP Algorithm or LPS array","Hard","practice"],
+      ["shortest-palindrome","Shortest Palindrome","Hard","practice"],
+      ["longest-happy-prefix","Longest happy prefix","Hard","practice"]
+    ]]
+  ],
+  [
+    ["Sieve of Eratosthenes",[
+      ["print-all-primes-till-n","Print all primes till N","Medium","practice"],
+      ["prime-factorisation-of-a-number","Prime factorisation of a Number","Medium","practice"],
+      ["count-primes-in-range-l-to-r","Count primes in range L to R","Hard","practice"]
+    ]]
+  ]
+];
+if(typeof module!=='undefined')module.exports=SheetData;
+
+'use strict';
+function buildSheet(data,lessons){
+  const bySource=new Map(lessons.map(item=>[item.module+'|'+item.url,item]));
+  return data.flatMap((groups,module)=>groups.flatMap(([group,rows])=>
+    rows.map(([slug,title,level,kind,article])=>{
+      const url='https://takeuforward.org'+(article?article+'?source=strivers-a2z-dsa-sheet':
+        '/'+kind+'/dsa/'+encodeURIComponent(slug)+(kind==='learning'?'?tab=solution':''));
+      const lesson=bySource.get(module+'|'+url);
+      // Basic Hashing appears in two different modules. Each row owns its progress.
+      const ref=module+'-'+slug;
+      const item={ref,slug,id:ref,group,kind,title,module,level,url,playable:!!lesson};
+      if(!lesson)return item;
+      return {...item,...lesson,group,playable:true};
+    })
+  ));
+}
+if(typeof module!=='undefined')module.exports=buildSheet;
+
+'use strict';
+
+const Notebook = (() => {
+  const temporary = new Map();
+  const key = id => 'algogrove.notebook.v1.'+id;
+  const text = value => typeof value==='string' ? value : '';
+  const blank = () => ({action:'',values:''});
+  const warning = 'Notes are only in this tab. Copy them before closing or refreshing.';
+
+  function read(id){
+    if(temporary.has(id))return {draft:temporary.get(id),available:false};
+    let data, available=true;
+    try { data=JSON.parse(localStorage.getItem(key(id))); }
+    catch { available=false; }
+    const steps = Array.isArray(data?.steps) && data.steps.length ?
+      data.steps.map(s => ({action:text(s?.action),values:text(s?.values)})) : [blank()];
+    const pos = Number.isInteger(data?.pos) && data.pos>=0 && data.pos<steps.length ? data.pos : 0;
+    const draft = {restate:text(data?.restate),plan:text(data?.plan),check:text(data?.check),
+      notes:text(data?.notes),steps,pos};
+    return {draft,available};
+  }
+
+  function write(id,draft){
+    try {
+      localStorage.setItem(key(id),JSON.stringify(draft));
+      temporary.delete(id);
+      return true;
+    } catch {
+      temporary.set(id,draft);
+      return false;
+    }
+  }
+
+  function sourceURL(value){
+    try {
+      const url = new URL(value);
+      if(url.protocol==='https:' || url.protocol==='http:')return url.href;
+    } catch {}
+    return '';
+  }
+
+  function prompts(learning){
+    const questions = [
+      ['Restate','1. Say it your way',learning ?
+        'How would you explain the idea to a friend?' : 'What do you get as input? What answer do you need?'],
+      ['Plan','2. Make a plan',learning ?
+        'Where could you use this idea? Pick a small example.' : 'How could you solve a tiny example by hand?'],
+      ['Check','3. Test a limit',learning ?
+        'Try an unusual example, called an edge case. Does the idea still work?' :
+        'Try an edge case, such as the smallest allowed input. What answer do you expect?']
+    ];
+    return questions.map(([name,title,question]) => `<div>
+      <label for="nb${name}">${title}</label>
+      <p id="nb${name}Help">${question}</p>
+      <textarea id="nb${name}" rows="2" data-note="${name.toLowerCase()}" aria-describedby="nb${name}Help"></textarea>
+    </div>`).join('');
+  }
+
+  function layout(item,url){
+    const learning = item.kind==='learning';
+    return `<header class="nb-top">
+      <div><span>Independent study · ${escapeHTML(text(item.level))}</span>
+        <h2 id="nbTitle">${escapeHTML(text(item.title))}</h2></div>
+      <button id="nbClose" class="close" type="button" aria-label="Close notebook" autofocus>${icon('x')}</button>
+    </header>
+    <div class="nb-body">
+      <div class="nb-start">
+        <span aria-hidden="true">${Art.avatar('kit')}</span>
+        <p id="nbIntro">This entry has no animation yet. ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
+        ${url ? `<a id="nbSource" class="btn" target="_blank" rel="noopener noreferrer">Original ${learning?'lesson':'question'} ${icon('external')}</a>` : ''}
+      </div>
+      <section aria-label="Your thinking" class="nb-prompts">${prompts(learning)}</section>
+      <section aria-labelledby="nbDry">
+        <h3 id="nbDry">My dry run</h3>
+        <p>Follow your plan by hand. Write one step per row. Use Previous and Next to review what you wrote.</p>
+        <div class="nb-controls">
+          <span id="nbPosition" role="status"></span>
+          <div>
+            <button class="btn" id="nbPrev">${icon('prev')} Previous</button>
+            <button class="btn" id="nbNext">Next ${icon('next')}</button>
+            <button class="btn" id="nbAdd">Add step</button>
+          </div>
+        </div>
+        <div class="nb-scroll" tabindex="0" role="region" aria-label="My steps">
+          <table id="nbTrace" aria-labelledby="nbDry">
+            <thead><tr><th scope="col">Step</th><th scope="col">What I do</th><th scope="col">Values now</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button id="nbRemove" hidden>Remove empty step</button>
+      </section>
+      <details><summary>More notes</summary>
+        <textarea id="nbNotes" data-note="notes" rows="3" aria-label="More notes"></textarea>
+      </details>
+    </div>
+    <footer class="nb-bottom">
+      <span id="nbStatus" role="status"></span>
+      <button id="nbSave" class="btn"></button>
+      <button id="nbDone" class="btn green"></button>
+    </footer>`;
+  }
+
+  function open(item){
+    const dialog = document.getElementById('notebook');
+    const find = selector => dialog.querySelector(selector);
+    const url = sourceURL(item.url);
+    const {draft,available} = read(item.id);
+    dialog.setAttribute('aria-labelledby','nbTitle');
+    dialog.setAttribute('aria-describedby','nbIntro');
+    dialog.innerHTML = layout(item,url);
+    if(url)find('#nbSource').href=url;
+    // Treat all pasted material, including sample HTML or Java, as literal text.
+    dialog.querySelectorAll('[data-note]').forEach(el=>el.value=draft[el.dataset.note]);
+    find('details').open=!!draft.notes;
+    const body=find('#nbTrace tbody'), scroll=find('.nb-scroll'), status=find('#nbStatus');
+
+    function storageNotice(ok,message){
+      const next=ok?message:warning;
+      if(status.textContent!==next)status.textContent=next;
+      status.classList.toggle('nb-warning',!ok);
+    }
+    function save(){
+      storageNotice(write(item.id,draft),'Notes saved in this browser.');
+    }
+    function marks(){
+      for(const [name,id,on,off,symbol] of [
+        ['done','#nbDone','Completed','Mark as done','checkCircle'],
+        ['save','#nbSave','Saved','Revise later','bookmark']
+      ]){
+        const active=marked(name,item);
+        const button=find(id);
+        button.setAttribute('aria-pressed',String(active));
+        button.innerHTML=icon(symbol)+(active?on:off);
+      }
+    }
+    function emptyStep(){
+      const {action,values} = draft.steps[draft.pos];
+      find('#nbRemove').hidden=draft.steps.length===1 || !!action || !!values;
+    }
+    function drawRows(){
+      body.innerHTML=draft.steps.map((_,i)=>`<tr data-nb-row="${i}">
+        <th scope="row"><button aria-label="Review step ${i+1}">${i+1}</button></th>
+        <td><textarea rows="2" data-cell="action" aria-label="Step ${i+1}, what I do"></textarea></td>
+        <td><textarea rows="2" data-cell="values" aria-label="Step ${i+1}, values now"></textarea></td>
+      </tr>`).join('');
+      draft.steps.forEach((step,i)=>{
+        body.rows[i].querySelectorAll('textarea').forEach(el=>el.value=step[el.dataset.cell]);
+      });
+    }
+    function select(pos){
+      const old=body.querySelector('[aria-current]');
+      if(old)old.removeAttribute('aria-current');
+      draft.pos=Math.max(0,Math.min(pos,draft.steps.length-1));
+      const row=body.rows[draft.pos];
+      row.setAttribute('aria-current','step');
+      find('#nbPosition').textContent=`Step ${draft.pos+1} of ${draft.steps.length}`;
+      find('#nbPrev').disabled=draft.pos===0;
+      find('#nbNext').disabled=draft.pos===draft.steps.length-1;
+      emptyStep();
+      const bounds=row.getBoundingClientRect();
+      const top=find('#nbTrace thead').getBoundingClientRect().bottom;
+      const bottom=scroll.getBoundingClientRect().bottom;
+      if(bounds.top<top)scroll.scrollTop+=bounds.top-top;
+      else if(bounds.bottom>bottom)scroll.scrollTop+=bounds.bottom-bottom;
+    }
+
+    body.addEventListener('focusin',event=>{
+      const row=event.target.closest('tr');
+      if(row && Number(row.dataset.nbRow)!==draft.pos)select(Number(row.dataset.nbRow));
+    });
+    dialog.oninput=event=>{
+      const el=event.target;
+      if(el.dataset.note)draft[el.dataset.note]=el.value;
+      else if(el.dataset.cell){
+        const pos=Number(el.closest('tr').dataset.nbRow);
+        draft.steps[pos][el.dataset.cell]=el.value;
+        if(pos!==draft.pos)select(pos);
+        emptyStep();
+      } else return;
+      save();
+    };
+    dialog.onclick=event=>{
+      const button=event.target.closest('button');
+      if(!button)return;
+      switch(button.id){
+        case 'nbClose': dialog.close();return;
+        case 'nbDone':
+        case 'nbSave':
+          toggleMark(button.id==='nbDone'?'done':'save',item);
+          marks();
+          return;
+        case 'nbAdd':
+          draft.steps.push(blank());
+          drawRows();
+          select(draft.steps.length-1);
+          body.rows[draft.pos].querySelector('textarea').focus();
+          break;
+        case 'nbRemove':
+          if(button.hidden)return;
+          draft.steps.splice(draft.pos,1);
+          drawRows();
+          select(draft.pos);
+          body.rows[draft.pos].querySelector('textarea').focus();
+          break;
+        case 'nbPrev': select(draft.pos-1);break;
+        case 'nbNext': select(draft.pos+1);break;
+        default: {
+          const row=button.closest('tr');
+          if(!row)return;
+          select(Number(row.dataset.nbRow));
+        }
+      }
+      save();
+    };
+    storageNotice(available,'Notes stay in this browser.');
+    drawRows();
+    marks();
+    if(!dialog.open)dialog.showModal();
+    select(draft.pos);
+  }
+  return {open};
+})();
+
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const paths={
@@ -3600,14 +5462,15 @@ const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],
 $('#cast').innerHTML=Object.entries(cast).map(([k,[name,role,words]])=>`<div>${Art.avatar(k)}<div><strong>${name} · ${role}</strong><p>${words}</p></div></div>`).join('');
 const presets=[{nums:[2,5,8,12,16,23,38,56,72],target:23},{nums:[-1,0,3,5,9,12],target:2},{nums:[4],target:4}];
 let {nums,target}=presets[0],method='binary',steps=[],pos=0,timer=0,playing=false,view='watch',prior=null,toastTimer;
-const searchLesson={
+const searchSource={
   id:'search',href:'#lesson',level:'Easy',group:'Fundamentals',module:4,
   title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
   tags:'linear search ordered scan page book array binary search'
 };
-const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
+const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
+const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
@@ -3615,9 +5478,9 @@ try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')
 // Older copies used a single boolean for the original search lesson.
 for(const key of ['save','done']){
   const old=prefs[key];
-  prefs[key]=library.filter(l=>Array.isArray(old)?old.includes(l.id):old===true&&l===searchLesson).map(l=>l.id);
+  prefs[key]=sheet.filter(l=>Array.isArray(old)?old.includes(l.ref)||old.includes(l.id):old===true&&l===searchLesson).map(l=>l.ref);
 }
-const marked=(key,item=current)=>prefs[key].includes(item.id);
+const marked=(key,item=current)=>prefs[key].includes(item.ref);
 const nextUp=()=>library.find(l=>l.id===prefs.last&&!marked('done',l))||library.find(l=>!marked('done',l))||library[0];
 function notify(text){
   clearTimeout(toastTimer);$('#toast').textContent=text;
@@ -3640,13 +5503,12 @@ function syncPrefs(){
   $('#openLesson').href=(library.find(l=>l.id===prefs.last)||nextUp()).href;
 }
 $('#theme').onclick=()=>{prefs.dark=!prefs.dark;storePrefs()};
-for(const key of ['done','save']){
-  $('#'+key).onclick=()=>{
-    prefs[key]=marked(key)?prefs[key].filter(id=>id!==current.id):[...prefs[key],current.id];
-    storePrefs();
-    if(marked(key))notify(key==='done'?'Nice work! This lesson is complete.':'Saved for revision');
-  };
+function toggleMark(key,item){
+  prefs[key]=marked(key,item)?prefs[key].filter(id=>id!==item.ref):[...prefs[key],item.ref];
+  storePrefs();
+  if(marked(key,item))notify(key==='done'?'Nice work! This item is complete.':'Saved for revision');
 }
+for(const key of ['done','save'])$('#'+key).onclick=()=>toggleMark(key,current);
 $('#crew').onclick=()=>{stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -3783,7 +5645,7 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=lab.fields.map(([key,label,min,max])=>
+    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to 100. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
@@ -3809,35 +5671,62 @@ const modules=[
 ];
 function lessonLink(item){
   const done=marked('done',item);
-  return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">
-    <span class="easy">${item.level}</span><strong>${item.title}</strong>
-    ${marked('save',item)?'<span aria-label="Saved">'+icon('bookmark')+'</span>':''}
-    ${done?'<span aria-label="Completed">'+icon('checkCircle')+'</span>':''}${icon('right')}</a>`;
+  const marks=(marked('save',item)?'<span role="img" aria-label="Saved">'+icon('bookmark')+'</span>':'')+
+    (done?'<span role="img" aria-label="Completed">'+icon('checkCircle')+'</span>':'');
+  const content=`<span class="easy" data-difficulty="${item.level}">${item.level}</span><strong>${escapeHTML(item.title)}</strong>${marks}`;
+  if(item.playable)return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">${content}<span class="rowType" aria-hidden="true">${icon('playCircle')}<span>Play</span></span></a>`;
+  return `<button type="button" class="lessonLink independent ${done?'complete':''}" data-notebook="${encodeURIComponent(item.ref)}">${content}<span class="rowType">${icon('note')}<span>Notebook</span></span></button>`;
 }
 function pathHeader(){
   const next=nextUp();
-  const allDone=prefs.done.length===library.length;
+  const allDone=library.every(l=>marked('done',l));
   $('#coverage').textContent=library.length;
   $('#pathMessage').textContent=allDone?'You finished every playable lesson. Try a different input and predict the answer before you press Play.':
     prefs.last?'Watch Kit, step through the Java, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
   $('#startLesson').href=next.href;
   $('#startLesson').innerHTML=icon('play')+(allDone?'Revisit':prefs.last===next.id?'Continue':'Start')+' · '+next.title;
 }
-function list(){
+let mode='all';
+function list(keepOpen=false){
+  const opened=new Set(keepOpen===true?$$('#modules details[open]').map(d=>d.dataset.key):[]);
   const query=$('#search').value.trim().toLowerCase();
-  const level=$('#level').value;
-  $('#modules').innerHTML=modules.map(([name,count],i)=>{
-    const topicMatch=name.toLowerCase().includes(query);
-    const ready=library.filter(item=>item.module===i);
-    const shown=ready.filter(item=>(topicMatch || [item.title,item.tags,item.group,item.level,'Java'].join(' ').toLowerCase().includes(query)) &&
-        (!level||item.level===level));
-    if(!shown.length&&(!topicMatch||level))return '';
-    const groups=['Concept','Easy','Medium','Hard'].map(d=>shown.filter(item=>item.level===d).map(lessonLink).join('')).join('');
-    return `<article class="module card ${shown.length?'available':''}">
-      <div class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
-      <small>${count} items</small>${shown.length?'<small>'+ready.length+' playable</small>':'<small>Planned</small>'}</div>
-      ${groups}</article>`;
-  }).join('')||'<div class="empty card">There’s no playable lesson for this filter yet. Try All levels or search for “ferry”.</div>';
+  const level=$('#level').value,filtering=!!query||!!level||mode==='animated';
+  let found=0;
+  const html=modules.map(([name,count],i)=>{
+    const topic=sheet.filter(item=>item.module===i);
+    const shown=topic.filter(item=>{
+      if(mode==='animated'&&!item.playable||mode==='todo'&&marked('done',item))return false;
+      if(level&&item.level!==level)return false;
+      return [name,item.group,item.title,item.tags,item.slug.replaceAll('-',' '),item.level].join(' ').toLowerCase().includes(query);
+    });
+    if(!shown.length)return '';
+    found+=shown.length;
+    const groups=Array.from(new Set(shown.map(item=>item.group))).map(groupName=>{
+      const subset=shown.filter(item=>item.group===groupName);
+      const items=['Concept','Easy','Medium','Hard'].map(d=>subset.filter(l=>l.level===d).map(lessonLink).join('')).join('');
+      const key='g'+i+'-'+encodeURIComponent(groupName);
+      const open=keepOpen===true?opened.has(key):filtering||subset.some(l=>l===nextUp()||l.id===prefs.last||l===searchLesson);
+      return `<details class="pathGroup" data-key="${key}" ${open?'open':''}>
+        <summary>${icon('right')} ${escapeHTML(groupName)} <small>${subset.filter(l=>marked('done',l)).length} / ${subset.length} done</small></summary>
+        ${items}</details>`;
+    }).join('');
+    const complete=topic.filter(l=>marked('done',l)).length;
+    const ready=shown.filter(item=>item.playable).length;
+    const open=keepOpen===true?opened.has('m'+i):filtering||ready>0;
+    return `<article class="module card ${ready?'available':''}">
+      <details class="moduleBody" data-key="m${i}" ${open?'open':''}>
+      <summary class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
+      ${ready?`<small class="playCount">${ready} animated</small>`:''}<small>${complete} / ${count} done</small>${icon('down')}</summary>
+      ${groups}</details></article>`;
+  }).join('');
+  $('#matches').textContent=found+' of 495 items';
+  $('#modules').innerHTML=html||'<div class="empty card">No matches. <button class="link" data-mode="clear">Clear filters</button></div>';
+}
+function changeMode(next){
+  if(next==='clear'){$('#search').value='';$('#level').value='';next='all'}
+  mode=next;
+  $$('.catalogTools button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  list();
 }
 function openLesson(item){
   if(steps.length && item===current)return;
@@ -3863,6 +5752,7 @@ function openLesson(item){
   $('#method').innerHTML=lab?lab.methods.map(m=>`<option value="${m.id}">${m.name}</option>`).join(''):searchOptions;
   $('#method').value=method;
   $('#method').disabled=$('#method').options.length<2;
+  $('#lesson').classList.toggle('printing',item.collection==='pattern');
   $('#scene').dataset.story=item.id;
   $('#art').className='';
   $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
@@ -3900,10 +5790,7 @@ function route(event){
     choose(name==='topic'?'topic':'watch');
     if(view==='watch')showStep(pos);
   }
-  if(section==='revision'){
-    const saved=library.filter(l=>marked('save',l));
-    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
-  }
+  if(section==='revision')revision();
   if(event){
     const heading=$('#'+section+' h1');
     heading.tabIndex=-1;
@@ -3911,18 +5798,37 @@ function route(event){
   }
   window.scrollTo(0,0);
 }
+function revision(){
+  const saved=sheet.filter(l=>marked('save',l));
+  $('#revision').innerHTML=`<h1>Revision</h1><p>Items you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson or notebook to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
+}
+$('#notebook').addEventListener('close',()=>{
+  const ref=$('#notebook').dataset.opened;
+  if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
+  const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
+  if(b)b.focus({preventScroll:true});
+});
 window.onhashchange=route;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(!b)return;
   const data=b.dataset;
+  if(data.mode){changeMode(data.mode);return}
+  if(data.notebook){
+    $('#notebook').dataset.opened=data.notebook;
+    Notebook.open(sheet.find(item=>item.ref===decodeURIComponent(data.notebook)));
+    return;
+  }
   if(data.study&&lab){Study.click(b);return}
   if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
     if(data.step!=null)jump(Number(data.step));
-    if(!data.view) $('.tabs').scrollIntoView({block:'start'});
+    if(!data.view){
+      $('.tabs [aria-pressed="true"]').focus({preventScroll:true});
+      $('.tabs').scrollIntoView({block:'start'});
+    }
     if(data.view && innerWidth<741) b.scrollIntoView({inline:'nearest',block:'nearest'});
     if(view==='watch')showStep(pos);
   }

@@ -35,14 +35,15 @@ const cast={prof:['Professor Acorn','Teacher','I explain why each step works.'],
 $('#cast').innerHTML=Object.entries(cast).map(([k,[name,role,words]])=>`<div>${Art.avatar(k)}<div><strong>${name} · ${role}</strong><p>${words}</p></div></div>`).join('');
 const presets=[{nums:[2,5,8,12,16,23,38,56,72],target:23},{nums:[-1,0,3,5,9,12],target:2},{nums:[4],target:4}];
 let {nums,target}=presets[0],method='binary',steps=[],pos=0,timer=0,playing=false,view='watch',prior=null,toastTimer;
-const searchLesson={
+const searchSource={
   id:'search',href:'#lesson',level:'Easy',group:'Fundamentals',module:4,
   title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
   tags:'linear search ordered scan page book array binary search'
 };
-const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
+const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
+const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
@@ -50,9 +51,9 @@ try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')
 // Older copies used a single boolean for the original search lesson.
 for(const key of ['save','done']){
   const old=prefs[key];
-  prefs[key]=library.filter(l=>Array.isArray(old)?old.includes(l.id):old===true&&l===searchLesson).map(l=>l.id);
+  prefs[key]=sheet.filter(l=>Array.isArray(old)?old.includes(l.ref)||old.includes(l.id):old===true&&l===searchLesson).map(l=>l.ref);
 }
-const marked=(key,item=current)=>prefs[key].includes(item.id);
+const marked=(key,item=current)=>prefs[key].includes(item.ref);
 const nextUp=()=>library.find(l=>l.id===prefs.last&&!marked('done',l))||library.find(l=>!marked('done',l))||library[0];
 function notify(text){
   clearTimeout(toastTimer);$('#toast').textContent=text;
@@ -75,13 +76,12 @@ function syncPrefs(){
   $('#openLesson').href=(library.find(l=>l.id===prefs.last)||nextUp()).href;
 }
 $('#theme').onclick=()=>{prefs.dark=!prefs.dark;storePrefs()};
-for(const key of ['done','save']){
-  $('#'+key).onclick=()=>{
-    prefs[key]=marked(key)?prefs[key].filter(id=>id!==current.id):[...prefs[key],current.id];
-    storePrefs();
-    if(marked(key))notify(key==='done'?'Nice work! This lesson is complete.':'Saved for revision');
-  };
+function toggleMark(key,item){
+  prefs[key]=marked(key,item)?prefs[key].filter(id=>id!==item.ref):[...prefs[key],item.ref];
+  storePrefs();
+  if(marked(key,item))notify(key==='done'?'Nice work! This item is complete.':'Saved for revision');
 }
+for(const key of ['done','save'])$('#'+key).onclick=()=>toggleMark(key,current);
 $('#crew').onclick=()=>{stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -218,7 +218,7 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=lab.fields.map(([key,label,min,max])=>
+    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>The sheet allows n up to 100. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
@@ -244,35 +244,62 @@ const modules=[
 ];
 function lessonLink(item){
   const done=marked('done',item);
-  return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">
-    <span class="easy">${item.level}</span><strong>${item.title}</strong>
-    ${marked('save',item)?'<span aria-label="Saved">'+icon('bookmark')+'</span>':''}
-    ${done?'<span aria-label="Completed">'+icon('checkCircle')+'</span>':''}${icon('right')}</a>`;
+  const marks=(marked('save',item)?'<span role="img" aria-label="Saved">'+icon('bookmark')+'</span>':'')+
+    (done?'<span role="img" aria-label="Completed">'+icon('checkCircle')+'</span>':'');
+  const content=`<span class="easy" data-difficulty="${item.level}">${item.level}</span><strong>${escapeHTML(item.title)}</strong>${marks}`;
+  if(item.playable)return `<a href="${item.href}" class="lessonLink ${done?'complete':''}">${content}<span class="rowType" aria-hidden="true">${icon('playCircle')}<span>Play</span></span></a>`;
+  return `<button type="button" class="lessonLink independent ${done?'complete':''}" data-notebook="${encodeURIComponent(item.ref)}">${content}<span class="rowType">${icon('note')}<span>Notebook</span></span></button>`;
 }
 function pathHeader(){
   const next=nextUp();
-  const allDone=prefs.done.length===library.length;
+  const allDone=library.every(l=>marked('done',l));
   $('#coverage').textContent=library.length;
   $('#pathMessage').textContent=allDone?'You finished every playable lesson. Try a different input and predict the answer before you press Play.':
     prefs.last?'Watch Kit, step through the Java, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
   $('#startLesson').href=next.href;
   $('#startLesson').innerHTML=icon('play')+(allDone?'Revisit':prefs.last===next.id?'Continue':'Start')+' · '+next.title;
 }
-function list(){
+let mode='all';
+function list(keepOpen=false){
+  const opened=new Set(keepOpen===true?$$('#modules details[open]').map(d=>d.dataset.key):[]);
   const query=$('#search').value.trim().toLowerCase();
-  const level=$('#level').value;
-  $('#modules').innerHTML=modules.map(([name,count],i)=>{
-    const topicMatch=name.toLowerCase().includes(query);
-    const ready=library.filter(item=>item.module===i);
-    const shown=ready.filter(item=>(topicMatch || [item.title,item.tags,item.group,item.level,'Java'].join(' ').toLowerCase().includes(query)) &&
-        (!level||item.level===level));
-    if(!shown.length&&(!topicMatch||level))return '';
-    const groups=['Concept','Easy','Medium','Hard'].map(d=>shown.filter(item=>item.level===d).map(lessonLink).join('')).join('');
-    return `<article class="module card ${shown.length?'available':''}">
-      <div class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
-      <small>${count} items</small>${shown.length?'<small>'+ready.length+' playable</small>':'<small>Planned</small>'}</div>
-      ${groups}</article>`;
-  }).join('')||'<div class="empty card">There’s no playable lesson for this filter yet. Try All levels or search for “ferry”.</div>';
+  const level=$('#level').value,filtering=!!query||!!level||mode==='animated';
+  let found=0;
+  const html=modules.map(([name,count],i)=>{
+    const topic=sheet.filter(item=>item.module===i);
+    const shown=topic.filter(item=>{
+      if(mode==='animated'&&!item.playable||mode==='todo'&&marked('done',item))return false;
+      if(level&&item.level!==level)return false;
+      return [name,item.group,item.title,item.tags,item.slug.replaceAll('-',' '),item.level].join(' ').toLowerCase().includes(query);
+    });
+    if(!shown.length)return '';
+    found+=shown.length;
+    const groups=Array.from(new Set(shown.map(item=>item.group))).map(groupName=>{
+      const subset=shown.filter(item=>item.group===groupName);
+      const items=['Concept','Easy','Medium','Hard'].map(d=>subset.filter(l=>l.level===d).map(lessonLink).join('')).join('');
+      const key='g'+i+'-'+encodeURIComponent(groupName);
+      const open=keepOpen===true?opened.has(key):filtering||subset.some(l=>l===nextUp()||l.id===prefs.last||l===searchLesson);
+      return `<details class="pathGroup" data-key="${key}" ${open?'open':''}>
+        <summary>${icon('right')} ${escapeHTML(groupName)} <small>${subset.filter(l=>marked('done',l)).length} / ${subset.length} done</small></summary>
+        ${items}</details>`;
+    }).join('');
+    const complete=topic.filter(l=>marked('done',l)).length;
+    const ready=shown.filter(item=>item.playable).length;
+    const open=keepOpen===true?opened.has('m'+i):filtering||ready>0;
+    return `<article class="module card ${ready?'available':''}">
+      <details class="moduleBody" data-key="m${i}" ${open?'open':''}>
+      <summary class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
+      ${ready?`<small class="playCount">${ready} animated</small>`:''}<small>${complete} / ${count} done</small>${icon('down')}</summary>
+      ${groups}</details></article>`;
+  }).join('');
+  $('#matches').textContent=found+' of 495 items';
+  $('#modules').innerHTML=html||'<div class="empty card">No matches. <button class="link" data-mode="clear">Clear filters</button></div>';
+}
+function changeMode(next){
+  if(next==='clear'){$('#search').value='';$('#level').value='';next='all'}
+  mode=next;
+  $$('.catalogTools button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  list();
 }
 function openLesson(item){
   if(steps.length && item===current)return;
@@ -298,6 +325,7 @@ function openLesson(item){
   $('#method').innerHTML=lab?lab.methods.map(m=>`<option value="${m.id}">${m.name}</option>`).join(''):searchOptions;
   $('#method').value=method;
   $('#method').disabled=$('#method').options.length<2;
+  $('#lesson').classList.toggle('printing',item.collection==='pattern');
   $('#scene').dataset.story=item.id;
   $('#art').className='';
   $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
@@ -335,10 +363,7 @@ function route(event){
     choose(name==='topic'?'topic':'watch');
     if(view==='watch')showStep(pos);
   }
-  if(section==='revision'){
-    const saved=library.filter(l=>marked('save',l));
-    $('#revision').innerHTML=`<h1>Revision</h1><p>Lessons you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
-  }
+  if(section==='revision')revision();
   if(event){
     const heading=$('#'+section+' h1');
     heading.tabIndex=-1;
@@ -346,18 +371,37 @@ function route(event){
   }
   window.scrollTo(0,0);
 }
+function revision(){
+  const saved=sheet.filter(l=>marked('save',l));
+  $('#revision').innerHTML=`<h1>Revision</h1><p>Items you’ve saved on this device.</p><div class="card empty">${saved.length?saved.map(lessonLink).join(''):Art.avatar('pip')+'<h2>No saved lessons yet</h2><p>Use “Revise later” inside a lesson or notebook to keep it here.</p><a class="btn green" href="'+nextUp().href+'">Open lesson</a>'}</div>`;
+}
+$('#notebook').addEventListener('close',()=>{
+  const ref=$('#notebook').dataset.opened;
+  if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
+  const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
+  if(b)b.focus({preventScroll:true});
+});
 window.onhashchange=route;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(!b)return;
   const data=b.dataset;
+  if(data.mode){changeMode(data.mode);return}
+  if(data.notebook){
+    $('#notebook').dataset.opened=data.notebook;
+    Notebook.open(sheet.find(item=>item.ref===decodeURIComponent(data.notebook)));
+    return;
+  }
   if(data.study&&lab){Study.click(b);return}
   if(b.hash===current.href && location.hash===current.href){choose('watch');window.scrollTo(0,0)}
   if(data.view || data.go || data.run || data.step!=null){
     if(data.run){$('#method').value=method=data.run;rebuild()}
     choose(data.view||data.go||'watch');
     if(data.step!=null)jump(Number(data.step));
-    if(!data.view) $('.tabs').scrollIntoView({block:'start'});
+    if(!data.view){
+      $('.tabs [aria-pressed="true"]').focus({preventScroll:true});
+      $('.tabs').scrollIntoView({block:'start'});
+    }
     if(data.view && innerWidth<741) b.scrollIntoView({inline:'nearest',block:'nearest'});
     if(view==='watch')showStep(pos);
   }

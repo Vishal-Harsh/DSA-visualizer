@@ -39,7 +39,7 @@ const Study = (() => {
       + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
         ${lab.examples.map(e => `<div class="study-example">
           <div><b>Input</b> <code>${safe(e.input)}</code></div>
-          <div><b>Output</b> <code>${safe(e.output)}</code></div>
+          <div><b>Output</b> <code class="printed">${safe(e.output)}</code></div>
           <p>${safe(e.why)}</p></div>`).join('')}`)
       + card(lab.methods.length > 1 ? 'Compare the approaches' : 'How it works',
         `<p>Time tells us how the work grows as the input gets bigger. Space tells us how much extra memory we need.</p>
@@ -55,14 +55,14 @@ const Study = (() => {
 
   function dry({method, frames, pos}) {
     const keys = [...new Set(frames.flatMap(frame => Object.keys(frame.vars)))];
-    return card(`Dry run · ${method.name}`, `<p>A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
+    return card(`Dry run · ${method.name}`, `<p>${frames[0].grid?'In the Output column, ↵ marks the step that starts a new line. ':''}A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
       <div class="scrollTable study-trace" tabindex="0" role="region" aria-label="Dry run for your input">
       <table><thead><tr><th scope="col">Step</th><th scope="col">Line</th>
         ${keys.map(k => `<th scope="col">${safe(k)}</th>`).join('')}<th scope="col">Output</th><th scope="col">What happened?</th>
       </tr></thead><tbody>${frames.map((f, i) => `<tr${i === pos ? ' class="here" aria-current="step"' : ''}>
         <th scope="row">${replay(i, i+1)}</th><td>${safe(f.line)}</td>
         ${keys.map(k => `<td>${value(f.vars[k])}</td>`).join('')}
-        <td>${value(f.result)}</td><td>${safe(f.note)}</td></tr>`).join('')}</tbody></table></div>
+        <td>${f.grid?('<code class="printed">'+(f.grid.length?safe(f.grid.join('\n'))+(f.phase==='newline'?'↵':''):'—')+'</code>'):value(f.result)}</td><td>${safe(f.note)}</td></tr>`).join('')}</tbody></table></div>
       <div class="study-row">${go('watch', 'Back to the animation')} ${go('quiz', 'Try the quiz')}</div>`, true);
   }
 

@@ -106,6 +106,8 @@ frame.onload=async()=>{
     for(const [id,key,example,answer,primary,alternative] of labs){
       const verify=(ok,msg)=>check(ok,id+' · '+msg);
       const link='#home .lessonLink[href="#learn/'+id+'"]';
+      const group=get(link).closest('details');
+      if(group&&!group.open)group.querySelector('summary').click();
       verify(visible(link),'sheet has a lesson link');
       press(link);await tick();
       const current=line=>visible('.line.current[data-line="'+line+'"]');
@@ -175,11 +177,53 @@ frame.onload=async()=>{
       press('[href="#home"]');await tick();
       verify(visible('#home') && fits(),'returns to the sheet');
     }
+    input('#search','apple');
     press('#home .lessonLink[href="#learn/myth"]');await tick();
     check(pressed('#done') && pressed('#save') && get('progress').value===base+1,'First lesson kept its own progress');
     press('#done');press('#save');choose('#speed','1');
     press('[href="#home"]');await tick();
     check(visible('#home') && get('progress').value===base,'Back on the sheet with all test progress cleared');
+    input('#search','');
+    check(d.querySelectorAll('#modules .lessonLink').length===495,'Full sheet holds 495 separate entries');
+    press('[data-mode="animated"]');
+    const players=d.querySelectorAll('#modules .lessonLink');
+    check(players.length===Number(get('#coverage').textContent)&&!get('#modules [data-notebook]'),'Animated filter only offers working players');
+    for(const link of Array.from(players).filter(l=>/#learn\/p\d+$/.test(l.getAttribute('href')))){
+      const href=link.getAttribute('href');
+      press('#modules .lessonLink[href="'+href+'"]');await tick(100);
+      const label=get('#lesson h1').textContent;
+      check(currentPattern() && fits() && get('.line.current[data-line="2"]'),label+' initial frame');
+      function currentPattern(){return visible('#labDiagram')&&visible('#scene')&&visible('#live')}
+      input('#scrub',5);
+      check(get('.line.current[data-line="7"]')&&fits(),label+' first print');
+      press('#edit');press('[data-example="2"]');press('#apply');
+      input('#scrub',get('#scrub').max);
+      check(get('.line.current[data-line="13"]')&&fits(),label+' finish n = 5');
+      press('[data-view="dry"]');
+      check(d.querySelectorAll('.study-trace tbody tr').length===+get('#scrub').max+1&&get('.study-trace tr:last-child .printed').textContent.includes('\n')&&fits(),label+' multiline output');
+      press('[data-view="explain"]');
+      check(get('.study-example .printed').textContent.includes('\n')&&fits(),label+' sample output');
+      press('[href="#home"]');await tick(100);
+    }
+    press('[data-mode="all"]');
+    input('#search','basic hashing');
+    const notebooks=Array.from(d.querySelectorAll('#modules [data-notebook]')).filter(b=>b.querySelector('strong').textContent==='Basic Hashing');
+    check(notebooks.length===2,'The two Basic Hashing entries are both searchable');
+    const openBook=async ref=>{press('[data-notebook="'+ref+'"]');await tick()};
+    const refs=notebooks.map(n=>n.dataset.notebook);
+    await openBook(refs[0]);
+    check(visible('#nbRestate')&&get('#nbSource').href.startsWith('https://takeuforward.org/')&&fits(),'Notebook links to source and fits on mobile');
+    input('#nbRestate','Count each value <once>');input('[data-cell="action"]','Start with no counts');
+    press('#nbAdd');press('#nbPrev');press('#nbNext');
+    check(get('#nbTrace tbody tr:nth-child(2)').getAttribute('aria-current')==='step','Personal dry run is replayable');
+    press('#nbSave');press('#nbDone');press('#nbClose');await tick();
+    await openBook(refs[1]);
+    check(!get('#nbRestate').value && get('#nbDone').getAttribute('aria-pressed')!=='true','Repeated topics have independent progress');
+    press('#nbClose');await tick();await openBook(refs[0]);
+    check(get('#nbRestate').value==='Count each value <once>'&&get('progress').value===base+1,'Notebook preserves text and progress');
+    press('#nbSave');press('#nbDone');press('#nbClose');await tick();
+    input('#search','');
+    check(get('progress').value===base,'Test completion state restored');
     log.textContent+='PASS';
   }catch(e){log.textContent+='FAIL '+e.message;}
 };

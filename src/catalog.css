@@ -1,0 +1,66 @@
+.catalogTools,.catalogTools>div,.catalogHint,.rowType,.pathGroup>summary{display:flex;align-items:center;gap:8px}
+.catalogTools,.catalogHint{justify-content:space-between;flex-wrap:wrap}
+.catalogTools{margin:16px 0 12px}
+.catalogTools>div{gap:3px;background:var(--surface);padding:4px;border:1px solid var(--border);border-radius:14px}
+.catalogTools button{border-radius:10px;color:var(--text);font-size:14px;padding:9px 13px;gap:6px;min-height:38px}
+.catalogTools button[aria-pressed=true]{background:var(--tint);color:var(--green)}
+.catalogTools button:hover{background:var(--soft)}
+.catalogTools button span{font-size:.9em}
+.catalogTools a,.catalogHint{font-size:14px}
+.catalogTools .ico{width:16px;height:16px}
+.catalogHint{color:var(--sub);margin:0 0 14px}
+#matches{font-weight:900;color:var(--ink)}
+#modules{grid-template-columns:1fr;gap:10px}
+.module{padding:0 20px}
+.moduleBody{border:0;padding:0}
+.module summary{list-style:none}
+.module summary::-webkit-details-marker{display:none}
+.moduleBody>summary{padding:18px 0;flex-wrap:nowrap;gap:12px}
+.module summary:hover{color:var(--green)}
+.moduleBody>summary>.ico{transition:transform .25s}
+.moduleBody[open]>summary>.ico{transform:rotate(180deg)}
+.moduleTitle small.playCount{background:var(--tint);color:var(--green);padding:4px 9px;border-radius:20px;font-weight:850}
+.module:not(:has(.moduleBody[open])){border-color:var(--border)}
+.pathGroup{padding:0}
+.pathGroup summary{padding:14px 1px;color:var(--text);font-size:15px}
+.pathGroup summary .ico{width:16px;transition:transform .22s}
+.pathGroup[open] summary .ico{transform:rotate(90deg)}
+.pathGroup summary small{margin-left:auto;font-weight:700;color:var(--sub);white-space:nowrap}
+.pathGroup[open] summary{color:var(--green)}
+.pathGroup:not([open]) summary:hover,.lessonLink:hover{background:var(--soft)}
+.pathGroup .lessonLink,#revision .lessonLink{width:100%;padding:13px 8px 13px 24px;margin:0;border-top:1px solid var(--border);font-size:15px;line-height:1.4}
+.pathGroup .lessonLink strong{font-weight:800}
+.pathGroup .lessonLink .easy{min-width:80px;text-align:center}
+.lessonLink .easy[data-difficulty=Concept]{background:var(--soft);color:var(--text)}
+.lessonLink .easy[data-difficulty=Medium]{color:var(--amber);background:color-mix(in srgb,var(--amber) 11%,var(--surface))}
+.lessonLink .easy[data-difficulty=Hard]{color:var(--purple);background:color-mix(in srgb,var(--purple) 11%,var(--surface))}
+.rowType{font-size:14px;color:var(--green);gap:6px}
+.independent .rowType{color:var(--sub)}
+.independent:hover .rowType{color:var(--green)}
+#revision .empty:has(.lessonLink){padding:6px 16px}
+#revision .lessonLink:first-child{border:0}
+.study .printed{display:inline-block;vertical-align:top;white-space:pre;line-height:1.4;text-align:left}
+.printing .study-example .printed{margin-top:4px;display:block;width:fit-content;max-width:100%;padding:8px 12px}
+.printing .line code{white-space:pre-wrap}
+@media(max-width:740px){
+  .module{padding:0 12px}
+  .moduleBody>summary{gap:6px;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;padding:14px 0}
+  .moduleBody>summary:has(.playCount){grid-template-rows:auto auto}
+  .moduleTitle small.playCount{grid-column:2;grid-row:2;justify-self:start;font-size:12px;padding:1px 6px}
+  .moduleBody>summary small:not(.playCount){grid-column:3;grid-row:1}
+  .moduleBody>summary>.ico{grid-column:4;grid-row:1;width:16px}
+  .moduleTitle h3,.pathGroup summary{font-size:14px}
+  .pathGroup .lessonLink,#revision .lessonLink{gap:7px;font-size:14px;padding:13px 1px}
+  .pathGroup .lessonLink .easy,#revision .easy{font-size:11px;min-width:58px;padding:4px}
+  .catalogTools{gap:12px}
+  .catalogTools button{padding:8px;font-size:13px;gap:4px}
+  .catalogHint{font-size:13px}
+  .rowType>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rowType .ico{width:19px}
+}
+@media(max-width:370px){
+  .catalogTools button{font-size:12px;padding-inline:6px}
+  .catalogTools button .ico{display:none}
+  .moduleBody>summary small:not(.playCount){font-size:11px}
+  .pathGroup summary{gap:4px}
+}

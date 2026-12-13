@@ -129,11 +129,20 @@
     <div class="listHead"><h2>All topics <span>20</span></h2><label class="searchBox"><i data-icon="search"></i><input id="search" type="search" aria-label="Search topics or questions" placeholder="Search topics or questions"></label>
       <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Concept</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
     </div>
-    <p><b id="coverage"></b> of 495 items on the <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">original sheet</a> are playable. Concepts include a practice story for the linked article.</p>
+    <div class="catalogTools">
+      <div role="group" aria-label="Show lessons">
+        <button data-mode="all" aria-pressed="true">Full sheet <span>495</span></button>
+        <button data-mode="animated" aria-pressed="false"><i data-icon="playCircle"></i>Animated <span id="coverage"></span></button>
+        <button data-mode="todo" aria-pressed="false">To do</button>
+      </div>
+      <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">Original sheet <i data-icon="external"></i></a>
+    </div>
+    <div class="catalogHint"><span id="matches" role="status"></span> <span>Play a story or use a notebook to work through the original problem.</span></div>
     <div id="modules"></div>
   </section>
   <section id="revision" hidden></section>
 </main>
+<dialog id="notebook"></dialog>
 <dialog id="editor" aria-labelledby="editTitle">
   <form id="custom">
     <div class="dialogHead"><h2 id="editTitle">Try your own input</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>

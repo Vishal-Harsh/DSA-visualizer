@@ -1,0 +1,72 @@
+#notebook{
+  --nb-inset:clamp(14px,3vw,24px);padding:0;width:min(95vw,790px);
+  max-width:95vw;max-height:92vh;max-height:92dvh;overflow-wrap:anywhere
+}
+#notebook[open]{display:flex;flex-direction:column}
+#notebook :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#notebook .btn{max-width:100%;padding:8px 12px;white-space:normal}
+#notebook .ico{flex:none;width:17px;height:17px}
+#notebook button:disabled{opacity:.53}
+#notebook p{color:var(--text);margin:5px 0 10px}
+.nb-top,.nb-start,.nb-controls,.nb-controls>div,.nb-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.nb-top,.nb-bottom{flex:none;padding:14px var(--nb-inset)}
+.nb-top{border-bottom:1px solid var(--border);align-items:start}
+.nb-top span{color:var(--green);font-size:14px;font-weight:850}
+.nb-top h2{margin-top:3px}
+#nbClose{flex:none;width:40px;height:40px}
+.nb-body{padding:16px var(--nb-inset) 4px;overflow:auto;overscroll-behavior:contain}
+.nb-start{background:var(--info);padding:12px;border-radius:13px}
+.nb-start svg{display:block;width:44px;height:44px}
+#nbIntro{margin:0;flex:1}
+#nbSource{color:var(--green)}
+.nb-prompts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.nb-prompts>div{display:flex;flex-direction:column}
+#notebook textarea{
+  width:100%;display:block;resize:vertical;min-height:46px;max-height:32vh;
+  margin-top:auto;padding:9px;border-radius:10px;border:1px solid var(--border);
+  background:var(--soft);font:600 16px/1.4 nunito,"Segoe UI",sans-serif;color:var(--ink)
+}
+#notebook textarea:focus{background:var(--surface);border-color:var(--blue)}
+.nb-controls{margin:10px 0;flex-wrap:wrap}
+.nb-controls>div{gap:6px}
+#notebook .nb-controls .btn{min-height:37px;font-size:14px;gap:5px}
+#nbPosition,#nbAdd,#nbRemove{font-size:14px;color:var(--green);font-weight:850}
+#nbRemove{padding:7px 0}
+.nb-scroll{max-height:252px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+#nbTrace{table-layout:fixed;border-collapse:separate}
+#nbTrace td,#nbTrace th{padding:7px}
+#nbTrace th{white-space:normal}
+#nbTrace thead{position:sticky;top:0;z-index:1}
+#nbTrace tr>*:first-child{width:56px;text-align:center}
+#nbTrace tbody th{background:transparent}
+#nbTrace tbody tr:last-child>*{border-bottom:0}
+#nbTrace tbody button{color:var(--text);width:35px;height:35px;border-radius:10px}
+#nbTrace [aria-current]{background:var(--tint)}
+#nbTrace [aria-current] button{background:var(--button);color:white}
+#nbTrace textarea{background:var(--surface);padding:6px}
+#nbTrace [data-cell="values"]{font:500 15px/1.5 var(--mono)}
+#notebook details{margin-top:8px;border:none}
+#notebook #nbNotes{margin-top:10px}
+.nb-bottom{border-top:1px solid var(--border);flex-wrap:wrap}
+#nbStatus{font-size:14px;color:var(--sub);flex:1;min-width:125px}
+#nbStatus.nb-warning{color:var(--amber);font-weight:850}
+#nbSave[aria-pressed=true]{color:var(--green);background:var(--tint);border-color:var(--green)}
+@media(max-width:660px){
+  .nb-prompts{grid-template-columns:1fr}
+  .nb-top h2{font-size:19px}
+  .nb-start{flex-wrap:wrap}
+  #nbSource{width:100%}
+  .nb-controls>div{width:100%}
+  #notebook .nb-controls .btn{padding:9px 5px;flex:auto}
+  #nbTrace tr>*:first-child{width:44px}
+  #nbTrace th,#nbTrace td{padding:6px 4px}
+  #nbTrace [data-cell="values"]{font-size:16px}
+  .nb-bottom{gap:6px;padding-block:10px}
+  #nbStatus{flex-basis:100%;font-size:13px}
+  #notebook .nb-bottom .btn{flex:1;min-width:0;font-size:14px;padding-inline:5px;gap:5px}
+}
+@media(max-height:520px){
+  #notebook[open]{display:block}
+}
