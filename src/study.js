@@ -12,8 +12,10 @@ const Study = (() => {
   const go = (view, name) => `<button class="btn" data-go="${view}">${name} ${icon('arrow')}</button>`;
   const replay = (index, text) => `<button class="link study-jump" data-step="${index}" aria-label="Watch step ${index+1}">${icon('play')} ${text}</button>`;
   const value = x => {
+    if(Language.python()&&(x===null||x instanceof Map||x instanceof Set||x?.deque))return safe(Language.value(x));
     if (x == null) return '<span class="study-empty">—</span>';
     if (Array.isArray(x)) return `[${x.map(value).join(', ')}]`;
+    if (typeof x==='boolean' && Language.python()) return x?'True':'False';
     return safe(x === '' ? '""' : x);
   };
 
@@ -31,11 +33,14 @@ const Study = (() => {
     const {lab, method, frames} = state;
     const concept = lab.guided;
     const first = new Map();
-    frames.forEach(({line}, i) => { if (!first.has(line)) first.set(line, i); });
+    frames.forEach(({line,group}, i) => {
+      const [start,end]=group||[line,line];
+      for(let n=start;n<=end;n++)if(!first.has(n))first.set(n,i);
+    });
     const source = /^https?:\/\//i.test(lab.url) ?
       `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? (lab.restricted?'Original topic · Sign-in required':'Original topic') : 'Original question'} ${icon('external')}</a>` : '';
     return card('What do we need to do?', `<p>${safe(lab.task)}</p>${source}
-      ${concept ? '<p>This original Java activity helps you practise the topic linked on the sheet.</p>' : ''}
+      ${concept ? `<p>This original ${Language.name()} activity helps you practise the topic linked on the sheet.</p>` : ''}
       <h3>How to think about it${baseMethod(lab)}</h3>${list(lab.notes.think, 'ol')}`)
       + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
         ${lab.examples.map(e => `<div class="study-example">
@@ -45,7 +50,7 @@ const Study = (() => {
       + card(lab.methods.length > 1 || lab.problem?.approaches?.length ? 'Compare the approaches' : 'How it works',
         `<p>Time tells us how the work grows as the input gets bigger. Space tells us how much extra memory we need.</p>
          <div class="study-split">${approaches(state)}</div>`, true)
-      + card(`Java · ${method.name}`, `<pre class="study-source"><code>${method.lines.map(l => safe(l.code)).join('\n')}</code></pre>
+      + card(`${Language.name()} · ${method.name}`, `${Language.switcher()}<pre class="study-source"><code>${method.lines.map(l => safe(l.code)).join('\n')}</code></pre>
         ${coach('kit', 'Which line will run next? Try predicting it before you press Next step.')}
         ${go('watch', 'Back to the animation')}`)
       + card('Line by line', `<p>Use the play buttons to see the first time each line runs with your input.</p>
@@ -56,7 +61,7 @@ const Study = (() => {
 
   function dry({method, frames, pos}) {
     const keys = [...new Set(frames.flatMap(frame => Object.keys(frame.vars)))];
-    return card(`Dry run · ${method.name}`, `<p>${frames[0].grid?'In the Output column, ↵ marks the step that starts a new line. ':''}A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
+    return card(`Dry run · ${method.name}`, `${Language.switcher()}<p>${frames[0].grid?'In the Output column, ↵ marks the step that starts a new line. ':''}A dry run means following the code by hand. Each row shows one step. A dash means there is no value yet. Choose a step to watch it.</p>
       <div class="scrollTable study-trace" tabindex="0" role="region" aria-label="Dry run for your input">
       <table><thead><tr><th scope="col">Step</th><th scope="col">Line</th>
         ${keys.map(k => `<th scope="col">${safe(k)}</th>`).join('')}<th scope="col">Output</th><th scope="col">What happened?</th>
@@ -85,14 +90,14 @@ const Study = (() => {
 
   function topic(state) {
     const {notes,methods} = state.lab;
-    const bridgeTitle = methods.length > 1 ? `From story to Java · ${methods[0].name}` : 'From story to Java';
-    return card('The big idea', `<p>${safe(notes.intro)}</p>${coach('prof', notes.analogy)}
+    const bridgeTitle = 'From story to '+Language.name()+(methods.length > 1 ? ' · '+methods[0].name : '');
+    return card('The big idea', `${Language.switcher()}<p>${safe(notes.intro)}</p>${coach('prof', notes.analogy)}
       <h3>Words to know</h3><dl>${notes.words.map(([term, meaning]) =>
         `<dt>${safe(term)}</dt><dd>${safe(meaning)}</dd>`).join('')}</dl>`)
       + card('Inside memory', memory(state))
       + card('When to use it', `${list(notes.patterns)}<h3>Watch out for</h3>${list(notes.mistakes)}`)
       + card(bridgeTitle, `<dl>${notes.bridge.map(([story, code]) =>
-        `<dt>${safe(story)}</dt><dd>${icon('arrow')} <code>${safe(code)}</code></dd>`).join('')}</dl>${go('explain','See the Java code')}`)
+        `<dt>${safe(story)}</dt><dd>${icon('arrow')} <code>${safe(code)}</code></dd>`).join('')}</dl>${go('explain','See the '+Language.name()+' code')}`)
       + (notes.pseudo.length > 1 ? card('Put the steps in order', `<p>Pseudocode is a plan written in everyday words. Pick the first instruction, then keep going in order.</p>
         <div id="study-order">${order(state)}</div>`, true) : '');
   }
@@ -111,7 +116,7 @@ const Study = (() => {
     const {pseudo} = lab.notes;
     const {next, choices, hint, retry} = attempt;
     const done = next === pseudo.length;
-    const prompt = done ? 'You built the full plan. Now trace it in Java.' :
+    const prompt = done ? 'You built the full plan. Now trace it in '+Language.name()+'.' :
       hint ? `Look for the instruction that starts with “${pseudo[next].split(/\s+/).slice(0,3).join(' ')}…”` :
       retry ? 'That step comes later. What do you need to know before you can do it?' : `What comes at step ${next+1}?`;
     return `<div class="study-split"><div><b>Your plan${baseMethod(lab)} · ${next} of ${pseudo.length}</b>
@@ -126,7 +131,7 @@ const Study = (() => {
   }
 
   function exam({lab}) {
-    return card('A short exam answer', `<p>${safe(lab.notes.exam)}</p>
+    return card('A short exam answer', `${Language.switcher()}<p>${safe(lab.notes.exam)}</p>
         <details><summary>Show the steps in words${baseMethod(lab)}</summary>${list(lab.notes.pseudo, 'ol')}</details>
         ${go('explain', 'Review the solution')}`)
       + card('Practise out loud', `${coach('kit', 'Try saying your answer before opening each question.')}
@@ -159,8 +164,15 @@ const Study = (() => {
 
   function render(view, lab, method, frames, pos) {
     if (!attempts.has(lab.id)) attempts.set(lab.id, {answers:[], next:0, choices:shuffled(lab.notes.pseudo.length)});
-    active = {lab, method, frames, pos, attempt:attempts.get(lab.id)};
-    if (view === 'quiz') return card('Quick quiz', `<div id="study-quiz">${quiz(active)}</div>`, true);
+    // Keep the original data and frame numbers for replay. Only the displayed
+    // language changes, so quiz choices and progress survive a switch.
+    const lesson = Language.python() ? PythonStudy.lesson(lab) : lab;
+    let shown = frames;
+    if (Language.python() && (view==='explain'||view==='dry'||view==='topic')) {
+      shown = frames.map((f,i)=>view==='topic' && i!==pos ? f : Language.frame(lab,method,f));
+    }
+    active = {lab:lesson, method:lesson.methods.find(m=>m.id===method.id), frames:shown, pos, attempt:attempts.get(lab.id)};
+    if (view === 'quiz') return card('Quick quiz', `${Language.switcher()}<div id="study-quiz">${quiz(active)}</div>`, true);
     return ({explain, dry, topic, exam})[view](active);
   }
 

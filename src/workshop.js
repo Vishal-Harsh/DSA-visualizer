@@ -40,7 +40,7 @@ const Workshop=(()=>{
         if(t==='String'||t==='char')x=s;
         else if((t==='int[]'||t==='Node')&&!s.includes('[')){
           x=s.trim()?s.trim().split(/\s*,\s*|\s+/).map(v=>/^[+-]?\d+$/.test(v)?Number(v):NaN):[];
-        }else x=JSON.parse(s);
+        }else x=JSON.parse(t==='Tree'?s.replace(/\bNone\b/g,'null'):s);
       }catch{}
       if(!inputType(x,t))throw Error('Check '+key+'. '+limits);
       if(t==='Tree'&&lab.problem.bst){
@@ -123,6 +123,7 @@ const Workshop=(()=>{
     return steps.map((f,i)=>{
       const first=f.action==='enter',final=f.result!==undefined,leave=f.action==='return',v=f.vars;
       f.inputs=values;
+      f.previousLine=steps[i-1]?.line;
       if(first){
         const header=lines.findIndex(l=>l.code.includes('static ')&&l.code.includes(' '+f.method+'('));
         if(header!==-1)f.line=header+1;

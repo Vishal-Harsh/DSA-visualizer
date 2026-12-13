@@ -14,6 +14,143 @@ frame.onload=async()=>{
   try {
     log.textContent='';
     const visible=s=>!!get(s)?.getClientRects().length;
+    if(location.hash==='#python'){
+      frame.width=360;frame.height=800;
+      const key='algogrove.language',storage=win.localStorage;
+      const before=[key,'algogrove.v1'].map(k=>[k,storage.getItem(k)]);
+      const errors=[];
+      win.addEventListener('error',event=>errors.push(event.message));
+      const verify=(ok,message)=>{
+        if(!ok||errors.length)throw Error(message+' '+errors.join(' '));
+      };
+      const fits=()=>d.documentElement.scrollWidth<=+frame.width+1;
+      const go=async href=>{
+        const ready=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}));
+        win.location.hash=href;
+        await ready;
+      };
+      const button=(where,lang)=>where+' [data-language="'+lang+'"]';
+      const active=(where,lang)=>visible(button(where,lang))&&get(button(where,lang)).getAttribute('aria-pressed')==='true';
+      const pick=(where,lang)=>{
+        const selector=button(where,lang);
+        verify(visible(selector),'missing '+selector);
+        get(selector).focus({preventScroll:true});
+        press(selector);
+        verify(active(where,lang)&&storage.getItem(key)===lang&&fits(),'switch to '+lang+' in '+where);
+      };
+      const source=()=>Array.from(d.querySelectorAll('#code .line code'),node=>node.textContent).join('\n');
+      const current=()=>get('#code .line.current')?.dataset.line;
+      const step=()=>[get('#method').value,get('#scrub').value,get('#scrub').max].join('/');
+      const pythonCode=()=>visible('#code .line.current')&&/\bdef\s+\w+\s*\(/.test(source())&&!source().includes('class Solution {');
+      const chooseMethod=value=>{
+        get('#method').value=value;
+        get('#method').dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      let methods=0;
+      try{
+        await go('#home');
+        const lessons=Array.from(d.querySelectorAll('#modules a.lessonLink'),a=>a.hash);
+        const guides=Array.from(d.querySelectorAll('#modules .quickStart'),a=>a.hash);
+        verify(lessons.length===495&&new Set(lessons).size===495&&guides.length===20,'sheet coverage');
+        for(const [i,href] of lessons.entries()){
+          if(i%5===0)log.textContent='Checked '+i+' / '+lessons.length+' lessons in both languages';
+          await go(href);
+          if(!i&&active('#watch','python'))pick('#watch','java');
+          verify(active('#watch','java')&&visible('#play')&&fits(),'Java player');
+          const primary=get('#method').value;
+          const options=Array.from(get('#method').options,o=>o.value);
+          const java=source();
+          input('#scrub',Math.ceil(+get('#scrub').max/2));
+          const position=step(),javaLine=current();
+          pick('#watch','python');
+          verify(step()===position&&pythonCode()&&source()!==java,'Python source at the original step');
+          verify(/python/i.test(get('#copy').getAttribute('aria-label')),'copy names the displayed language');
+          const py=source();
+          pick('#watch','java');
+          verify(step()===position&&current()===javaLine&&source()===java,'round trip preserves the Java line');
+          pick('#watch','python');
+          methods+=options.length;
+          for(const value of options.filter(v=>v!==primary)){
+            chooseMethod(value);
+            verify(active('#watch','python')&&pythonCode()&&source()!==py,'alternate Python approach '+value);
+            input('#scrub',get('#scrub').max);
+            verify(get('#next').disabled&&current()&&fits(),'alternate answer '+value);
+          }
+          if(options.length>1)chooseMethod(primary);
+          press('#edit');
+          const fields=href==='#lesson'?'#searchFields input':'#labFields input';
+          const inputs=()=>JSON.stringify(Array.from(d.querySelectorAll(fields),node=>node.value));
+          if(href==='#lesson'){
+            input('#numbers','-4, 0, 5, 8');input('#target','6');
+          }else if(href==='#learn/lab-2-20'){
+            input('#lab-a','[3,3]');input('#lab-target','6');
+          }else press('#labFields [data-example="1"]');
+          const edited=inputs();
+          press('#apply');
+          verify(!get('dialog[open]')&&active('#watch','python')&&pythonCode()&&source()===py,'edit in Python');
+          const at=Math.ceil(+get('#scrub').max/2);
+          input('#scrub',at);
+          const line=current(),replay=step();
+          verify(line&&visible('#live')&&fits(),'Python midpoint');
+          if(visible('#why')){
+            press('#why');
+            verify(visible('#whyLine')&&get('#whyLine').textContent.startsWith('Line '+line+' '),'Why refers to the Python line');
+            press('#why');
+          }
+          press('[data-view="explain"]');
+          const explanation=()=>get('#reading .study-source')?.textContent.trim();
+          verify(visible('#reading .study-source')&&explanation()===py.trim()&&fits(),'Explanation matches Python');
+          if(!i||href==='#lesson'||href==='#learn/lab-2-20'){
+            pick('#reading','java');
+            verify(explanation()===java.trim(),'Explanation switches back to Java');
+            pick('#reading','python');
+            verify(explanation()===py.trim(),'Explanation switches back to Python');
+          }
+          press('[data-view="dry"]');
+          const rows=d.querySelectorAll('#dryRows tr, .study-trace tbody tr');
+          verify(rows.length===+get('#scrub').max+1&&rows[at].cells[1].textContent.trim()===line&&fits(),'Python dry run and line numbers');
+          rows[at].querySelector('[data-step]').click();
+          verify(step()===replay&&current()===line&&pythonCode(),'dry run replays the correct Python line');
+          input('#scrub',get('#scrub').max);
+          verify(get('#next').disabled&&current()&&fits(),'Python answer');
+          const end=step();
+          pick('#watch','java');
+          verify(step()===end&&get('#next').disabled&&source()===java,'Java answer after editing');
+          press('#edit');
+          verify(inputs()===edited,'language switch preserves edited input');
+          press('#editor .close');
+        }
+        pick('#watch','python');
+        for(const [i,href] of guides.entries()){
+          log.textContent='Checked '+lessons.length+' lessons and '+i+' / '+guides.length+' topic guides';
+          await go(href);
+          const panel='#guide .guideJava',example='#guide .guideExample';
+          verify(active(panel,'python')&&fits(),'Python carries over to the guide');
+          press('#guideNext');
+          press(example+' summary');
+          const listing=()=>get(example+' .study-source').textContent;
+          const selected=()=>get('#guide [aria-current="step"]')?.dataset.lineIndex;
+          const value=get('#guideValue').textContent,py=listing();
+          verify(active(example,'python')&&selected()==='1'&&py.includes('print(')&&fits(),'full Python example');
+          pick(example,'java');
+          verify(active(panel,'java')&&selected()==='1'&&listing().includes('System.out.println'),'Java example retains step');
+          pick(panel,'python');
+          verify(active(example,'python')&&selected()==='1'&&listing()===py&&get('#guideValue').textContent===value,'Python guide retains step and expanded example');
+          press('#guide [data-line-index="2"]');
+          verify(selected()==='2'&&get('#guideMemory').textContent&&fits(),'Python guide step selection');
+        }
+        verify(!errors.length,'script errors');
+        log.textContent='PASS '+lessons.length+' lessons, '+methods+' approaches and '+guides.length+' topic guides in Java and Python';
+      }catch(e){
+        throw Error(win.location.hash+' '+e.message);
+      }finally{
+        for(const [name,value] of before){
+          if(value===null)storage.removeItem(name);
+          else storage.setItem(name,value);
+        }
+      }
+      return;
+    }
     if(location.hash==='#chapters'){
       frame.width=360;frame.height=800;
       const go=async href=>{

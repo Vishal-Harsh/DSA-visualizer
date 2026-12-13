@@ -46,7 +46,10 @@ let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
 const visuals={workshop:{art:StoryWorld,diagrams:WorkshopDiagrams},fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams},arrays:{art:ArrayArt,diagrams:ArrayDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
-const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
+const originalMethod=()=>lab?selectedMethod():{id:method};
+const displayedMethod=()=>Language.method(lab,originalMethod());
+const sourceLines=()=>!lab&&!Language.python()?Search.lines[method]:displayedMethod().lines.map(l=>l.code);
+$('#pathLanguage').innerHTML=$('#playerLanguage').innerHTML=Language.switcher();
 try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')); } catch { $('#storageWarning').hidden=false }
 // Older copies used a single boolean for the original search lesson.
 for(const key of ['save','done']){
@@ -92,12 +95,47 @@ function syntax(src) {
     return `<span class="${key}">${token}</span>`;
   })+(comment?`<span class="comment">//${escapeHTML(comment)}</span>`:'');
 }
+function renderSource(){
+  const language=Language.name();
+  $('.codePanel').setAttribute('aria-label',language+' code');
+  $('#copy').setAttribute('aria-label',$('#copy').title='Copy '+language+' code');
+  $('.lessonTop p').innerHTML=(current.guided?'<strong>'+language+' practice · </strong>':'')+escapeHTML(lab?PythonStudy.task(lab):current.task);
+  if(lab)Array.from($('#method').options).forEach((o,i)=>o.textContent=Language.text(lab.methods[i].name,lab));
+  $('#code').innerHTML=sourceLines().map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${Language.codeSyntax(l)}</code></div>`).join('');
+  $('#code').scrollLeft=0;
+}
+function changeLanguage(button){
+  const to=button.dataset.language;
+  if(to===Language.name().toLowerCase())return;
+  const reading=!!button.closest('#reading'),top=button.getBoundingClientRect().top;
+  const index=reading?$$('#reading [data-language="'+to+'"]').indexOf(button):0;
+  Language.set(to);
+  $$('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===to)));
+  if(!$('#guide').hidden)TopicGuides.refreshLanguage();
+  if(!$('#home').hidden)pathHeader();
+  if(steps.length){
+    renderSource();
+    if(!$('#lesson').hidden){
+      if(view==='watch')showStep(pos);
+      else{
+        const open=$$('#reading details').map(d=>d.open);
+        choose(view);
+        $$('#reading details').forEach((d,i)=>d.open=!!open[i]);
+        const next=$$('#reading [data-language="'+to+'"]')[index];
+        if(next){
+          next.focus({preventScroll:true});
+          window.scrollBy(0,next.getBoundingClientRect().top-top);
+        }
+      }
+    }
+  }
+}
 function rebuild(prepared){
   stop();
   steps=prepared??(lab?selectedMethod().trace(values):Search.trace(method,nums,target));
   $('#goal').textContent=target;
   $('#scrub').max=steps.length-1;
-  $('#code').innerHTML=javaLines().map((l,i)=>`<div class="line" data-line="${i+1}"><span class="ln">${i+1}</span><code>${syntax(l)}</code></div>`).join('');
+  renderSource();
   if(!lab)buildArray();
   prior=null;
   showStep(0);
@@ -114,12 +152,19 @@ function showStep(index){
   pos=Math.max(0,Math.min(steps.length-1,index));
   const s=steps[pos],bin=method==='binary',finished=s.result!==undefined;
   $('#speaker').textContent=cast[s.actor][0];
-  $('#bubble').textContent=s.speech;
+  const shown=Language.frame(lab,originalMethod(),s);
+  $('#bubble').textContent=shown.speech;
   if(lab){
     const active=selectedMethod();
     $('#scene').dataset.actor=s.actor;
     visual().art.update($('#art'),lab.id,s,prior);
     $('#labDiagram').innerHTML=visual().diagrams.draw(lab,active,s);
+    if(Language.python()&&lab.problem){
+      const {names}=lab.problem.python;
+      if(Object.keys(names).length)for(const label of $$('#labDiagram .workRow strong,#labDiagram .workScalars small')){
+        label.textContent=label.textContent.replace(/^\w+/,k=>Object.hasOwn(names,k)?names[k]:k);
+      }
+    }
     if(lab.collection==='workshop'){
       const picture=$('.workPicture'), activeCell=picture.querySelector('.currentNode,.containerModel')||picture.querySelector('.write,.read')||picture.querySelector('.calling,.pointerCell');
       if(activeCell){
@@ -129,7 +174,7 @@ function showStep(index){
       }
     }
   }else updateArray(s,bin,reverse);
-  highlight(s,bin,finished);
+  highlight(shown,bin,finished,s);
 }
 function updateArray(s,bin,reverse){
   Art.update(s,nums,target,prior,reverse);
@@ -149,21 +194,22 @@ function updateArray(s,bin,reverse){
     row.scrollLeft=focus.offsetLeft+focus.offsetWidth/2-row.clientWidth/2;
   }
 }
-function highlight(s,bin,finished){
+function highlight(s,bin,finished,original){
   $$('#code .line').forEach(node=>{
     const active=Number(node.dataset.line)===s.line;
     node.classList.toggle('current',active);
+    node.classList.toggle('related',!!s.group&&!active&&+node.dataset.line>=s.group[0]&&+node.dataset.line<=s.group[1]);
     if(active) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
   });
   const code=$('#code'),line=$('#code .line.current');
   if(code.scrollHeight>code.clientHeight)code.scrollTop=line.offsetTop-(code.clientHeight-line.offsetHeight)/2;
   $('#message').textContent=s.note;
-  $('#why').hidden=!lab;
-  if(lab)$('#whyLine').textContent='Line '+s.line+' · '+selectedMethod().lines[s.line-1].why;
+  $('#why').hidden=false;
+  $('#whyLine').textContent=lab?'Line '+s.line+' · '+displayedMethod().lines[s.line-1].why:Lesson.why(method,original.line);
   $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
-  const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
+  const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,[Language.python()?'len(nums)':'nums.length']:nums.length,target};
   $('#live').innerHTML=Object.entries(values).map(([key,v])=>{
-    const label=Array.isArray(v)||typeof v==='string'?Workshop.display(v):String(v??'—');
+    const label=Language.value(v);
     return `<div class="var${Array.isArray(v)||label.length>14?' fullArray':''}${s.changes?.includes(key)||key==='answer'?' fresh':''}"><span class="${key}">${key}</span> <b>${escapeHTML(label)}</b></div>`;
   }).join('');
   if(lab?.collection==='workshop'){
@@ -192,8 +238,14 @@ function highlight(s,bin,finished){
       b.dataset.step=String(dest);
     }
   }
-  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?visual().diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
-  prior=s;
+  let bridge=lab?visual().diagrams.bridge(lab,selectedMethod(),original):Lesson.bridge(original,method,nums,target);
+  if(Language.python()&&lab){
+    const line=displayedMethod().lines[s.line-1].code.trim();
+    if(lab.collection!=='workshop')bridge=bridge.replace(/<code>[\s\S]*?<\/code>/,()=>'<code>'+escapeHTML(line)+'</code>');
+    else bridge=bridge.replace(/<code>(\w+)/,(_,key)=>'<code>'+(lab.problem.python.names[key]||key));
+  }
+  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${bridge}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
+  prior=original;
   if(finished)stop();else playLabel();
 }
 function playLabel(){
@@ -240,12 +292,12 @@ $('#why').onclick=()=>{
 };
 $('#method').onchange=e=>{method=e.target.value;rebuild()};
 $('#copy').onclick=async()=>{
-  const java=javaLines().join('\n');
-  try { await navigator.clipboard.writeText(java);notify('Java code copied') }
+  const code=sourceLines().join('\n'),language=Language.name(),message=language+' code copied';
+  try { await navigator.clipboard.writeText(code);notify(message) }
   catch {
-    const area=document.createElement('textarea');area.value=java;document.body.append(area);area.select();
-    if(document.execCommand('copy')){area.remove();notify('Java code copied')}
-    else{area.remove();window.prompt('Select and copy the Java code',java)}
+    const area=document.createElement('textarea');area.value=code;document.body.append(area);area.select();
+    if(document.execCommand('copy')){area.remove();notify(message)}
+    else{area.remove();window.prompt('Select and copy the '+language+' code',code)}
   }
 };
 function setForm(data){
@@ -270,6 +322,14 @@ $('#edit').onclick=()=>{
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
     ).join('');
     $('#labFields').innerHTML=input+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
+    if(Language.python()&&lab.problem){
+      for(const [key,type] of lab.fields){
+        const types={String:'str',char:'str',double:'float',boolean:'bool',long:'int'};
+        const typeName=t=>t.endsWith('[]')?'list['+typeName(t.slice(0,-2))+']':types[t]||t;
+        $('#labFields label[for="lab-'+key+'"]').textContent=(lab.problem.python.names[key]||key)+' · '+typeName(type);
+        if(type==='Tree')$('#hint-'+key).textContent='Use level order, like [3, None, 7]. Both None and null mean a missing child.';
+      }
+    }
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
     labForm(values);
   }else setForm({nums,target});
@@ -309,7 +369,7 @@ function pathHeader(){
   const allDone=library.every(l=>marked('done',l));
   $('#coverage').textContent=library.length;
   $('#pathMessage').textContent=allDone?'You finished every playable lesson. Try a different input and predict the answer before you press Play.':
-    prefs.last?'Watch Kit, step through the Java, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
+    prefs.last?'Watch Kit, step through the '+Language.name()+' code, then try to solve it with your own input.':'Start with Kit’s apple baskets. Learn how a computer makes a choice, then change the numbers and try it yourself.';
   $('#startLesson').href=next.href;
   $('#startLesson').innerHTML=icon('play')+(allDone?'Revisit':prefs.last===next.id?'Continue':'Start')+' · '+next.title;
 }
@@ -375,7 +435,6 @@ function openLesson(item){
   const source=$('.titleGroup .source');
   source.href=item.url;
   source.ariaLabel=source.title=item.guided?(item.restricted?'Original topic on takeUforward · Sign-in required':'Original topic on takeUforward'):'Original question on takeUforward';
-  $('.lessonTop p').innerHTML=(item.guided?'<strong>Java practice · </strong>':'')+escapeHTML(item.task);
   $('#diagramName').textContent=lab?lab.diagram:'Array';
   $('#cells').hidden=$('.goal').hidden=!!lab;
   $('#labDiagram').hidden=!lab;
@@ -454,6 +513,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(!b)return;
   const data=b.dataset;
+  if(data.language){changeLanguage(b);return}
   if(data.mode){changeMode(data.mode);return}
   if(data.notebook){
     $('#notebook').dataset.opened=data.notebook;

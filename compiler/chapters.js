@@ -147,7 +147,8 @@ class Verify {
   return execFileSync('java',['-Dfile.encoding=UTF-8','-cp','.','Verify'],{cwd:dest,encoding:'utf8',timeout:25000}).trim().split(/\r?\n/).map(s=>JSON.parse(s));
 }
 function embed(items){
-  const data=items.map(p=>'['+JSON.stringify(p)+',('+p.valid.toString()+')]');
+  const python=require('./python.js').translate(items);
+  const data=items.map((p,i)=>'['+JSON.stringify({...p,python:python[i]})+',('+p.valid.toString()+')]');
   return 'const Chapters=['+data.join(',\n').replaceAll('</script','<\\/script')+'].map(([p,valid])=>Workshop.make({...p,valid}));';
 }
 module.exports={load,compile,reference,embed};

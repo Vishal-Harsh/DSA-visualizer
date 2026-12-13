@@ -1,0 +1,42 @@
+.languageSwitch{
+  display:inline-flex;align-items:stretch;gap:3px;padding:3px;
+  border:1px solid var(--border);border-radius:12px;background:var(--soft);
+  font:800 14px/1.25 nunito,sans-serif;vertical-align:middle;letter-spacing:normal;
+}
+.languageSwitch button{
+  padding:6px 13px;min-height:31px;border:0;border-radius:8px;color:var(--text);
+  background:transparent;font:inherit;transition:color .14s,background-color .14s;
+}
+.languageSwitch button:hover{background:var(--tint);color:var(--green)}
+.languageSwitch button[aria-pressed="true"]{background:var(--button);color:white;box-shadow:0 1px 3px #002e221f}
+.languageSwitch button:focus-visible{outline:2px solid #e89331;outline-offset:1px;z-index:1}
+.banner .eyebrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;row-gap:5px}
+.codeTop .languageSwitch,.guideJava .languageSwitch{background:#101b27;border-color:#394958}
+.codeTop .languageSwitch button,.guideJava .languageSwitch button{color:#c4d4e3}
+.codeTop .languageSwitch button:hover,.guideJava .languageSwitch button:hover{background:#263849;color:white}
+.codeTop .languageSwitch button[aria-pressed=true],.guideJava .languageSwitch button[aria-pressed=true]{background:#91e6c3;color:#10382e}
+.codeTop .approach{min-width:0}
+.codeTop .approach select{max-width:100%;text-overflow:ellipsis}
+.codeTop #copy{margin-left:0;flex-shrink:0}
+.codeTop #playerLanguage{flex-shrink:0}
+.codeTop{padding-block:8px;gap:10px}
+#reading .languageSwitch{margin-bottom:12px}
+.codePanel .literal,.guideJava .literal{color:#b9df92}
+.codePanel .pyCall,.guideJava .pyCall{color:#86d1ff}
+.line.related{background:#203f43}
+.line.related:before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:3px;background:#389e82}
+@container (max-width:405px){
+  .codeTop .languageSwitch{font-size:13px;padding:2px;gap:1px}
+  .codeTop .languageSwitch button{padding:5px 9px}
+  .codeTop{padding:5px 9px;gap:7px}
+  .codeTop .approach select{font-size:12px;padding-left:7px}
+}
+@container (max-width:305px){
+  .codeTop label.approach:has(select:disabled){visibility:hidden}
+  .codeTop .languageSwitch button{padding-inline:6px}
+}
+@media(max-width:400px){
+  .banner .eyebrow{gap:8px}
+  .banner .languageSwitch{font-size:13px}
+  .banner .languageSwitch button{padding-inline:9px}
+}

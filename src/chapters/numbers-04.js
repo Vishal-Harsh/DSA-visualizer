@@ -33,8 +33,8 @@ module.exports = [
     time:"O(1) because one shift, one AND and one comparison handle any valid position.",
     space:"O(1) because the mask and the matching bits fit in fixed-size numbers.",
     code:`static boolean solve(int n, int i) {
-    int mask = 1 << i; // Put a single 1 at position i.
-    int visible = n & mask; // Cover every other position.
+    long mask = 1L << i; // Put a single 1 at position i.
+    long visible = n & mask; // Cover every other position.
     return visible != 0;
 }`,
     tests:[[[10,3],true,"Ten is 1010. Position 3 carries the value 8."],[[10,0],false,"The rightmost digit in 1010 is zero."],[[1,31],false,"A positive number in this task has zero at the sign position."]],

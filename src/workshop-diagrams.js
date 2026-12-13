@@ -57,12 +57,13 @@ const WorkshopDiagrams=(()=>{
     return `<div class="workPicture" tabindex="0" aria-label="Memory at this step">${body}</div>`;
   }
   function bridge(lab,method,f){
+    const display=typeof Language!=='undefined'&&Language.python()?Language.value:w.display;
     const [,intro,noun,key]=lab.problem.story;
     const raw=f.vars[key],hit=f.accesses.find(a=>a.key===key&&!a.operation);
     const at=hit&&hit.i>=0&&Array.isArray(raw)?(hit.row>=0?'['+hit.row+']':'')+'['+hit.i+']':'';
     const current=at?(hit.row>=0?raw[hit.row]?.[hit.i]:raw[hit.i]):raw;
-    const value=current===undefined?'':' = '+w.display(current);
-    const step=f.action==='enter'?'':f.result!==undefined?' The final answer is '+safe(w.display(f.result))+'.':f.accesses.at(-1)?.key?' Follow the marked position in the diagram.':'';
+    const value=current===undefined?'':' = '+display(current);
+    const step=f.action==='enter'?'':f.result!==undefined?' The final answer is '+safe(display(f.result))+'.':f.accesses.at(-1)?.key?' Follow the marked position in the diagram.':'';
     return `${f.action==='enter'?'':safe(intro)+' '}In the story this was <b>the ${safe(noun)}</b>, in the code it is <code>${safe(key+at+(value.length>90?value.slice(0,89)+'…':value))}</code>.${step}`;
   }
   return {draw,bridge};

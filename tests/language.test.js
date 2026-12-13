@@ -1,0 +1,35 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {compile,embed}=require('../compiler/chapters.js');
+const vm=require('node:vm');
+const Workshop=require('../src/workshop.js');
+const Language=require('../src/language.js');
+test('the Python tree example can be pasted using None and still replays after a language switch',()=>{
+  const p=compile().find(q=>q.at.join('-')==='12-0'),lab=Workshop.make(p);
+  const key=lab.fields[0][0];
+  const values=Workshop.parse(lab,{[key]:'[3, None, 7]'});
+  assert.deepEqual(values[key],[3,null,7]);
+  assert.equal(lab.methods[0].trace(values).at(-1).result,1);
+  assert.deepEqual(Workshop.parse(lab,{[key]:'[3,null,7]'}),values);
+});
+test('offline Two Sum contains executable Python and maps the missing price to the right step',()=>{
+  const problems=compile().filter(p=>p.at.join('-')==='2-20');
+  const lab=vm.runInNewContext(embed(problems)+'\nChapters[0]',{Workshop});
+  const py=lab.problem.python;
+  assert.ok(py,'Two Sum needs a Python solution in the offline bundle');
+  const step=lab.methods[0].trace({a:[4,8,1,6],target:7}).find(f=>f.changes.includes('need'));
+  assert.equal(step.vars.need,3);
+  const line=py.source.split('\n')[py.map[step.line]-1];
+  assert.match(line,/need\s*=\s*target\s*-\s*a\[i\]/);
+  const {execFileSync}=require('node:child_process');
+  const result=execFileSync('python',['-X','utf8','-c',py.source+'\nprint(solve([3,3],6))'],{encoding:'utf8'});
+  assert.equal(result.trim(),'[0, 1]');
+  Language.set('python');
+  const method=lab.methods[0];
+  const shown=method.trace({a:[4,8,1,6],target:7}).map(f=>Language.frame(lab,method,f));
+  const inc=shown.find(f=>f.note==='Set i = 1.');
+  assert.equal(py.source.split('\n')[inc.line-1].trim(),'i += 1');
+  assert.equal(shown.find(f=>f.vars.seen!==undefined).note,'Set seen = {}.');
+  assert.equal(Language.value(shown.find(f=>f.note.includes('Record 4')).vars.seen),'{4: 0}');
+  assert.equal(Language.text('Return true, not "true".'),'Return True, not "true".');
+});
