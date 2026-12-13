@@ -115,6 +115,12 @@
         </div>
       </div>
       <div id="printJumps" hidden><span>Jump ahead</span><button class="link" data-phase="print">Next print<i data-icon="next"></i></button><button class="link" data-phase="newline">Finish row<i data-icon="skip"></i></button></div>
+      <div id="stepJumps" hidden aria-label="Jump ahead">
+        <button class="link" data-jump="decision">Next check<i data-icon="next"></i></button>
+        <button class="link" data-jump="write">Next write<i data-icon="next"></i></button>
+        <button class="link" data-jump="call">Next call<i data-icon="next"></i></button>
+        <button class="link" data-jump="end">See answer<i data-icon="skip"></i></button>
+      </div>
       <div id="bridge" class="card"></div>
     </section>
     <section id="reading" class="reading" hidden></section>
@@ -134,12 +140,12 @@
     <div class="catalogTools">
       <div role="group" aria-label="Show lessons">
         <button data-mode="all" aria-pressed="true">Full sheet <span>495</span></button>
-        <button data-mode="animated" aria-pressed="false"><i data-icon="playCircle"></i>Animated <span id="coverage"></span></button>
+        <button data-mode="animated" aria-pressed="false"><i data-icon="playCircle"></i>Expand all <span id="coverage"></span></button>
         <button data-mode="todo" aria-pressed="false">To do</button>
       </div>
       <a href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017" target="_blank" rel="noopener">Original sheet <i data-icon="external"></i></a>
     </div>
-    <div class="catalogHint"><span id="matches" role="status"></span> <span>Play a story or use a notebook to work through the original problem.</span></div>
+    <div class="catalogHint"><span id="matches" role="status"></span> <span>Pick a lesson to play its story, edit the input or check your answer.</span></div>
     <div id="modules"></div>
   </section>
   <section id="guide" hidden></section>

@@ -1,0 +1,95 @@
+.workshop .codePanel{min-height:0;contain:size}
+.workshop .stage{min-height:435px}
+.workshop .stage.skipped{min-height:408px}
+.workshop #code{min-height:110px;justify-content:start;line-height:1.47}
+.workshop .line .comment{white-space:normal}
+.workshop .line code{max-width:85cqw}
+.workshop .variables{min-height:0;max-height:37%;display:flex;flex-direction:column}
+.workshop #live{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:flex-start;min-height:0;max-height:148px}
+.workshop #live .var{min-width:0;max-width:100%;flex:1 1 90px;overflow-wrap:anywhere}
+.workshop #live .var.fullArray{flex-basis:100%;flex-direction:row}
+.workshop #live .var.fresh{border-color:#55dcb1;background:#164544}
+.workshop #labDiagram{min-width:0}
+.workPicture{overflow:auto;display:flex;align-items:safe center;flex-direction:column;gap:8px;padding:5px 2px 6px;max-height:182px;scrollbar-width:thin;min-height:74px}
+.workRow{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;flex-shrink:0;max-width:100%;font-family:var(--mono)}
+.workRow strong{font-size:13px;color:var(--sub);padding-right:3px}
+.workCell{display:flex;align-items:center;gap:2px;flex-direction:column;justify-content:flex-end;flex-shrink:0;align-self:stretch}
+.workCell b{border:1.5px solid var(--border);border-radius:10px;font-weight:800;min-width:33px;padding:6px 7px;background:var(--soft);text-align:center;font-size:14px}
+.workCell small{color:var(--sub);font:650 11px var(--mono)}
+.workCell em{color:var(--green);font-size:11px;font-weight:900;font-style:normal;white-space:nowrap}
+.workCell.pointerCell b{border-color:var(--green);background:var(--tint);color:var(--green)}
+.workCell.write b,.workCalls .calling rect{background:#ffc352;border-color:#ed9c3c;fill:#ffc352;color:#412900;stroke:#e99a17}
+.workCell.read b,.workCalls .waiting rect{background:#bbf3de;border-color:#46b78b;fill:#bbf3de;color:#10483c}
+.workCell.out b{opacity:.48;text-decoration:line-through}
+.workCell.outside b{border-style:dashed}
+.workMatrix{min-width:min-content;display:grid;gap:3px}
+.workMatrix .workCell small{display:none}
+.workMatrix .workCell b{padding:2px 5px;min-width:36px;font-size:13px;border-radius:6px}
+.workScalars{flex-wrap:wrap;justify-content:safe center;gap:9px}
+.workScalars b{min-width:44px}
+.workCalls{max-width:none;flex:none;align-self:flex-start}
+.workCalls rect{fill:var(--soft);stroke:var(--border)}
+.workCalls text{fill:var(--text)}
+.workCalls .calling text,.workCalls .waiting text{fill:#16332d}
+.workNetwork{max-width:none;flex:none;color:var(--text);align-self:safe center}
+.workNetwork circle{fill:var(--tint);stroke:var(--green);stroke-width:2}
+.workNetwork text{fill:var(--text);text-anchor:middle;font-family:var(--mono);font-weight:750}
+.workNetwork .currentNode circle{fill:#ffc45a;stroke:#c87b1e}
+.workNetwork .currentNode .networkValue{fill:#31211c}
+.networkLabel{paint-order:stroke;stroke:var(--surface);stroke-width:4px;font-size:10px}
+.containerModel{display:flex;align-items:center;gap:15px;flex:none;max-width:100%}
+.containerModel strong{font:750 13px var(--mono);white-space:nowrap}
+.containerModel>div{display:flex;gap:3px;align-items:center;border:2px solid var(--green);border-inline:none;padding:3px}
+.containerModel b{border-radius:6px;min-width:34px;white-space:nowrap;text-align:center;background:var(--tint);padding:2px 8px;font:750 14px var(--mono)}
+.containerModel b:first-of-type{background:#ffce69;color:#3a1d09}
+.containerModel small{color:var(--sub);white-space:nowrap}
+.containerModel.fromTop>div{flex-direction:column;border:2px solid var(--green);border-top:none;min-width:90px}
+.containerModel.fromTop b{width:100%}
+.workshop #message,.workshop #bridge,.workshop .titleGroup,.study .printed{overflow-wrap:anywhere}
+.workshop #caption{min-height:64px}
+.workshop #bridge button{white-space:nowrap;flex:none}
+.workshop #bridge>div{min-width:0}
+#stepJumps{display:flex;justify-content:flex-end;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+#stepJumps button{gap:3px;color:var(--green)}
+#stepJumps .ico{width:15px}
+#stepJumps button:disabled{opacity:.45}
+.workshop #live .var span{flex:none}
+.workshop #live .var b{max-height:5.5em;overflow:auto;scrollbar-width:thin;min-width:0}
+.workshop .var.fullArray b{word-break:normal}
+.workshop #code{font-variant-ligatures:none}
+.workshop .study-example .link{margin:0 0 12px;color:var(--green)}
+.workshop .diagram{min-width:0}
+.workshop .study-source{max-height:580px}
+#labFields input{width:100%;min-width:0}
+#editor{max-height:90dvh;overflow-y:auto}
+.storyWorld[data-face="happy"] .joy,.storyWorld[data-face="think"] .kit .hmm{opacity:1}
+.storyWorld[data-face="think"] .kit .smile,.storyWorld[data-face="happy"] .blink{visibility:hidden}
+.storyWorld[data-face="think"] .kit .head{transform:rotate(-8deg) translateY(5px)}
+.storyWorld[data-face="happy"] .kit .head{transform:rotate(6deg)}
+.storyWorld[data-face="think"] .prof .wing{transform:rotate(19deg)}
+.storyWorld [data-stage=arm]{transform-origin:36px 70px}
+@media(prefers-reduced-motion:no-preference){
+  .storyWorld[data-motion="on"] [data-stage]{transition:transform .42s cubic-bezier(.27,.68,.31,1.12),opacity .26s}
+  .workCell.write b,.workCell.read b{animation:workPop .24s ease}
+}
+@keyframes workPop{from{transform:translateY(-3px)}to{transform:none}}
+@media(max-width:950px){
+  .workshop .variables{align-items:stretch;gap:3px}
+  .workshop .study-example{overflow-wrap:anywhere}
+  .workshop #code{line-height:1.42}
+}
+@media(max-width:740px){
+  #stepJumps{font-size:12px;gap:7px 13px;justify-content:center}
+  .workshop .stage,.workshop .stage.skipped{min-height:0}
+  .workshop #scene[data-actor] .speech{max-width:54%}
+  .workshop .codePanel{contain:none;height:268px}
+  .workshop #live{max-height:85px}
+  .workPicture{max-height:143px;min-height:56px}
+  .workCell b{min-width:27px;font-size:12px;padding:4px 6px}
+  .workshop #caption{min-height:48px}
+  .workshop .variables{max-height:110px}
+  .workshop #live .var{flex-basis:55px}
+  .workshop .diagram{padding:10px}
+  .workshop #message{font-size:13px}
+  .workshop .storyWorld [data-stage=card]{visibility:hidden}
+}

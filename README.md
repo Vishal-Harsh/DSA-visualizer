@@ -4,7 +4,7 @@
 
 Open [index.html](index.html) in a browser. You can copy this file alone to another device. Internet access is only needed to visit the original sheet or practice links. The browser stores progress, saved lessons and theme locally when it permits storage. Moving the file or switching browsers may start a new progress record.
 
-The file opens with **Hello Harsh**. Select **Next** to open the learning path with all 20 topics in the order of [Striver’s A2Z sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017). All 495 positions are searchable, grouped by topic and difficulty. The sheet includes 453 practice entries and 42 learning entries. Basic Hashing appears in two modules with independent progress. Choose **Animated** to see the 44 animated lessons, or use a **Notebook** to open a source, write a plan and replay a dry run you enter yourself. Notebook entries do not run Java or generate solutions. Some source pages require a sign-in.
+The file opens with **Hello Harsh**. Select **Next** to open the learning path with all 20 topics in the order of [Striver’s A2Z sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet?open=2006%2C1995%2C2017). All 495 positions are searchable, grouped by topic and difficulty. The sheet includes 453 practice entries and 42 learning entries. Basic Hashing appears in two modules with independent progress. Every entry opens an interactive lesson. Choose **Expand all** to see the whole list or **To do** to find unfinished items. **My notebook** remains available inside each lesson. Your previous notes use the same storage keys.
 
 The introductory group includes ten activities. The first five pair the original programming articles with custom Java exercises. Try comparing two baskets, pricing a juice order, planning ferry trips, testing a ride’s height limit and counting staircase lights. Five more activities teach debugging, language choice and language basics through flag arrangements, sock pairs, robot parts, growing plants and sharing cookies. These original activities use Java, including the practice attached to the C++ and Python topics. The Java and Python source explanations require a login. Two original checkerboard and starlight activities cover the login-only pattern guides. Patterns 1–22 follow every Java print and line break. Five basic maths lessons show how to count digits, count odd digits, reverse numbers, test palindromes and pick the largest digit. Their Java and browser traces were compared for all 5,001 allowed inputs per problem. Four Basic Arrays lessons cover a running total, counting odd elements, checking for a drop and reversing in place. Use **Edit input** for a row of up to six values. The Java tests also exercise the full sheet size limits. The binary search lesson covers three approaches to **Search X in a sorted array**. Direct links to `#home`, `#lesson`, `#topic` and `#revision` skip the greeting.
 
@@ -22,7 +22,22 @@ The introductory group includes ten activities. The first five pair the original
 
 Open a topic and choose **Explore** to see a step-by-step Java example with a memory sketch. You can select any statement, play automatically, or step forwards and backwards. Each guide explains how to recognise the topic, a common mistake and a practice exam question. A notebook also links back to its topic guide.
 
-The 20 topic guides are separate from the 495 sheet entries. Of the 495 entries, 44 have their own animated lessons. The remaining 451 have independent-study notebooks. Notes and progress are stored in the browser and are not sent to Vercel or GitHub.
+The 20 topic guides are separate from the 495 sheet entries. All 453 practice entries and 42 concept entries have players. A concept lesson uses an original Java exercise to illustrate the topic, including where the source explanation needs a login. The source link opens the corresponding page on takeUforward. Lesson names follow the sheet. Where a short title is ambiguous, read the task above the player for the exact input and output used here.
+
+## Try a lesson
+
+- [Two Sum](https://dsawithstriver.vercel.app/#learn/lab-2-20) shows how a shopper matches two prices. Watch which position is saved before a match is found.
+- [Reverse a linked list](https://dsawithstriver.vercel.app/#learn/lab-7-31) lets you inspect each live link. Node numbers identify objects even when their values match.
+- [Graph traversal](https://dsawithstriver.vercel.app/#learn/lab-15-1) explores depth first and breadth first. Visit the same graph with a different set of edges.
+- [N queens](https://dsawithstriver.vercel.app/#learn/lab-6-17) shows how an unsuccessful choice is undone. Use **Next call** or **Next write** to explore a long trace. You can still return to any single step.
+
+## Reading the code
+
+The examples use a standalone Java class with a solve method. Some tasks normally take a node, an initialized object or a sequence of method calls. For these, a small driver may construct an example, call the algorithm and turn its answer into a printable value. Copy the relevant method into the practice site’s required signature when submitting. A list is entered as values in order. A tree uses level order with `null` for a missing child.
+
+The 451 added lessons run a fixed set of precompiled Java instructions inside the offline page. Java source, compiler line mappings and local variable scopes travel together. The interpreter supports the instructions and standard-library methods used by these exercises. It accepts data for the lesson, not arbitrary source code. Library calls such as sorting are shown as one Java operation. Some views show a moving window over large structures. Classroom input limits keep animations manageable. A run over 5,500 steps or the memory budget prompts you to reduce the input. The explanation compares other approaches where relevant. The visualizer runs the displayed solution.
+
+Notes and progress stay in the browser. Nothing you type in a lesson is uploaded to GitHub or Vercel.
 
 ## Project files
 
@@ -31,6 +46,12 @@ The 20 topic guides are separate from the 495 sheet entries. Of the 495 entries,
 - `src/labs.js` describes the activities, Java lines, inputs and playback steps. The teaching content, illustrated scenes and interactive study pages are in `src/fundamental-notes.js`, `src/fundamental-art.js`, `src/diagrams.js` and `src/study.js`.
 - `src/sheet.js` contains the public topic, title, difficulty and routing data captured from the linked sheet. `src/catalog.js` joins verified lessons to their matching entries. `src/notebook.js` holds the personal study prompts. Pattern printing and teaching materials live in the `src/pattern*.js` files.
 - The files named `digit-*` and `array-*` contain the Java exercises, notes, diagrams and animated scenes for beginner maths and arrays. `guides-a.js`, `guides-b.js` and `guides.js` contain the topic examples and controls.
-- Rebuild with `node build.js`. Nunito and JetBrains Mono are bundled from Fontsource with the SIL Open Font License. Copies of both licenses are in `fonts/` and the HTML.
-- Run `node --test tests/search.test.js tests/labs.test.js tests/patterns.test.js tests/sheet.test.js tests/frames.test.js tests/guides.test.js tests/arrays.test.js` with Node.js and a JDK on the path. These tests compile and run the actual displayed Java, then compare the state of the variables in an instrumented version with the JavaScript trace. Temporary compiler output goes into the ignored `.tools/` folder.
-- For development checks only, run `node tests/preview.js` and visit [the browser checks](http://127.0.0.1:8462/tests/browser.html) with a fresh test origin. Stop the preview with Ctrl+C. These checks use a separate localhost storage area from the offline file.
+- `src/chapters/` holds short groups of exercises. `compiler/chapters.js` builds Java source and compiles it with debug information. `compiler/classfile.js` reads the resulting program. `src/java-steps.js` runs it in the page. `src/workshop.js` connects input, code and teaching notes. `src/story-world.js`, the stage files and the memory diagrams turn snapshots into animated scenes.
+
+## Build and verify
+
+The distributed HTML needs only a browser. For development use Node.js and a JDK with `javac` on the path. The verified build used Node 24 and JDK 25. Temporary Java files stay under the ignored `.tools/` directory.
+
+1. Run `node build.js` to rebuild `index.html`. The bundled Nunito and JetBrains Mono fonts include the SIL Open Font License.
+2. Run `node --test tests/*.test.js` to check source matching, all lesson examples and edge cases, Java output, animation state and topic guides. The coverage test requires 495 distinct playable routes and compares each new Java method with the browser interpreter.
+3. For development checks only, run `node tests/preview.js`. On a fresh localhost origin open [original browser checks](http://127.0.0.1:8462/tests/browser.html) and [new lesson checks](http://127.0.0.1:8462/tests/browser.html#chapters) in separate tabs. The latter visits all 451 new lessons at a 360-pixel width and exercises both themes. Stop the preview with Ctrl+C.

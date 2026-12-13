@@ -18,7 +18,8 @@ const Study = (() => {
   };
 
   function approaches({lab, method}) {
-    return lab.methods.map(m => `<section class="study-method">
+    const alternatives=lab.problem?.approaches||[];
+    return alternatives.map((description,i)=>`<section class="study-method"><h3>${i===0?'First idea':'Improve the idea'}</h3><p>${safe(description)}</p></section>`).join('')+lab.methods.map(m => `<section class="study-method">
       <h3>${safe(m.name)}${m.id === method.id ? ' <small>Selected</small>' : ''}</h3>
       <p>${safe(m.idea)}</p>
       <p><b>Time</b> · ${safe(m.time)}<br><b>Space</b> · ${safe(m.space)}</p>
@@ -40,8 +41,8 @@ const Study = (() => {
         ${lab.examples.map(e => `<div class="study-example">
           <div><b>Input</b> <code>${safe(e.input)}</code></div>
           <div><b>Output</b> <code class="printed">${safe(e.output)}</code></div>
-          <p>${safe(e.why)}</p></div>`).join('')}`)
-      + card(lab.methods.length > 1 ? 'Compare the approaches' : 'How it works',
+          <p>${safe(e.why)}</p>${lab.collection==='workshop'?`<button class="link" data-trycase="${lab.examples.indexOf(e)}">${icon('play')} Watch this example</button>`:''}</div>`).join('')}`)
+      + card(lab.methods.length > 1 || lab.problem?.approaches?.length ? 'Compare the approaches' : 'How it works',
         `<p>Time tells us how the work grows as the input gets bigger. Space tells us how much extra memory we need.</p>
          <div class="study-split">${approaches(state)}</div>`, true)
       + card(`Java · ${method.name}`, `<pre class="study-source"><code>${method.lines.map(l => safe(l.code)).join('\n')}</code></pre>

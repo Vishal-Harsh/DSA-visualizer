@@ -14,6 +14,58 @@ frame.onload=async()=>{
   try {
     log.textContent='';
     const visible=s=>!!get(s)?.getClientRects().length;
+    if(location.hash==='#chapters'){
+      frame.width=360;frame.height=800;
+      const go=async href=>{
+        const ready=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}));
+        win.location.hash=href;
+        await ready;
+      };
+      await go('#home');
+      const links=Array.from(d.querySelectorAll('#modules a.lessonLink'),a=>a.hash);
+      const modules=links.filter(h=>h.startsWith('#learn/lab-'));
+      const errors=[];
+      win.addEventListener('error',e=>errors.push(e.message));
+      const verify=(ok,msg)=>{if(!ok)throw Error(win.location.hash+' '+msg+' '+errors.join(' '))};
+      const fits=()=>d.documentElement.scrollWidth<=+frame.width+1;
+      verify(links.length===495&&new Set(links).size===495&&modules.length===451,'lesson coverage');
+      for(const [i,href] of modules.entries()){
+        if(i===Math.floor(modules.length/2))press('#theme');
+        await go(href);
+        verify(!errors.length&&visible('.storyWorld')&&visible('.workPicture')&&visible('.line.current')&&visible('#play')&&fits(),'first frame');
+        const first=get('#message').textContent;
+        press('#next');press('#prev');
+        verify(get('#message').textContent===first&&get('#scrub').value==='0','rewind');
+        input('#scrub',Math.floor(+get('#scrub').max/2));
+        verify(visible('.line.current')&&visible('#labDiagram')&&fits(),'midpoint');
+        if(visible('#stepJumps')){
+          press('[data-jump="end"]');
+          verify(get('#next').disabled,'answer jump');
+          press('#reset');
+        }
+        press('#edit');press('[data-example="1"]');press('#apply');
+        verify(!get('dialog[open]'),'submit example');
+        input('#scrub',get('#scrub').max);
+        verify(get('#next').disabled&&visible('#caption.success')&&fits(),'last frame');
+        press('[data-view="quiz"]');
+        verify(d.querySelectorAll('#study-quiz .question').length===3&&fits(),'quiz');
+        press('[data-view="explain"]');
+        verify(visible('.study-source')&&fits(),'explanation');
+        press('[data-trycase="0"]');
+        verify(get('#message').textContent===first&&get('#scrub').value==='0','example shortcut');
+        press('[data-view="dry"]');
+        verify(d.querySelectorAll('.study-trace tbody tr').length===+get('#scrub').max+1&&fits(),'trace');
+        press('[data-view="exam"]');
+        verify(visible('#reading details')&&fits(),'exam');
+        press('[data-view="topic"]');
+        verify(visible('#study-order')&&fits(),'study');
+        if(i%10===0)log.textContent='Checked '+(i+1)+' / '+modules.length+' lessons';
+      }
+      press('#theme');
+      verify(!errors.length,'script errors');
+      log.textContent='PASS '+modules.length+' new lessons, '+links.length+' playable sheet entries';
+      return;
+    }
     check(visible('#welcome') && get('#welcome h1').textContent.trim()==='Hello Harsh' && !visible('#home') && !visible('#lesson'),'Opening the site starts on the personal greeting');
     const nextLink=get('#welcome a[href="#home"]');
     check(nextLink?.textContent.trim()==='Next','Next leads to the sheet');
@@ -234,10 +286,14 @@ frame.onload=async()=>{
     }
     press('[data-mode="all"]');
     input('#search','basic hashing');
-    const notebooks=Array.from(d.querySelectorAll('#modules [data-notebook]')).filter(b=>b.querySelector('strong').textContent==='Basic Hashing');
+    const notebooks=Array.from(d.querySelectorAll('#modules .lessonLink')).filter(b=>b.querySelector('strong').textContent==='Basic Hashing');
     check(notebooks.length===2,'The two Basic Hashing entries are both searchable');
-    const openBook=async ref=>{press('[data-notebook="'+ref+'"]');await tick()};
-    const refs=notebooks.map(n=>n.dataset.notebook);
+    const openBook=async ref=>{
+      if(!get('#lesson').hidden){press('#lessonFooter [href="#home"]');await tick()}
+      press('#modules .lessonLink[href="'+ref+'"]');await tick();
+      press('#lessonFooter [data-notebook]');await tick();
+    };
+    const refs=notebooks.map(n=>n.getAttribute('href'));
     await openBook(refs[0]);
     check(visible('#nbRestate')&&get('#nbSource').href.startsWith('https://takeuforward.org/')&&fits(),'Notebook links to source and fits on mobile');
     input('#nbRestate','Count each value <once>');input('[data-cell="action"]','Start with no counts');
@@ -249,6 +305,7 @@ frame.onload=async()=>{
     press('#nbClose');await tick();await openBook(refs[0]);
     check(get('#nbRestate').value==='Count each value <once>'&&get('progress').value===base+1,'Notebook preserves text and progress');
     press('#nbSave');press('#nbDone');press('#nbClose');await tick();
+    press('#lessonFooter [href="#home"]');await tick();
     input('#search','');
     check(get('progress').value===base,'Test completion state restored');
     check(d.querySelectorAll('#modules .quickStart').length===20,'All 20 topics offer a guide');
