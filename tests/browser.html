@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>AlgoGrove browser checks</title>
+<style>body{font:16px system-ui}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
+<pre>Running…</pre>
+<iframe width="1280" height="850" title="Lesson"></iframe>
+<script>
+const frame = document.querySelector('iframe'), log=document.querySelector('pre');
+const check=(ok,message)=>{if(!ok)throw Error(message);log.textContent+='✓ '+message+'\n'};
+const tick=(ms=70)=>new Promise(resolve=>setTimeout(resolve,ms));
+frame.onload=async()=>{
+  const win=frame.contentWindow, d=win.document;
+  const get=s=>d.querySelector(s), press=s=>get(s).click(), input=(s,v)=>{get(s).value=v;get(s).dispatchEvent(new Event('input',{bubbles:true}))};
+  try {
+    log.textContent='';
+    const visible=s=>!!get(s)?.getClientRects().length;
+    check(visible('#welcome') && get('#welcome h1').textContent.trim()==='Hello Harsh' && !visible('#home') && !visible('#lesson'),'Opening the site starts on the personal greeting');
+    const nextLink=get('#welcome a[href="#home"]');
+    check(nextLink?.textContent.trim()==='Next','Next leads to the sheet');
+    for(const [width,height] of [[360,640],[390,844],[768,1024],[1280,720]]){
+      frame.width=width;frame.height=height;await tick(100);
+      check(d.documentElement.scrollWidth<=width+1 && nextLink.getBoundingClientRect().bottom<=height,'Welcome and Next fit at '+width+'px');
+    }
+    nextLink.click();await tick();
+    check(visible('#home') && !visible('#welcome') && d.querySelectorAll('.module').length===20 && visible('#search'),'Next opens all 20 topics with search');
+    press('#home .lessonLink');await tick();
+    check(visible('#play') && visible('#scene') && visible('.line.current'),'The sheet opens the visualizer with the story and a real line selected');
+    const initial=get('#message').textContent;
+    press('#next');press('#next');
+    check(get('[data-line="5"].current') && get('[data-index="4"].middle') && get('#pageNo').textContent==='16','Opening the book, selecting the cell and computing mid agree');
+    press('#prev');check(!get('.middle') && get('[data-line="4"].current'),'Back clears mid and restores the loop check');
+    press('#reset');check(get('#message').textContent===initial,'Reset restores the first explanation');
+    press('#play');await tick(2500);press('#play');const at=get('#scrub').value;await tick(2400);
+    check(+at>0 && get('#scrub').value===at,'Play advances and Pause holds the same position');
+    press('#skip');check(!get('#scene').getBoundingClientRect().height && get('#scrub').value===at,'Skipping the story preserves the current step');
+    press('#skip');
+    press('#edit');input('#numbers','3,1');press('#apply');
+    check(get('dialog[open]') && get('#error').textContent,'An unsorted list is rejected without changing the run');
+    input('#numbers','-4, 0, 5, 8'); input('#target','6');press('#apply');
+    input('#scrub',get('#scrub').max);
+    check(get('.line.current[data-line="13"]') && get('#message').textContent.includes('−1'),'Custom missing target takes the failure branch');
+    get('#method').value='linear';get('#method').dispatchEvent(new Event('change',{bubbles:true}));
+    input('#scrub',get('#scrub').max);
+    check(get('[data-line="9"].current'),'Changing to linear search rebuilds the run');
+    press('[data-view="dry"]');check(d.querySelectorAll('#dryRows tr').length===15,'Dry run lists all 15 linear steps including the failed check');
+    press('#dryRows tr:nth-child(3) button');check(get('.line.current[data-line="5"]') && get('#pageNo').textContent==='-4','A table row returns to the right story moment');
+    press('[data-view="quiz"]');press('[data-answer]');
+    check(get('.feedback')?.textContent,'Quiz answers receive an explanation');
+    press('[data-view="watch"]');
+    press('#done');check(get('#done').getAttribute('aria-pressed')==='true' && get('progress').value===1,'Done updates progress');
+    press('#save');press('[href="#revision"]');await tick();
+    check(get('#revision .lessonLink'),'Saved lesson appears in revision');
+    press('[href="#home"]');await tick();input('#search','binary search');
+    check(get('#home .lessonLink') && d.querySelectorAll('.module').length===2,'Searching finds the lesson and the related tree topic');
+    press('#home .lessonLink');await tick();
+    press('#done');press('#save');
+    press('#edit');press('[data-preset="0"]');press('#apply');
+    get('#method').value='binary';get('#method').dispatchEvent(new Event('change',{bubbles:true}));
+    let sizing=[];
+    for (const width of [360,390,768,1024,1280,1440]){
+      frame.height=width===1280?712:900;
+      frame.width=width;await tick(180);
+      check(d.documentElement.scrollWidth<=width+1 && get('#play').getBoundingClientRect().width>0,'Controls fit at '+width+'px');
+      if(width<500 && get('#bridge p').offsetWidth<width*.59) sizing.push('narrow story explanation at '+width);
+      if(width>=1000 && get('#play').getBoundingClientRect().bottom>win.innerHeight) sizing.push('play clipped at '+width);
+      if(get('#code').scrollWidth>get('#code').clientWidth+1) sizing.push('cropped code at '+width);
+    }
+    check(!sizing.length, sizing.join(', ') || 'Readable mobile notes and code, complete playback buttons on short screens');
+    input('#scrub',get('#scrub').max);
+    check(get('.found[data-index="5"]') && get('#pageNo').textContent==='23' && get('.line.current[data-line="7"]'),'Found result is the index, not the page number');
+    press('[data-view="topic"]');press('[data-step="5"]');
+    check(get('.current[data-line="9"]') && d.querySelectorAll('.out').length===5,'Topic operation opens the selected change in the array');
+    press('#edit');input('#numbers','-99999, -3, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 99999');input('#target','-99999');press('#apply');
+    input('#scrub',get('#scrub').max);
+    check(get('.found[data-index="0"]') && get('#pageNo').textContent==='-99999','Negative five-digit page and first position work at the player limit');
+    press('#edit');press('[data-preset="1"]');press('#apply');
+    get('#method').value='ordered';get('#method').dispatchEvent(new Event('change',{bubbles:true}));
+    input('#scrub',get('#scrub').max);
+    check(get('#pageNo').textContent==='3' && get('.line.current[data-line="8"]') && get('#message').textContent.includes('−1'),'Ordered scan stops at 3 when looking for 2');
+    press('[data-view="dry"]');
+    check(get('#dryRows tr:last-child').textContent.includes('−1'),'Ordered scan records its early return in the dry run');
+    log.textContent+='PASS';
+  }catch(e){log.textContent+='FAIL '+e.message;}
+};
+frame.src='../index.html';
+</script>
