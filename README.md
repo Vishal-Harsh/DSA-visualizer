@@ -58,6 +58,12 @@ Notes and progress stay in the browser. Nothing you type in a lesson is uploaded
 
 - `src/language.js` and `src/language.css` provide the switch, Python highlighting and frame mapping. `src/early-python.js` and `src/guide-python.js` contain the introductory exercises and topic examples. `src/python-study.js` adapts the teaching material. `compiler/PythonTrees.java` uses the JDK syntax tree and types to describe each workshop method for `compiler/python.js`. This small generator handles the constructs used in this sheet.
 
+## Publish an update
+
+Vercel watches the `main` branch of this private GitHub repository. After changing a lesson or the interface, run the build and tests below. Commit the updated `index.html` alongside your source changes and push to `main`.
+
+The Vercel project `algogrove-dsa` copies the committed `index.html` into the public output directory. A successful production deployment updates [dsawithstriver.vercel.app](https://dsawithstriver.vercel.app/). Visitors can read the code embedded in that page. Keep secrets out of the bundle.
+
 ## Build and verify
 
 The distributed HTML needs only a browser. For development use Node.js, a recent JDK (21 or later) with `javac`, and Python 3 called `python` for tests. The verified build used Node 24, JDK 25 and Python 3.12. Temporary Java files stay under the ignored `.tools/` directory.
