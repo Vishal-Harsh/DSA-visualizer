@@ -82,7 +82,7 @@ function toggleMark(key,item){
   if(marked(key,item))notify(key==='done'?'Nice work! This item is complete.':'Saved for revision');
 }
 for(const key of ['done','save'])$('#'+key).onclick=()=>toggleMark(key,current);
-$('#crew').onclick=()=>{stop();$('#about').showModal()};
+$('#crew').onclick=()=>{stop();TopicGuides.stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function syntax(src) {
@@ -306,6 +306,7 @@ function list(keepOpen=false){
       <details class="moduleBody" data-key="m${i}" ${open?'open':''}>
       <summary class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
       ${ready?`<small class="playCount">${ready} animated</small>`:''}<small>${complete} / ${count} done</small>${icon('down')}</summary>
+      <a href="#guide/${i+1}" class="quickStart">${icon('book')} Explore ${escapeHTML(name)} ${icon('right')}</a>
       ${groups}</details></article>`;
   }).join('');
   $('#matches').textContent=found+' of 495 items';
@@ -365,15 +366,20 @@ const titles={welcome:'Welcome',home:'Learning path',lesson:'Binary search in Ja
 function route(event){
   const name=location.hash.slice(1);
   const item=library.find(l=>l.href===location.hash)||(name==='topic'?searchLesson:null);
-  const section=item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  const guide=/^guide\/(?:[1-9]|1\d|20)$/.test(name)?Number(name.split('/')[1])-1:-1;
+  const section=guide!==-1?'guide':item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  TopicGuides.stop();
   stop();
   document.body.dataset.page=section;
-  document.title='AlgoGrove · '+(item?.title||titles[section]);
+  document.title='AlgoGrove · '+(guide!==-1?modules[guide][0]:item?.title||titles[section]);
+  $('#guide').hidden=guide===-1;
+  if(guide!==-1)TopicGuides.show(guide);
+  if($('#notebook').open)$('#notebook').close();
   $('#welcome').hidden=section!=='welcome';
   for(const id of ['lesson','home','revision']){
     $('#'+id).hidden=id!==section;
     const link=id==='lesson'?$('#openLesson'):$('nav a[href="#'+id+'"]');
-    if(id===section)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    if(id===section||id==='home'&&guide!==-1)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
   if(section==='home'){pathHeader();list()}
   if(section==='lesson'){
@@ -396,6 +402,11 @@ function revision(){
 $('#notebook').addEventListener('close',()=>{
   const ref=$('#notebook').dataset.opened;
   if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
+  if(!$('#guide').hidden){
+    const item=sheet.find(l=>l.ref===decodeURIComponent(ref));
+    if(item&&$('#guide .lessonLink')?.dataset.notebook===ref)$('#guide .lessonLink').outerHTML=lessonLink(item);
+    return;
+  }
   const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
   if(b && $('#lesson').hidden)b.focus({preventScroll:true});
 });
@@ -407,7 +418,7 @@ document.addEventListener('click',e=>{
   if(data.mode){changeMode(data.mode);return}
   if(data.notebook){
     $('#notebook').dataset.opened=data.notebook;
-    stop();
+    stop();TopicGuides.stop();
     const item=sheet.find(row=>row.ref===decodeURIComponent(data.notebook));
     Notebook.open({...item,id:item.ref});
     return;
@@ -437,6 +448,6 @@ document.addEventListener('keydown',e=>{
     else jump(pos+(e.key==='ArrowRight'?1:-1));
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();TopicGuides.stop()}});
 window.addEventListener('resize',()=>{if(!$('#lesson').hidden&&view==='watch')showStep(pos)});
 syncPrefs();route();

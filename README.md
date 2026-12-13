@@ -13,10 +13,16 @@ The introductory group includes ten activities. The first five pair the original
 1. Choose any lesson. In binary search, press **Next step** twice to open the middle page. The top labels point to positions. The numbers inside the boxes are values. The small numbers below count positions from zero.
 2. Use **Play** for automatic steps or drag the timeline to any step. The speed menu offers a slower pace. With focus on the page, Space toggles playback and the arrow keys move one step.
 3. Use **Edit input** to test your own numbers or an edge case. Binary search accepts 1 to 15 sorted numbers. Try **Missing target**. Switch between Linear search, Ordered scan and Binary search in the Java panel. The input stays the same.
-4. **Explanation** includes a guide to each line of the selected solution. **Dry run** lets you return to a particular step. **Topic guide** explains the vocabulary and shows individual operations.
+4. Press **Why?** in a practice story to pause on the current line. Pattern lessons also let you jump to the next print or the end of the row.
+5. **Explanation** includes a guide to each line of the selected solution. **Dry run** lets you return to a particular step. **Topic guide** explains the vocabulary and shows individual operations.
+6. Use **Topic guide** to put the practice instructions in order. **Quick quiz** explains each answer, and **Exam prep** helps you practise writing it yourself.
+7. **Mark as done** and **Revise later** work independently for each lesson. Previous progress in the binary search lesson carries over.
 
-5. Use **Topic guide** to put the practice instructions in order. **Quick quiz** explains each answer, and **Exam prep** helps you practise writing it yourself.
-6. **Mark as done** and **Revise later** work independently for each lesson. Previous progress in the binary search lesson carries over.
+## Exploring a topic
+
+Open a topic and choose **Explore** to see a step-by-step Java example with a memory sketch. You can select any statement, play automatically, or step forwards and backwards. Each guide explains how to recognise the topic, a common mistake and a practice exam question. A notebook also links back to its topic guide.
+
+The 20 topic guides are separate from the 495 sheet entries. Of the 495 entries, 40 have their own animated lessons. The remaining 455 have independent-study notebooks. Notes and progress are stored in the browser and are not sent to Vercel or GitHub.
 
 ## Project files
 
@@ -25,5 +31,5 @@ The introductory group includes ten activities. The first five pair the original
 - `src/labs.js` describes the activities, Java lines, inputs and playback steps. The teaching content, illustrated scenes and interactive study pages are in `src/fundamental-notes.js`, `src/fundamental-art.js`, `src/diagrams.js` and `src/study.js`.
 - `src/sheet.js` contains the public topic, title, difficulty and routing data captured from the linked sheet. `src/catalog.js` joins verified lessons to their matching entries. `src/notebook.js` holds the personal study prompts. Pattern printing and teaching materials live in the `src/pattern*.js` files.
 - Rebuild with `node build.js`. Nunito and JetBrains Mono are bundled from Fontsource with the SIL Open Font License. Copies of both licenses are in `fonts/` and the HTML.
-- Run `node --test tests/search.test.js tests/labs.test.js tests/patterns.test.js tests/sheet.test.js tests/frames.test.js` with Node.js and a JDK on the path. These tests compile and run the actual displayed Java, then compare the state of the variables in an instrumented version with the JavaScript trace. Temporary compiler output goes into the ignored `.tools/` folder.
+- Run `node --test tests/search.test.js tests/labs.test.js tests/patterns.test.js tests/sheet.test.js tests/frames.test.js tests/guides.test.js` with Node.js and a JDK on the path. These tests compile and run the actual displayed Java, then compare the state of the variables in an instrumented version with the JavaScript trace. Temporary compiler output goes into the ignored `.tools/` folder.
 - For development checks only, run `node tests/preview.js` and visit [the browser checks](http://127.0.0.1:8462/tests/browser.html) with a fresh test origin. Stop the preview with Ctrl+C. These checks use a separate localhost storage area from the offline file.

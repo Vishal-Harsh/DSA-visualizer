@@ -66,7 +66,7 @@ const Notebook = (() => {
     <div class="nb-body">
       <div class="nb-start">
         <span aria-hidden="true">${Art.avatar('kit')}</span>
-        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
+        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'} ${location.hash!=='#guide/'+(item.module+1)?`<a href="#guide/${item.module+1}" id="nbGuide">Explore this topic ${icon('arrow')}</a>`:''}</p>
         ${url ? `<a id="nbSource" class="btn" target="_blank" rel="noopener noreferrer">Original ${learning?'lesson':'question'} ${icon('external')}</a>` : ''}
       </div>
       <section aria-label="Your thinking" class="nb-prompts">${prompts(learning)}</section>
@@ -109,6 +109,7 @@ const Notebook = (() => {
     dialog.setAttribute('aria-describedby','nbIntro');
     dialog.innerHTML = layout(item,url);
     if(url)find('#nbSource').href=url;
+    if(find('#nbGuide'))find('#nbGuide').onclick=()=>dialog.close();
     // Treat all pasted material, including sample HTML or Java, as literal text.
     dialog.querySelectorAll('[data-note]').forEach(el=>el.value=draft[el.dataset.note]);
     find('details').open=!!draft.notes;

@@ -236,6 +236,21 @@ frame.onload=async()=>{
     press('#nbSave');press('#nbDone');press('#nbClose');await tick();
     input('#search','');
     check(get('progress').value===base,'Test completion state restored');
+    check(d.querySelectorAll('#modules .quickStart').length===20,'All 20 topics offer a guide');
+    for(let k=1;k<=20;k++){
+      if(k===1)press('#modules .quickStart[href="#guide/1"]');else press('#guide .guideNav a:last-child');
+      await tick();
+      const start=get('#guideMemory').textContent;
+      check(visible('#guidePlay')&&get('#guide h1').textContent&&start&&fits(),'Topic '+k+' opens with a memory sketch at 360px');
+      press('#guideNext');
+      check(get('#guide [aria-current="step"]').dataset.lineIndex==='1'&&get('#guideValue').textContent&&fits(),'Topic '+k+' advances the Java example');
+      press('#guidePrev');
+      check(get('#guideMemory').textContent===start,'Topic '+k+' rewinds');
+      press('#guide details:last-of-type summary');
+      check(visible('#guide .study-source')&&fits(),'Topic '+k+' shows a full Java sample');
+    }
+    press('#guide .guideNav a:first-child');await tick();
+    check(visible('#home')&&fits(),'Return to the learning path');
     log.textContent+='PASS';
   }catch(e){log.textContent+='FAIL '+e.message;}
 };

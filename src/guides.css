@@ -1,0 +1,51 @@
+.module .quickStart{display:flex;align-items:center;gap:7px;border-radius:12px;padding:11px 14px;background:var(--tint);margin-bottom:14px;font-size:14px}
+.quickStart .right{margin-left:auto}
+.guideSummary{color:var(--text);font-size:17px;max-width:90ch;margin:6px 0 18px}
+.guideLesson{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.guidePicture,.guideJava,.guidePractice{padding:22px;min-width:0}
+.guideStory,.guidePicture h2,.guideJava h2,.guideControls,.guideNav,.guideNav a{display:flex;gap:12px;align-items:center}
+.guideStory{background:var(--tint);padding:11px 16px;border-radius:15px;color:var(--ink);line-height:1.45}
+.guideStory svg{flex:none;width:54px}
+.guideStory p{margin:0}
+.prose .guideStory{margin:18px 0}
+.guidePicture,.guideJava{display:flex;flex-flow:column;gap:15px}
+.guidePicture h2,.guideJava h2,.guidePractice h2{font-size:18px;gap:8px}
+.guidePicture h2 .ico{color:var(--green)}
+#guideMemory{display:grid;align-content:center;justify-content:safe center;flex:1;min-height:104px;background:var(--soft);padding:12px 4px;margin:0;border-radius:12px;color:var(--green);font:750 clamp(13px,1.4vw,19px)/1.55 var(--mono);overflow:auto}
+#guideNote{font-weight:800}
+.guideJava{background:#172331;color:#eff7fd;gap:20px}
+.guideJava h2 small{margin-left:auto;font-size:13px;color:#adc3d7}
+.guideJava>div:first-of-type{margin:auto -22px}
+.guideJava button{width:100%;color:#e9f4f9;display:flex;align-items:baseline;justify-content:start;padding:10px 16px;line-height:1.6;text-align:left}
+.guideJava button:hover{background:#28394c;color:white}
+.guideJava button[aria-current]{background:#1c4947;box-shadow:inset 4px 0 #50dfa6}
+.guideJava button>span:first-child{color:#a4bcd2;font:500 13px var(--mono);flex:0 0 24px;text-align:center}
+.guideJava code,.guideWatch b{white-space:pre-wrap;font:500 14px/1.6 var(--mono);overflow-wrap:anywhere;min-width:0}
+.guideWatch{display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px;background:#253448;border-radius:12px}
+.guideWatch small{color:#c4d3e1;grid-column:1/-1}
+.guideWatch b{color:#82eac2}
+.guideControls{grid-column:1/-1;gap:16px;padding:16px 24px}
+.guideControls button:not(.btn){width:36px;min-height:42px;flex-shrink:0}
+.guideControls button:disabled{opacity:.4}
+#guideCount{white-space:nowrap;color:var(--sub);font-size:14px}
+#guideCost{border-left:1px solid var(--border);padding-left:20px;color:var(--text)}
+#guidePlay{min-width:108px}
+.guidePractice{margin:18px 0}
+.guidePractice .independent{width:100%}
+.guideNav{justify-content:space-between}
+.guideNav a:last-child{text-align:right}
+@media(max-width:850px){
+  .guideLesson{grid-template-columns:minmax(0,1fr);gap:10px}
+  .guidePicture,.guideJava,.guidePractice{padding:14px;gap:10px;font-size:14px}
+  .guideJava>div:first-of-type{margin:0 -14px}
+  .guideJava button{padding:6px 9px}
+  .guideJava button>span:first-child{flex-basis:16px}
+  .guideStory{padding:8px 11px}
+  .guideStory svg{width:39px}
+  .guideJava code,.guideWatch b{font-size:12.5px}
+  .guideControls{padding:10px;gap:5px;justify-content:space-between;flex-wrap:wrap}
+  #guideCost{width:100%;padding:8px 0 0;border:0;border-top:1px solid var(--border);font-size:14px}
+  #guidePlay{min-width:90px;padding-inline:12px}
+  .guideSummary{font-size:15px}
+  .guideNav,.guidePractice .lessonLink{font-size:14px}
+}

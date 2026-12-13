@@ -1055,6 +1055,7 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 .nb-start svg{display:block;width:44px;height:44px}
 #nbIntro{margin:0;flex:1}
 #nbSource{color:var(--green)}
+#nbGuide{display:inline-flex;align-items:center;gap:5px;margin-top:4px}
 .nb-prompts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
 .nb-prompts>div{display:flex;flex-direction:column}
 #notebook textarea{
@@ -1103,6 +1104,58 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 }
 @media(max-height:520px){
   #notebook[open]{display:block}
+}
+
+.module .quickStart{display:flex;align-items:center;gap:7px;border-radius:12px;padding:11px 14px;background:var(--tint);margin-bottom:14px;font-size:14px}
+.quickStart .right{margin-left:auto}
+.guideSummary{color:var(--text);font-size:17px;max-width:90ch;margin:6px 0 18px}
+.guideLesson{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.guidePicture,.guideJava,.guidePractice{padding:22px;min-width:0}
+.guideStory,.guidePicture h2,.guideJava h2,.guideControls,.guideNav,.guideNav a{display:flex;gap:12px;align-items:center}
+.guideStory{background:var(--tint);padding:11px 16px;border-radius:15px;color:var(--ink);line-height:1.45}
+.guideStory svg{flex:none;width:54px}
+.guideStory p{margin:0}
+.prose .guideStory{margin:18px 0}
+.guidePicture,.guideJava{display:flex;flex-flow:column;gap:15px}
+.guidePicture h2,.guideJava h2,.guidePractice h2{font-size:18px;gap:8px}
+.guidePicture h2 .ico{color:var(--green)}
+#guideMemory{display:grid;align-content:center;justify-content:safe center;flex:1;min-height:104px;background:var(--soft);padding:12px 4px;margin:0;border-radius:12px;color:var(--green);font:750 clamp(13px,1.4vw,19px)/1.55 var(--mono);overflow:auto}
+#guideNote{font-weight:800}
+.guideJava{background:#172331;color:#eff7fd;gap:20px}
+.guideJava h2 small{margin-left:auto;font-size:13px;color:#adc3d7}
+.guideJava>div:first-of-type{margin:auto -22px}
+.guideJava button{width:100%;color:#e9f4f9;display:flex;align-items:baseline;justify-content:start;padding:10px 16px;line-height:1.6;text-align:left}
+.guideJava button:hover{background:#28394c;color:white}
+.guideJava button[aria-current]{background:#1c4947;box-shadow:inset 4px 0 #50dfa6}
+.guideJava button>span:first-child{color:#a4bcd2;font:500 13px var(--mono);flex:0 0 24px;text-align:center}
+.guideJava code,.guideWatch b{white-space:pre-wrap;font:500 14px/1.6 var(--mono);overflow-wrap:anywhere;min-width:0}
+.guideWatch{display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px;background:#253448;border-radius:12px}
+.guideWatch small{color:#c4d3e1;grid-column:1/-1}
+.guideWatch b{color:#82eac2}
+.guideControls{grid-column:1/-1;gap:16px;padding:16px 24px}
+.guideControls button:not(.btn){width:36px;min-height:42px;flex-shrink:0}
+.guideControls button:disabled{opacity:.4}
+#guideCount{white-space:nowrap;color:var(--sub);font-size:14px}
+#guideCost{border-left:1px solid var(--border);padding-left:20px;color:var(--text)}
+#guidePlay{min-width:108px}
+.guidePractice{margin:18px 0}
+.guidePractice .independent{width:100%}
+.guideNav{justify-content:space-between}
+.guideNav a:last-child{text-align:right}
+@media(max-width:850px){
+  .guideLesson{grid-template-columns:minmax(0,1fr);gap:10px}
+  .guidePicture,.guideJava,.guidePractice{padding:14px;gap:10px;font-size:14px}
+  .guideJava>div:first-of-type{margin:0 -14px}
+  .guideJava button{padding:6px 9px}
+  .guideJava button>span:first-child{flex-basis:16px}
+  .guideStory{padding:8px 11px}
+  .guideStory svg{width:39px}
+  .guideJava code,.guideWatch b{font-size:12.5px}
+  .guideControls{padding:10px;gap:5px;justify-content:space-between;flex-wrap:wrap}
+  #guideCost{width:100%;padding:8px 0 0;border:0;border-top:1px solid var(--border);font-size:14px}
+  #guidePlay{min-width:90px;padding-inline:12px}
+  .guideSummary{font-size:15px}
+  .guideNav,.guidePractice .lessonLink{font-size:14px}
 }
 </style>
 </head>
@@ -1242,6 +1295,7 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
     <div class="catalogHint"><span id="matches" role="status"></span> <span>Play a story or use a notebook to work through the original problem.</span></div>
     <div id="modules"></div>
   </section>
+  <section id="guide" hidden></section>
   <section id="revision" hidden></section>
 </main>
 <dialog id="notebook"></dialog>
@@ -7755,7 +7809,7 @@ const Notebook = (() => {
     <div class="nb-body">
       <div class="nb-start">
         <span aria-hidden="true">${Art.avatar('kit')}</span>
-        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'}</p>
+        <p id="nbIntro">${item.playable?'Try solving the example before replaying the lesson.':'This entry has no animation yet.'} ${url ? 'The original opens online and may ask you to sign in.' : 'The original link is unavailable.'} ${location.hash!=='#guide/'+(item.module+1)?`<a href="#guide/${item.module+1}" id="nbGuide">Explore this topic ${icon('arrow')}</a>`:''}</p>
         ${url ? `<a id="nbSource" class="btn" target="_blank" rel="noopener noreferrer">Original ${learning?'lesson':'question'} ${icon('external')}</a>` : ''}
       </div>
       <section aria-label="Your thinking" class="nb-prompts">${prompts(learning)}</section>
@@ -7798,6 +7852,7 @@ const Notebook = (() => {
     dialog.setAttribute('aria-describedby','nbIntro');
     dialog.innerHTML = layout(item,url);
     if(url)find('#nbSource').href=url;
+    if(find('#nbGuide'))find('#nbGuide').onclick=()=>dialog.close();
     // Treat all pasted material, including sample HTML or Java, as literal text.
     dialog.querySelectorAll('[data-note]').forEach(el=>el.value=draft[el.dataset.note]);
     find('details').open=!!draft.notes;
@@ -7910,6 +7965,478 @@ const Notebook = (() => {
   return {open};
 })();
 
+const GuidesA = [
+  {
+    intro: 'A program is a set of instructions. Start with one small job, like adding the two digits on a parcel label.',
+    analogy: 'Kit copies the last digit of 47 onto a sticky note. Now Kit can peel it off the parcel without forgetting it.',
+    spot: 'If a question asks about the digits of a number, check whether you can handle the rightmost digit first.',
+    pattern: 'For a positive whole number, % 10 gives the remainder after division by ten, which is the last digit. Integer division by ten removes it.',
+    mistake: 'Save the digit before you shorten the number. Once 47 becomes 4, the 7 is gone.',
+    question: 'How would you extend this idea to a label with many digits?',
+    answer: 'Start a sum at zero. While the number is positive, add its last digit to the sum and remove that digit.',
+    steps: [
+      {code:'int label = 47;', watch:'label', value:'47', picture:'label\n[4][7]', note:'An int stores a whole number. Put the two-digit label in a variable named label.', cost:'O(1) time for one assignment.'},
+      {code:'int ones = label % 10;', watch:'ones', value:'7', picture:'label    ones\n[4][7] → [7]', note:'Four tens use 40. The remaining 7 is the digit to save.', cost:'O(1) time for one remainder on an int.'},
+      {code:'label /= 10;', watch:'label', value:'4', picture:'label    ones\n[4]      [7]', note:'Divide by 10 and drop the fraction. The label now holds 4 and the saved 7 is safe.', cost:'O(1) time for one integer division and update.'},
+      {code:'int sum = label + ones;', watch:'sum', value:'11', picture:'[4] + [7] → [11]', note:'Add the two saved values. The digit sum of 47 is 11.', cost:'O(1) time for one addition.'}
+    ]
+  },
+  {
+    intro: 'Sorting puts values into a chosen order. Try arranging two cards from smaller to larger without losing either number.',
+    analogy: 'Kit holds the left card on a spare clipboard while the smaller card moves into its place.',
+    spot: 'Look for requests to put values in order or bring equal values together. Sorting is useful if changing the original order is allowed.',
+    pattern: 'Compare neighbours and swap them if the left one is larger. In bubble sort, a complete pass moves a largest remaining value to the right end.',
+    mistake: 'Copying the right value over the left one too soon destroys the old left value. Keep a temporary copy first.',
+    question: 'Does one left-to-right pass of bubble sort always finish a longer row?',
+    answer: 'No. One pass on 3, 2, 1 gives 2, 1, 3, so the first two numbers still need another comparison.',
+    steps: [
+      {code:'int[] cards = {7, 2};', watch:'Arrays.toString(cards)', value:'[7, 2]', picture:'index   0   1\ncards  [7] [2]', note:'An array keeps values in numbered positions. Index 0 is the first position.', cost:'O(n) time to fill n positions, here two.'},
+      {code:'boolean swap = cards[0] > cards[1];', watch:'swap', value:'true', picture:'[7] > [2]  →  swap', note:'A boolean is true or false. Seven is larger, so these cards should switch.', cost:'O(1) time for one comparison.'},
+      {code:'int saved = cards[0];', watch:'saved', value:'7', picture:'[7] [2]\n ↓\n[7] saved', note:'Copy 7 before changing the first position.', cost:'O(1) time to copy one value.'},
+      {code:'if (swap) cards[0] = cards[1];', watch:'Arrays.toString(cards)', value:'[2, 2]', picture:'[2] [2]    saved [7]', note:'Move 2 into the first position. The two copies of 2 are temporary.', cost:'O(1) time for a test and one write.'},
+      {code:'if (swap) cards[1] = saved;', watch:'Arrays.toString(cards)', value:'[2, 7]', picture:'[2] [7] ← saved [7]', note:'Fill the second position with the saved 7. Both cards are now in order.', cost:'O(1) time to complete this swap.'}
+    ]
+  },
+  {
+    intro: 'An array stores a fixed number of values in numbered slots. A prefix sum is a total from the first slot through a chosen slot.',
+    analogy: 'Kit counts shells on three beaches. To find the last two beaches’ total, subtract the first beach from the whole trip.',
+    spot: 'When many questions ask for sums over consecutive positions in unchanged data, prepare running totals once.',
+    pattern: 'Replace each value with itself plus the total just before it. For a range that starts after index 0, subtract the total immediately before the range from the total at its end.',
+    mistake: 'Updating the array in place replaces the original counts. Make a separate array if you still need those counts.',
+    question: 'What if the requested range begins at index 0?',
+    answer: 'Use the running total at the last requested index directly. There are no earlier values to subtract.',
+    steps: [
+      {code:'int[] totals = {3, 1, 4};', watch:'Arrays.toString(totals)', value:'[3, 1, 4]', picture:'beach   0   1   2\nshells [3] [1] [4]', note:'These slots still hold individual counts. Java starts numbering them at 0.', cost:'O(n) time to fill n slots.'},
+      {code:'totals[1] += totals[0];', watch:'Arrays.toString(totals)', value:'[3, 4, 4]', picture:'[3] → [4]   [4]\n      3+1   unchanged', note:'Add the first count to the second. Slot 1 now holds the total for beaches 0 and 1.', cost:'O(1) time to update one slot by its index.'},
+      {code:'totals[2] += totals[1];', watch:'Arrays.toString(totals)', value:'[3, 4, 8]', picture:'[3]   [4] → [8]\n 0   0..1  0..2', note:'Add the two-beach total to the last count. Slot 2 now covers the whole trip.', cost:'O(1) for this update. Building all n totals takes O(n) time.'},
+      {code:'int lastTwo = totals[2] - totals[0];', watch:'lastTwo', value:'5', picture:'whole trip [8]\n   beach 0 [3] −\n last two  [5]', note:'Remove the first beach’s 3 shells from the total of 8. The last two beaches contributed 5.', cost:'O(1) time for two reads and a subtraction, whatever the range length.'}
+    ]
+  },
+  {
+    intro: 'A hash map stores pairs. A key is a name you look up, and its value is the information kept under that name.',
+    analogy: 'Kit keeps a birdwatching notebook with one count per bird. Each owl sighting changes the number on the owl page.',
+    spot: 'Phrases like “how often”, “seen before” and “find by name” suggest keeping a map of what you have seen.',
+    pattern: 'Read the count for the current key, using zero if it is missing. Add one and store the result under the same key.',
+    mistake: 'Reading a missing count with get can give null, meaning no value. Use getOrDefault when a missing key should count as zero.',
+    question: 'How does hashing help a map find a key?',
+    answer: 'A hash is a number calculated from the key. The map uses it to choose a storage group, then checks keys in that group for a match.',
+    steps: [
+      {code:'Map<String, Integer> birds = new HashMap<>();', watch:'birds.size()', value:'0', picture:'bird name → count\n  (empty)', note:'Start with no sightings. String means text and Integer holds a whole-number count.', cost:'O(1) time to create an empty map.'},
+      {code:'int old = birds.getOrDefault("owl", 0);', watch:'old', value:'0', picture:'owl → missing\nold = 0', note:'There is no owl entry yet. Reading the fallback value leaves the map empty.', cost:'O(1) average time for a lookup with a short key.'},
+      {code:'birds.put("owl", old + 1);', watch:'birds.get("owl")', value:'1', picture:'[owl] → [1]', note:'Add the first sighting to the saved zero and create the owl entry.', cost:'O(1) average time per insertion across many entries.'},
+      {code:'birds.put("owl", birds.get("owl") + 1);', watch:'birds.get("owl")', value:'2', picture:'[owl] → [2]\n1 key, 2 sightings', note:'A second owl appears. The key already exists, so update its count in place.', cost:'O(1) average time for a lookup and update.'}
+    ]
+  },
+  {
+    intro: 'Binary search finds a target in sorted data by checking the middle. One comparison can rule out half of the remaining positions.',
+    analogy: 'Kit looks for locker 8 in a row of even-numbered lockers. Opening locker 6 tells Kit to look only to its right.',
+    spot: 'Look for sorted values or a yes-or-no test that changes from false to true only once as candidates increase.',
+    pattern: 'Keep the first and last possible indices. If the middle value is too small, move the first index past it, and if it is too large, move the last index before it.',
+    mistake: 'Keeping a rejected middle position can leave the same range forever. Exclude it by moving one step beyond it.',
+    question: 'Why can binary search fail on an unsorted row?',
+    answer: 'A smaller middle value does not tell you which side holds the target. Throwing away the left side might discard the answer.',
+    steps: [
+      {code:'int[] locks = {2, 4, 6, 8, 10};', watch:'Arrays.toString(locks)', value:'[2, 4, 6, 8, 10]', picture:' 0   1   2   3   4\n[2] [4] [6] [8] [10]', note:'The numbers increase from left to right. Our target is 8.', cost:'O(n) time to load n sorted values for this example.'},
+      {code:'int low = 0, high = locks.length - 1;', watch:'low + ".." + high', value:'0..4', picture:'low             high\n ↓                ↓\n[2] [4] [6] [8] [10]', note:'Start with all five positions. Both ends of the range are included.', cost:'O(1) time to set two boundaries.'},
+      {code:'int mid = low + (high - low) / 2;', watch:'locks[mid]', value:'6', picture:'        mid\n         ↓\n[2] [4] [6] [8] [10]', note:'Move halfway from low towards high. At index 2 we find 6.', cost:'O(1) time to calculate one index and read its value.'},
+      {code:'if (locks[mid] < 8) low = mid + 1;', watch:'low', value:'3', picture:'ruled out   low high\n ×   ×   ×  [8] [10]', note:'The middle and everything before it are below 8. The new first possible position is 3.', cost:'O(1) time for this comparison and boundary change.'},
+      {code:'mid = low + (high - low) / 2;', watch:'locks[mid]', value:'8', picture:'index        3    4\n            [8] [10]\n             ↑ target', note:'Integer division drops the fraction in 1 divided by 2. The new middle is index 3, whose value matches 8.', cost:'O(1) for this check. A full search takes O(log n) time because the range keeps halving.'}
+    ]
+  },
+  {
+    intro: 'A Java String holds text. You can read a character by position or copy a section into a new string.',
+    analogy: 'Kit moves the first letter tile in “kite” to the end. The remaining letters stay in order, making “itek”.',
+    spot: 'If a task mentions a word, part of a word or characters in order, mark their positions starting at zero.',
+    pattern: 'To rotate a nonempty word left by one place, save its first character. Join the remaining text and the saved character in that order.',
+    mistake: 'Java strings are immutable, meaning their characters cannot be changed in place. Keep the result of a text operation in a variable.',
+    question: 'How should we compare two Java strings for the same text?',
+    answer: 'Use equals on a non-null string. The == operator checks whether two references point to the same object.',
+    steps: [
+      {code:'String word = "kite";', watch:'word', value:'kite', picture:'index   0  1  2  3\nword   [k][i][t][e]', note:'The word refers to a fixed piece of text. The first letter sits at index 0.', cost:'O(1) time to store a reference to this text literal.'},
+      {code:'char first = word.charAt(0);', watch:'first', value:'k', picture:'[k][i][t][e]\n ↓\n[k] first', note:'Read the first letter. A char can hold one of these English letters.', cost:'O(1) time to read a character by index.'},
+      {code:'String rest = word.substring(1);', watch:'rest', value:'ite', picture:'first    rest\n [k]    [i][t][e]', note:'Take the part starting at index 1 and continuing to the end.', cost:'O(n) time to copy the remaining characters of a word of length n.'},
+      {code:'String rotated = rest + first;', watch:'rotated', value:'itek', picture:'word     [k][i][t][e]\nrotated  [i][t][e][k]', note:'Join the remaining text to the saved letter. The original word still reads kite.', cost:'O(n) time to write n characters into the new string.'}
+    ]
+  },
+  {
+    intro: 'Recursion means a method calls itself on a smaller task. A base case is the smallest task it can answer immediately.',
+    analogy: 'To light three steps, Kit needs three lights for step 3 plus the answer for two steps. Each smaller question waits for the one below it.',
+    spot: 'Try recursion when one smaller version of the same question can help solve the original, and you know where to stop.',
+    pattern: 'Answer the zero case first. Move towards zero on each call, then use the answers as the calls finish in reverse order.',
+    mistake: 'Calling the method again with the same positive input keeps adding unfinished calls. Reduce the input so it reaches the stopping case.',
+    question: 'Why does the last call finish first?',
+    answer: 'Each caller waits for its smaller task. The call stack stores these unfinished tasks, and the most recent one resumes first.',
+    helper:'static int lights(int n, List<Integer> calls, List<Integer> totals) {\n  calls.add(n);\n  int sum = 0;\n  if (n > 0) sum = n + lights(n - 1, calls, totals);\n  totals.add(sum);\n  return sum;\n}',
+    steps: [
+      {code:'List<Integer> calls = new ArrayList<>();', watch:'calls.toString()', value:'[]', picture:'questions → [ ]', note:'Make an empty list to record the number of steps in each question. A list can grow as we add values.', cost:'O(1) time to create an empty list.'},
+      {code:'List<Integer> totals = new ArrayList<>();', watch:'totals.toString()', value:'[]', picture:'questions → [ ]\n answers  → [ ]', note:'Use a second list for the answers in the order the calls finish.', cost:'O(1) time for the second empty list.'},
+      {code:'int total = lights(3, calls, totals);', watch:'calls + " / " + totals', value:'[3, 2, 1, 0] / [0, 1, 3, 6]', picture:'asked   3 → 2 → 1 → 0\n                    ↓\nanswers 6 ← 3 ← 1 ← 0', note:'The method reaches zero and returns 0. The waiting calls add 1, then 2, then 3 to reach 6.', cost:'O(n) time and O(n) space for n smaller calls and the two records.'},
+      {code:'boolean fits = total <= 6;', watch:'fits', value:'true', picture:'needed [6]  supply [6]\n        6 ≤ 6  →  true', note:'All calls have finished. Compare their final result with the six lights Kit brought.', cost:'O(1) time for a single comparison.'}
+    ]
+  },
+  {
+    intro: 'A linked list is a chain of nodes, each holding a value and a link to the next node. Java’s LinkedList links in both directions.',
+    analogy: 'Kit connects train coaches A and C, then fits B between them. Only the nearby couplings change.',
+    spot: 'Consider a linked list for frequent changes at either end or next to a position you already hold.',
+    pattern: 'To insert between two neighbours, connect the new node to both, then update the neighbours to point back to it. Java handles these links for us.',
+    mistake: 'Getting an item by its index may require walking through many nodes. Repeatedly looking up every index can make a simple walk much slower.',
+    question: 'Why can adding a node in the middle take longer than adding one at the front?',
+    answer: 'The list already knows the front. Finding a numbered middle position takes a walk before the nearby links can change.',
+    steps: [
+      {code:'LinkedList<String> train = new LinkedList<>();', watch:'train.size()', value:'0', picture:'front → empty ← back', note:'Create a chain of text labels. There are no coaches yet.', cost:'O(1) time to create an empty list.'},
+      {code:'train.addFirst("A");', watch:'train.toString()', value:'[A]', picture:'front → [A] ← back', note:'A is the only node, so both ends point to it.', cost:'O(1) time because the front is known.'},
+      {code:'train.addLast("C");', watch:'train.toString()', value:'[A, C]', picture:'front → [A] ⇄ [C] ← back', note:'Link C after A. Each double arrow means the coaches link to each other.', cost:'O(1) time because Java keeps a link to the back.'},
+      {code:'train.add(1, "B");', watch:'train.toString()', value:'[A, B, C]', picture:'front → [A] ⇄ [B] ⇄ [C]\n                     ↑ back', note:'Insert B at index 1, the second position. A and C now connect through B.', cost:'O(n) worst case to find an index in n nodes, then O(1) to adjust the links.'},
+      {code:'train.removeFirst();', watch:'train.toString()', value:'[B, C]', picture:'front → [B] ⇄ [C] ← back', note:'Detach A. B becomes the front and C stays at the back.', cost:'O(1) time to change a few links at the front.'}
+    ]
+  },
+  {
+    intro: 'A bit is a digit that can be 0 or 1. You can use separate bits of one number as independent switches.',
+    analogy: 'Kit has four garden lamps. One button can turn the second lamp on without disturbing the other three.',
+    spot: 'If several independent yes-or-no flags must fit in one number, assign a bit position to each flag.',
+    pattern: 'A mask is a number with a 1 at the position you want to change. Use bitwise OR to turn it on, AND to test it and XOR to flip it.',
+    mistake: 'Count bit positions from zero on the right. The second lamp from the right uses position 1.',
+    question: 'What happens if we apply the same XOR mask twice?',
+    answer: 'The marked bit flips twice and returns to its original value. Every unmarked bit stays unchanged.',
+    steps: [
+      {code:'int lamps = 5;', watch:'lamps', value:'5', picture:'position  3  2  1  0\nlamps    [0][1][0][1]', note:'The four rightmost bits have values 8, 4, 2 and 1. Five is 4 plus 1, so two lamps are on.', cost:'O(1) time to store one int.'},
+      {code:'int mask = 1 << 1;', watch:'mask', value:'2', picture:'start   0001\nshift ← 0010   mask', note:'The left shift moves the single 1 one place left. The mask now selects the lamp worth 2.', cost:'O(1) time to shift a fixed-width Java int.'},
+      {code:'lamps = lamps | mask;', watch:'lamps', value:'7', picture:'lamps  0101\nmask   0010\nOR     0111', note:'OR keeps a bit on if either input has a 1 there. The selected lamp turns on.', cost:'O(1) time for a bitwise OR on two ints.'},
+      {code:'boolean on = (lamps & mask) != 0;', watch:'on', value:'true', picture:'lamps  0111\nmask   0010\nAND    0010 → on', note:'AND keeps a 1 only where both inputs have one. A nonzero result means this lamp is on.', cost:'O(1) time for one bitwise AND and one comparison.'},
+      {code:'lamps = lamps ^ mask;', watch:'lamps', value:'5', picture:'lamps  0111\nmask   0010\nXOR    0101', note:'XOR gives 1 where the two bits differ. This flips the selected lamp off and leaves the others alone.', cost:'O(1) time for one bitwise XOR on two ints.'}
+    ]
+  },
+  {
+    intro: 'A greedy algorithm makes one choice at a time and keeps it. To see the most complete shows in one hall, take the available show that finishes earliest.',
+    analogy: 'Kit has three shows to choose from. A ends at 3, B overlaps A, and C can start exactly when A ends.',
+    spot: 'Look for a request to fit the largest number of non-overlapping activities into one schedule, with each activity worth the same.',
+    pattern: 'Sort by finishing time. Scan once, taking a show when its start is at or after the end of the last one taken.',
+    mistake: 'Choosing the earliest start can block several short shows. Compare finishing times when the goal is the number of shows.',
+    question: 'Why is the earliest finishing available show a safe first choice?',
+    answer: 'Replace the first show in a best schedule with this one. It finishes no later, so every later show still fits and the count stays just as high.',
+    steps: [
+      {code:'int[][] shows = {{1, 3}, {2, 4}, {3, 5}};', watch:'Arrays.deepToString(shows)', value:'[[1, 3], [2, 4], [3, 5]]', picture:'    1  2  3  4  5\nA   ●─────●\nB      ●─────●\nC         ●─────●', note:'Each pair gives a start and finish. The three pairs already appear in order of increasing finish time.', cost:'O(n) time to load n pairs. Unsorted pairs would first need sorting.'},
+      {code:'int free = 0;', watch:'free', value:'0', picture:'time  0  1  2  3  4  5\nfree  ↑', note:'Kit is free from time 0. A new show may begin exactly when the previous one finishes.', cost:'O(1) time to set the starting time.'},
+      {code:'if (shows[0][0] >= free) free = shows[0][1];', watch:'free', value:'3', picture:'A  [1 ─── 3]  taken\n          ↑ free', note:'Show A starts at 1, after time 0. Take it and remember that Kit is next free at 3.', cost:'O(1) time for one comparison and update.'},
+      {code:'if (shows[1][0] >= free) free = shows[1][1];', watch:'free', value:'3', picture:'A  [1 ─── 3]  taken\nB     [2 ─── 4]  skipped', note:'Show B starts at 2 while Kit is watching A. Skip B and keep the free time at 3.', cost:'O(1) time to reject one overlapping show.'},
+      {code:'if (shows[2][0] >= free) free = shows[2][1];', watch:'free', value:'5', picture:'A  [1 ─── 3]  taken\nC         [3 ─── 5] taken\n                 ↑ free', note:'Show C starts at 3, exactly when A ends. Kit can watch A and C and be free again at 5.', cost:'O(1) time for this check. A scan of n shows in finish order takes O(n) time.'}
+    ]
+  }
+];
+if(typeof module!=='undefined')module.exports=GuidesA;
+
+'use strict';
+
+// Topics 10–19 in sheet order. Each watch reads the state after its statement.
+const GuidesB = [
+  {
+    intro:'A sliding window is a group of neighbours in a list. Two positions, called pointers, can mark its left and right ends.',
+    analogy:'Kit adds up sales for two days at a time. To move ahead one day, Kit takes away the oldest day and adds the new one.',
+    spot:'Look for words like “consecutive” or “in a row”. A fixed window works well for the sum of every group of k neighbours.',
+    pattern:'Find the first sum once. Slide both ends one place, subtract the value leaving the window and add the one entering.',
+    mistake:'The sum of a window changes when either end moves. Adding the new value without removing the old one makes the window grow.',
+    question:'Why can we find all fixed-width sums in O(n) time for n numbers?',
+    answer:'The first sum takes at most n additions. Each later move needs just one subtraction and one addition, and there are fewer than n moves.',
+    steps:[
+      {code:'int[] a = {4, 1, 7, 2};',watch:'Arrays.toString(a)',value:'[4, 1, 7, 2]',
+       picture:'day   0  1  2  3\nsale  4  1  7  2',note:'The first day is at position 0. We want every two-day total.',cost:'O(n) to store all n daily sales.'},
+      {code:'int sum = a[0] + a[1];',watch:'sum',value:'5',
+       picture:'[4  1]  7  2\n 4 + 1 = 5',note:'The brackets mark our window. Start with the first two sales.',cost:'O(1) for two reads and one addition.'},
+      {code:'sum = sum - a[0] + a[2];',watch:'sum',value:'8',
+       picture:' 4 [1  7]  2\n 5 - 4 + 7 = 8',note:'Keep the 1. Remove the 4 and bring in the 7.',cost:'O(1) because only the two ends change.'},
+      {code:'sum = sum - a[1] + a[3];',watch:'sum',value:'9',
+       picture:' 4  1 [7  2]\n 8 - 1 + 2 = 9',note:'The last pair is 7 and 2. The three window sums are 5, 8 and 9.',cost:'O(1) for one more slide.'}
+    ]
+  },
+  {
+    intro:'A stack serves the newest item first. A queue serves the oldest item first.',
+    analogy:'Lift the top plate off a pile to see a stack. Serve the first person in a ticket line to see a queue.',
+    spot:'Undo and matching brackets often need a stack. Waiting lists and jobs handled in arrival order need a queue.',
+    pattern:'A deque is a line you can use from both ends. Add at the back, then take from the back for a stack or the front for a queue.',
+    mistake:'A peek only reads an item. To move the line forward you must also remove the item you served.',
+    question:'The numbers 3 and 8 arrive in that order. Which one comes out first?',
+    answer:'A stack removes 8 because it arrived last. A queue removes 3 because it arrived first.',
+    steps:[
+      {code:'Deque<Integer> d = new ArrayDeque<>();',watch:'d',value:'[]',
+       picture:'front  [ ]  back',note:'Make an empty deque. Integer means the items will be whole numbers.',cost:'O(1) to create a small empty container.'},
+      {code:'d.addLast(3);',watch:'d',value:'[3]',
+       picture:'front → [3] ← back',note:'The first arrival is at both ends because it is alone.',cost:'O(1) here because there is room at the back.'},
+      {code:'d.addLast(8);',watch:'d',value:'[3, 8]',
+       picture:'front → [3][8] ← back',note:'Put 8 behind 3. We can now compare the two ways to serve them.',cost:'O(1) per addition over many additions. An occasional resize copies the items.'},
+      {code:'int top = d.peekLast();',watch:'top',value:'8',
+       picture:'front → [3][8] ← top\n             8 stays',note:'Look at the newest arrival as a stack would. Both numbers stay in the deque.',cost:'O(1) because the back is directly available.'},
+      {code:'int served = d.removeFirst();',watch:'served',value:'3',
+       picture:'served 3     line [8]',note:'Now act as a queue. Serve the oldest arrival and leave 8 waiting.',cost:'O(1) because the front advances one place.'}
+    ]
+  },
+  {
+    intro:'A binary tree starts at one node called the root. Each node holds a value and can link to a left child and a right child.',
+    analogy:'A quiz can branch into a yes question on the left and a no question on the right. A final answer with no children is a leaf.',
+    spot:'Think of a tree when choices branch, or a question asks about parents, children, paths or depth.',
+    pattern:'To visit every value, read the root, then explore its left and right branches. Apply the same rule at each child and stop at an empty link.',
+    mistake:'A binary tree has no required number order. A large value can be on the left.',
+    question:'Why does a complete visit to a tree with n nodes take O(n) time?',
+    answer:'Each node is reached once through its parent, apart from the root where we begin. Reading its value and checking its two links takes a fixed amount of work.',
+    helper:'static class Node {\n  int key;\n  Node left, right;\n  Node(int value) { key = value; }\n}',
+    steps:[
+      {code:'Node root = new Node(4);',watch:'root.key',value:'4',
+       picture:'root → [4]\n       ↙ ↘\n      ∅   ∅',note:'A Node is a box with a value called key and two links. The symbol ∅ means an empty link.',cost:'O(1) to make one fixed-size node.'},
+      {code:'root.left = new Node(8);',watch:'root.left.key',value:'8',
+       picture:'    [4]\n    ↙\n  [8]',note:'Attach 8 to the left link of the root. The dot follows a named field in a box.',cost:'O(1) to create and attach one child.'},
+      {code:'root.right = new Node(1);',watch:'root.right.key',value:'1',
+       picture:'    [4]\n    ↙ ↘\n  [8] [1]',note:'Attach 1 on the right. The root now has two children.',cost:'O(1) because the root is already in hand.'},
+      {code:'root.left.right = new Node(6);',watch:'root.left.right.key',value:'6',
+       picture:'    [4]\n    ↙ ↘\n  [8] [1]\n    ↘ [6]',note:'Go left to 8. Attach 6 as its right child, making 6 and 1 the two leaves.',cost:'O(1) here because the path is exactly two links long.'},
+      {code:'int leaf = root.left.right.key;',watch:'leaf',value:'6',
+       picture:'4 → left → 8\n8 → right → 6\nleaf = 6',note:'Follow the two links again and copy the number. The tree stays unchanged.',cost:'O(1) for this fixed path. A path of d links takes O(d).'}
+    ]
+  },
+  {
+    intro:'A binary search tree keeps keys in order. With distinct keys, every value in a node’s left branch is smaller, and every value in its right branch is larger.',
+    analogy:'Imagine a number hunt with signs at each fork. A sign reading 8 sends a search for 6 to the left.',
+    spot:'Look for an ordered tree and a request to find a key, the next larger value or the next smaller value.',
+    pattern:'Check for a match at each node. If the key differs, choose one branch and continue until a match or an empty link.',
+    mistake:'The order rule covers a whole branch. A value under the left child must also be smaller than the root.',
+    question:'Why can a search take O(n) time even in a binary search tree?',
+    answer:'The cost follows the height, the number of levels on a longest path. A balanced tree has about log₂ n levels, but a chain can have n.',
+    steps:[
+      {code:'int[] t = {8, 3, 11, 1, 6};',watch:'Arrays.toString(t)',value:'[8, 3, 11, 1, 6]',
+       picture:'      8\n    ↙   ↘\n   3     11\n  1 6',note:'This small tree fits in an array, one level at a time. We will search for 6.',cost:'O(n) to fill the array with n keys.'},
+      {code:'int i = 0;',watch:'t[i]',value:'8',
+       picture:'index  0  1  2   3  4\nkey   [8] 3  11  1  6',note:'Start at position 0, the root. The brackets mark our current key.',cost:'O(1) to choose the root.'},
+      {code:'if (6 < t[i]) i = 2*i + 1;',watch:'t[i]',value:'3',
+       picture:'      8\n    ↙\n  [3]   11\n  1 6',note:'Six is smaller than 8. The left child of position i is at 2 × i + 1, so move to position 1.',cost:'O(1) for one comparison and a move.'},
+      {code:'if (6 > t[i]) i = 2*i + 2;',watch:'t[i]',value:'6',
+       picture:'      8\n    ↙\n   3     11\n  1 ↘ [6]',note:'Six is larger than 3. The right child is at 2 × i + 2, which gives position 4.',cost:'O(1) to follow the right branch.'},
+      {code:'boolean found = t[i] == 6;',watch:'found',value:'true',
+       picture:'path  8 → 3 → 6\nfound = true',note:'The key matches at position 4. In a general search, check that a child exists before reading it.',cost:'O(1) for the final equality check.'}
+    ]
+  },
+  {
+    intro:'A min-heap keeps its smallest number at the top. Each parent is at most as large as either child, and the bottom level fills from the left.',
+    analogy:'A clinic calls the ticket with the smallest priority number. A more urgent ticket can move to the front when it arrives.',
+    spot:'Think of a heap when items keep arriving and you repeatedly need the smallest or largest one.',
+    pattern:'Insert at the next open position and move the new value upward while it is smaller than its parent. After removing the top, move the last value there and let it move down as needed.',
+    mistake:'The heap rule compares parents and children. It gives no order between the two children.',
+    question:'What is the cost of reading the minimum and then removing it?',
+    answer:'Reading the top takes O(1). Removal takes O(log n) in the worst case because a replacement may move down one path in a tree of n items.',
+    steps:[
+      {code:'Queue<Integer> h = new PriorityQueue<>();',watch:'h.size()',value:'0',
+       picture:'heap [ ]\nsize = 0',note:'Java’s priority queue for whole numbers puts the smallest number first by default.',cost:'O(1) to make an empty heap with a fixed starting size.'},
+      {code:'h.offer(6);',watch:'h.peek()',value:'6',
+       picture:'top → [6]',note:'Offer adds a value. Peek reads the top without removing it.',cost:'O(1) for the first item with no parent to check.'},
+      {code:'h.offer(2);',watch:'h.peek()',value:'2',
+       picture:'    [2]\n    ↙\n  [6]',note:'The new 2 starts below 6. It is smaller, so the two swap places.',cost:'O(log n) for moving up at most one path in the heap.'},
+      {code:'h.offer(4);',watch:'h.peek()',value:'2',
+       picture:'    [2]\n    ↙ ↘\n  [6] [4]',note:'Four fits below 2. The left child 6 can be larger than the right child 4.',cost:'O(1) here because the first parent check succeeds.'},
+      {code:'int first = h.poll();',watch:'first',value:'2',
+       picture:'out → 2\n    [4]\n    ↙\n  [6]',note:'Poll removes 2. The last item, 4, moves to the top and is already smaller than 6.',cost:'O(log n) in the worst case for checking one path down.'}
+    ]
+  },
+  {
+    intro:'A graph has points called vertices and links called edges. A directed edge has an arrow that tells you which way you may go.',
+    analogy:'Three stops A, B and C have one-way bus rides. Each arrow means you can ride directly to the next stop.',
+    spot:'Look for routes, friendships, dependencies or a question asking which places can reach each other.',
+    pattern:'A table called an adjacency matrix records direct links from a row to a column. For a route with one change, check both links through the middle stop.',
+    mistake:'A ride from A to B gives no promise of a ride from B to A. Check the direction before following a link.',
+    question:'Can there be a path from A to C when the direct entry is false?',
+    answer:'Yes. If A leads to B and B leads to C, those two edges form a path from A to C.',
+    steps:[
+      {code:'boolean[][] road = new boolean[3][3];',watch:'road.length',value:'3',
+       picture:'    A B C\nA   0 0 0\nB   0 0 0\nC   0 0 0',note:'Use 0, 1 and 2 for A, B and C. Every cell starts false, drawn as 0.',cost:'O(n²) because n stops need n rows of n cells.'},
+      {code:'road[0][1] = true;',watch:'road[0][1]',value:'true',
+       picture:'    A B C\nA   0 1 0\nB   0 0 0\nC   0 0 0',note:'Mark row A, column B with true, drawn as 1. This adds the ride A to B.',cost:'O(1) to set one known cell.'},
+      {code:'road[1][2] = true;',watch:'road[1][2]',value:'true',
+       picture:'    A B C\nA   0 1 0\nB   0 0 1\nC   0 0 0',note:'Add a ride from B to C. Keep the first ride unchanged.',cost:'O(1) to set one more cell.'},
+      {code:'boolean direct = road[0][2];',watch:'direct',value:'false',
+       picture:'A → B → C\nA → C directly? No',note:'Read row A, column C. It is false, so there is no direct bus.',cost:'O(1) to read one entry.'},
+      {code:'boolean viaB = road[0][1] && road[1][2];',watch:'viaB',value:'true',
+       picture:'A → B  yes\nB → C  yes\nA → B → C  yes',note:'The two ampersands mean both conditions must be true. We can reach C by changing at B.',cost:'O(1) to test two known rides through one chosen stop.'}
+    ]
+  },
+  {
+    intro:'Dynamic programming, or DP, saves answers to smaller problems. When the same question comes up again, you can reuse its answer.',
+    analogy:'Kit climbs stairs one or two steps at a time. A note on each stair says how many ways there are to reach it.',
+    spot:'Look for counting ways, a minimum cost or a best choice where different paths lead back to the same smaller problem.',
+    pattern:'Define what each saved value means, fill the starting cases, then build larger answers from earlier ones.',
+    mistake:'There is one way to stay at the starting point, by taking no steps. Writing zero there loses the first two-step jump.',
+    question:'Why do we add the counts from the previous two stairs?',
+    answer:'The last move is either a one-step move or a two-step move. Every route belongs to exactly one of these groups.',
+    steps:[
+      {code:'int[] ways = new int[4];',watch:'Arrays.toString(ways)',value:'[0, 0, 0, 0]',
+       picture:'stair  0  1  2  3\nways   0  0  0  0',note:'Make a box for each stair from 0 to 3. Java fills these integer boxes with zeros.',cost:'O(n) to prepare n boxes.'},
+      {code:'ways[0] = 1;',watch:'ways[0]',value:'1',
+       picture:'stair  0  1  2  3\nways   1  0  0  0',note:'Standing at the start counts as one route with no moves.',cost:'O(1) to write the first starting case.'},
+      {code:'ways[1] = 1;',watch:'ways[1]',value:'1',
+       picture:'stair  0  1  2  3\nways   1  1  0  0',note:'Only the one-step move reaches stair 1.',cost:'O(1) to write the second starting case.'},
+      {code:'ways[2] = ways[1] + ways[0];',watch:'ways[2]',value:'2',
+       picture:'stair  0  1  2  3\nways   1  1  2  0\n       1 + 1 ↑',note:'Two routes reach stair 2. Take two single steps or one double step.',cost:'O(1) to read two earlier answers and add them.'},
+      {code:'ways[3] = ways[2] + ways[1];',watch:'ways[3]',value:'3',
+       picture:'stair  0  1  2  3\nways   1  1  2  3\n          1 + 2 ↑',note:'The three routes are 1+1+1, 1+2 and 2+1. The earlier answers gave us their count.',cost:'O(1) for this addition. Filling all n boxes takes O(n).'}
+    ]
+  },
+  {
+    intro:'A trie is a tree of letters. Words with the same beginning, called a prefix, share the same path from the root.',
+    analogy:'A library sign sends every word starting with a down one aisle. The next signs split an and at into different paths.',
+    spot:'Use a trie for repeated prefix searches, word suggestions or checking whether a full word was stored.',
+    pattern:'Follow one link per letter and create missing links when inserting. Mark the last node so you can tell where a word ends.',
+    mistake:'A path can exist just because it starts a longer word. Check the final word marker when searching for a complete word.',
+    question:'After inserting only “an”, what should a search for “a” report?',
+    answer:'The prefix exists, but the full word is absent. Only the node after n has its word marker turned on.',
+    helper:'static class Letter {\n  Letter[] next = new Letter[26];\n  boolean word;\n}',
+    steps:[
+      {code:'Letter root = new Letter();',watch:'root.word',value:'false',
+       picture:'root ○\n○ = no word ends here',note:'Each node has 26 links for lowercase English letters. Its word marker starts false.',cost:'O(1) per new node because the alphabet has a fixed size.'},
+      {code:'root.next[0] = new Letter();',watch:'root.next[0].word',value:'false',
+       picture:'root ○ ─a→ ○',note:'The links start at position 0 for a. Make the first node on the path for “an”.',cost:'O(1) to create one node at a known link.'},
+      {code:'Letter a = root.next[0];',watch:'a == root.next[0]',value:'true',
+       picture:'root ○ ─a→ ○ ← a',note:'Give the same node a short name, a. No extra node is created.',cost:'O(1) to copy a link.'},
+      {code:'a.next[13] = new Letter();',watch:'a.next[13].word',value:'false',
+       picture:'root ○ ─a→ ○ ─n→ ○',note:'The letter n is the 14th letter, so use position 13. The path now spells “an”.',cost:'O(1) to attach a node for n.'},
+      {code:'a.next[13].word = true;',watch:'a.next[13].word',value:'true',
+       picture:'root ○ ─a→ ○ ─n→ ●\n● = word ends here',note:'Mark the end of “an”. The node for “a” still has a false marker.',cost:'O(1) to change one marker after reaching the last node.'}
+    ]
+  },
+  {
+    intro:'A prefix starts at the first letter and a suffix ends at the last letter. A border is a shorter piece that is both a prefix and a suffix.',
+    analogy:'Stamp “ababa” twice on a ribbon. The last “aba” of the first stamp can also start the second stamp.',
+    spot:'Look for repeated patterns, overlapping matches or the longest beginning that also appears at the end.',
+    pattern:'The Knuth–Morris–Pratt search, called KMP, records the longest border length for each prefix. After a match, it reuses the overlap to continue searching.',
+    mistake:'A proper border must be shorter than the full string. Matching a string with itself would give a shift of zero.',
+    question:'Why can two copies of “ababa” start only two positions apart?',
+    answer:'The last three letters match the first three. A shift of 5 − 3 = 2 keeps that overlap, giving “abababa”.',
+    steps:[
+      {code:'String s = "ababa";',watch:'s.length()',value:'5',
+       picture:'index  0 1 2 3 4\ntext   a b a b a',note:'Test whether three letters can overlap. The first letter is at position 0.',cost:'O(1) to refer to this existing string literal.'},
+      {code:'String front = s.substring(0, 3);',watch:'front',value:'aba',
+       picture:'[a b a] b a\n prefix',note:'Take positions 0, 1 and 2. Java leaves out the ending position 3.',cost:'O(k) to copy a piece of k characters.'},
+      {code:'String back = s.substring(2);',watch:'back',value:'aba',
+       picture:' a b [a b a]\n      suffix',note:'Start at position 2 and keep everything through the final letter.',cost:'O(k) to copy the last k characters.'},
+      {code:'boolean same = front.equals(back);',watch:'same',value:'true',
+       picture:'front  a b a\nback   a b a\n       ✓ ✓ ✓',note:'Compare the letters using equals. The shared “aba” is a border.',cost:'O(k) because equal pieces need all k characters checked.'},
+      {code:'int shift = s.length() - front.length();',watch:'shift',value:'2',
+       picture:'ababa\n  ababa\n  ↑ shift by 2',note:'Since the two pieces matched, the second copy can start at position 2.',cost:'O(1) because Java stores both lengths.'}
+    ]
+  },
+  {
+    intro:'A prime is a whole number above 1 with exactly two positive divisors, 1 and itself. The Sieve of Eratosthenes finds primes up to a limit by crossing out multiples.',
+    analogy:'Kit lays out number cards from 2 to 7. Crossing out larger multiples of 2 leaves the prime cards 2, 3, 5 and 7.',
+    spot:'Use a sieve when you need all primes up to a limit or many prime checks within the same range.',
+    pattern:'For each uncrossed number p starting at 2, cross out multiples from p × p onward. Stop when p × p passes the limit.',
+    mistake:'Start reading the answers at 2. The unused boxes for 0 and 1 do not represent primes.',
+    question:'Why is it safe to begin crossing out at p × p?',
+    answer:'Each smaller multiple of p above p has a factor smaller than p. A smaller prime has already crossed out that multiple.',
+    steps:[
+      {code:'boolean[] out = new boolean[8];',watch:'out.length',value:'8',
+       picture:'number 2 3 4 5 6 7\nout    · · · · · ·',note:'Use positions 2 through 7. A dot means the number is still a candidate.',cost:'O(n) to prepare a box for every number up to n.'},
+      {code:'int p = 2;',watch:'p',value:'2',
+       picture:'number 2 3 4 5 6 7\n       ↑\np = 2',note:'Begin at 2, the smallest prime. Its square is 4, within the limit of 7.',cost:'O(1) to set the first candidate.'},
+      {code:'out[p * p] = true;',watch:'out[4]',value:'true',
+       picture:'number 2 3 4 5 6 7\nout    · · × · · ·',note:'Cross out 4 because 2 × 2 makes 4.',cost:'O(1) for one multiplication and one mark.'},
+      {code:'out[p * p + p] = true;',watch:'out[6]',value:'true',
+       picture:'number 2 3 4 5 6 7\nout    · · × · × ·',note:'Jump by 2 to mark 6. The next multiple is 8 and the next prime square is 9, both past 7.',cost:'O(1) to calculate and mark this position.'},
+      {code:'boolean seven = !out[7];',watch:'seven',value:'true',
+       picture:'primes [2] [3] [5] [7]',note:'The exclamation mark flips false to true. Seven survived the sieve, so it is prime.',cost:'O(1) for one prime check once the table is ready.'}
+    ]
+  }
+];
+
+if(typeof module!=='undefined')module.exports=GuidesB;
+
+'use strict';
+
+const TopicGuides=(()=>{
+  const all=[...GuidesA,...GuidesB];
+  let index=0,pos=0,timer=null;
+  function stop(){
+    if(timer)clearTimeout(timer);
+    timer=null;
+    if($('#guidePlay'))$('#guidePlay').innerHTML=(pos===all[index].steps.length-1?icon('reset')+'Replay':icon('play')+'Play');
+  }
+  function draw(at){
+    const {steps}=all[index];
+    pos=Math.max(0,Math.min(steps.length-1,at));
+    const frame=steps[pos];
+    $('#guideMemory').textContent=frame.picture;
+    $('#guideWatch').textContent=frame.watch;
+    $('#guideValue').textContent=frame.value;
+    $('#guideNote').textContent=frame.note;
+    $('#guideCost').textContent=frame.cost;
+    $$('#guide [data-line-index]').forEach((button,i)=>{
+      if(i===pos)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+    $('#guideCount').textContent='Step '+(pos+1)+' of '+steps.length;
+    $('#guidePrev').disabled=!pos;
+    $('#guideNext').disabled=pos===steps.length-1;
+    if(!timer || pos===steps.length-1)stop();
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      $('#guideMemory').animate([{transform:'translateY(4px)',opacity:.58},{transform:'translateY(0)',opacity:1}],{duration:260});
+  }
+  function schedule(){
+    timer=setTimeout(()=>{draw(pos+1);if(timer)schedule()},3200);
+  }
+  function show(topic){
+    stop();
+    index=topic;
+    const guide=all[topic],title=modules[topic][0];
+    const items=sheet.filter(l=>l.module===topic);
+    const first=items.find(l=>l.playable&&!marked('done',l))||items.find(l=>!marked('done',l))||items[0];
+    const safe=v=>escapeHTML(String(v));
+    const source='import java.util.*;\nclass Example {\n'+(guide.helper?guide.helper+'\n':'')+
+      '  public static void main(String[] args) {\n'+guide.steps.map(s=>'    '+s.code+'\n    System.out.println(String.valueOf('+s.watch+'));').join('\n')+'\n  }\n}';
+    $('#guide').innerHTML=`
+      <div class="crumb"><a href="#home">All topics</a>${icon('right')} Topic ${topic+1} of 20</div>
+      <h1>${title}</h1>
+      <p class="guideSummary">${safe(guide.intro)}</p>
+      <div class="guideLesson">
+        <div class="card guidePicture">
+          <div class="guideStory">${Art.avatar('prof')}<p>${safe(guide.analogy)}</p></div>
+          <h2>${icon('array')} Memory sketch</h2>
+          <pre id="guideMemory"></pre>
+          <p id="guideNote" role="status"></p>
+        </div>
+        <div class="card guideJava">
+          <h2>${icon('java')} Java <small>Choose a line to explore</small></h2>
+          <div>${guide.steps.map((s,i)=>`<button data-line-index="${i}"><span>${i+1}</span><code>${syntax(s.code)}</code></button>`).join('')}</div>
+          <div class="guideWatch"><small>Value after this line</small><code id="guideWatch"></code><b id="guideValue"></b></div>
+        </div>
+        <div class="card guideControls">
+          <button id="guidePrev" aria-label="Previous step">${icon('prev')}</button>
+          <button class="btn green" id="guidePlay"></button>
+          <button id="guideNext" aria-label="Next step">${icon('next')}</button>
+          <span id="guideCount"></span>
+          <p id="guideCost"></p>
+        </div>
+        <article class="card prose">
+          <h2>When to use it</h2><p>${safe(guide.spot)}</p>
+          <h3>Pattern to remember</h3><p>${safe(guide.pattern)}</p>
+          <div class="guideStory">${Art.avatar('pip')}<p>${safe(guide.mistake)}</p></div>
+        </article>
+        <article class="card prose">
+          <h2>Try explaining it</h2>
+          <div class="guideStory">${Art.avatar('kit')}<p>${safe(guide.question)}</p></div>
+          <details><summary>Check your answer</summary><p>${safe(guide.answer)}</p></details>
+          <details><summary>Full Java example</summary><pre class="study-source">${safe(source)}</pre></details>
+        </article>
+      </div>
+      <article class="card guidePractice"><h2>Practise this topic</h2>${lessonLink(first)}</article>
+      <div class="guideNav"><a href="#home">${icon('grid')} Learning path</a>
+      ${index<19?`<a href="#guide/${index+2}">Next · ${modules[index+1][0]} ${icon('arrow')}</a>`:''}</div>`;
+    $('#guidePrev').onclick=()=>{stop();draw(pos-1)};
+    $('#guideNext').onclick=()=>{stop();draw(pos+1)};
+    $('#guidePlay').onclick=()=>{
+      if(timer)return stop();
+      if(pos===guide.steps.length-1)draw(0);
+      $('#guidePlay').innerHTML=icon('pause')+'Pause';
+      schedule();
+    };
+    $$('#guide [data-line-index]').forEach((button,i)=>button.onclick=()=>{stop();draw(i)});
+    draw(0);
+  }
+  return {show,stop};
+})();
+
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const paths={
@@ -7994,7 +8521,7 @@ function toggleMark(key,item){
   if(marked(key,item))notify(key==='done'?'Nice work! This item is complete.':'Saved for revision');
 }
 for(const key of ['done','save'])$('#'+key).onclick=()=>toggleMark(key,current);
-$('#crew').onclick=()=>{stop();$('#about').showModal()};
+$('#crew').onclick=()=>{stop();TopicGuides.stop();$('#about').showModal()};
 $$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const escapeHTML=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function syntax(src) {
@@ -8218,6 +8745,7 @@ function list(keepOpen=false){
       <details class="moduleBody" data-key="m${i}" ${open?'open':''}>
       <summary class="moduleTitle"><span>${String(i+1).padStart(2,'0')}</span><h3>${name}</h3>
       ${ready?`<small class="playCount">${ready} animated</small>`:''}<small>${complete} / ${count} done</small>${icon('down')}</summary>
+      <a href="#guide/${i+1}" class="quickStart">${icon('book')} Explore ${escapeHTML(name)} ${icon('right')}</a>
       ${groups}</details></article>`;
   }).join('');
   $('#matches').textContent=found+' of 495 items';
@@ -8277,15 +8805,20 @@ const titles={welcome:'Welcome',home:'Learning path',lesson:'Binary search in Ja
 function route(event){
   const name=location.hash.slice(1);
   const item=library.find(l=>l.href===location.hash)||(name==='topic'?searchLesson:null);
-  const section=item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  const guide=/^guide\/(?:[1-9]|1\d|20)$/.test(name)?Number(name.split('/')[1])-1:-1;
+  const section=guide!==-1?'guide':item?'lesson':Object.hasOwn(titles,name)?name:'welcome';
+  TopicGuides.stop();
   stop();
   document.body.dataset.page=section;
-  document.title='AlgoGrove · '+(item?.title||titles[section]);
+  document.title='AlgoGrove · '+(guide!==-1?modules[guide][0]:item?.title||titles[section]);
+  $('#guide').hidden=guide===-1;
+  if(guide!==-1)TopicGuides.show(guide);
+  if($('#notebook').open)$('#notebook').close();
   $('#welcome').hidden=section!=='welcome';
   for(const id of ['lesson','home','revision']){
     $('#'+id).hidden=id!==section;
     const link=id==='lesson'?$('#openLesson'):$('nav a[href="#'+id+'"]');
-    if(id===section)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    if(id===section||id==='home'&&guide!==-1)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
   if(section==='home'){pathHeader();list()}
   if(section==='lesson'){
@@ -8308,6 +8841,11 @@ function revision(){
 $('#notebook').addEventListener('close',()=>{
   const ref=$('#notebook').dataset.opened;
   if(!$('#home').hidden)list(true);else if(!$('#revision').hidden)revision();
+  if(!$('#guide').hidden){
+    const item=sheet.find(l=>l.ref===decodeURIComponent(ref));
+    if(item&&$('#guide .lessonLink')?.dataset.notebook===ref)$('#guide .lessonLink').outerHTML=lessonLink(item);
+    return;
+  }
   const b=$$(document.body.dataset.page==='home'?'#modules [data-notebook]':'#revision [data-notebook]').find(btn=>btn.dataset.notebook===ref);
   if(b && $('#lesson').hidden)b.focus({preventScroll:true});
 });
@@ -8319,7 +8857,7 @@ document.addEventListener('click',e=>{
   if(data.mode){changeMode(data.mode);return}
   if(data.notebook){
     $('#notebook').dataset.opened=data.notebook;
-    stop();
+    stop();TopicGuides.stop();
     const item=sheet.find(row=>row.ref===decodeURIComponent(data.notebook));
     Notebook.open({...item,id:item.ref});
     return;
@@ -8349,7 +8887,7 @@ document.addEventListener('keydown',e=>{
     else jump(pos+(e.key==='ArrowRight'?1:-1));
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();TopicGuides.stop()}});
 window.addEventListener('resize',()=>{if(!$('#lesson').hidden&&view==='watch')showStep(pos)});
 syncPrefs();route();
 </script>
