@@ -847,6 +847,51 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 @keyframes dgm-read{from{transform:scale(.78);opacity:.4}}
 @keyframes dgm-drop{from{transform:translateY(-4px)}}
 
+.adg{
+  display:grid;align-content:center;gap:3px;min-height:88px;
+  color:var(--text);text-align:center;font-weight:850;
+  font-variant-numeric:tabular-nums;line-height:1.2
+}
+.adg-row{
+  display:grid;grid-template-columns:repeat(var(--adg-length),minmax(0,60px));
+  justify-content:center;gap:clamp(3px,1.45cqi,9px)
+}
+.adg-cell{
+  --marker:var(--blue);display:grid;grid-template-rows:19px 33px 15px;
+  color:var(--sub);align-items:center;font:700 12px/1 var(--mono)
+}
+.adg-cell span{position:relative;align-self:start;font-size:12px;color:var(--marker)}
+.adg-cell span:not(:empty)::after{
+  content:"";position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);
+  border:4px solid transparent;border-bottom:none;border-top-color:currentColor
+}
+.adg-cell b{
+  display:grid;place-items:center;height:100%;font-size:18px;
+  border:1.5px solid var(--border);border-radius:8px;background:var(--soft);color:var(--ink)
+}
+.adg-cell small{font-size:12px}
+.adg-right{--marker:var(--purple)}
+.adg-point b{border-color:var(--marker);color:var(--marker);background:var(--surface)}
+.adg-read b{color:var(--green);border:2px solid currentColor;background:var(--tint)}
+.adg-write b{color:white;background:var(--button);border:2px solid var(--button)}
+.adg-fail b{color:var(--amber);border:2px solid currentColor}
+.adg-caption{font-size:14px;overflow-wrap:anywhere}
+@container(max-width:390px){
+  .adg-cell span,.adg-cell small{font-size:11px}
+  .adg-cell b{font-size:15px}
+  .adg-caption{font-size:12px}
+}
+@container(max-width:250px){
+  .adg-cell b{font-size:13px}
+  .adg-cell span{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .adg-write b{animation:adg-write .28s ease-out}
+  .adg-read b{animation:adg-read .24s ease-out}
+}
+@keyframes adg-write{from{transform:translateY(-4px);opacity:.4}}
+@keyframes adg-read{from{transform:scale(.91)}}
+
 .patdg{
   display:flex;align-items:center;justify-content:center;gap:clamp(5px,2cqi,14px);
   min-height:84px;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums
@@ -907,6 +952,9 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 .activity #live{flex-wrap:wrap}
 .activity .var{border-radius:8px;min-width:fit-content;gap:2cqw}
 .activity #live span{color:#8ee2c3}
+.activity #live .fullArray{flex-basis:100%;min-width:0}
+.activity #live .fullArray b{white-space:normal;font-size:1em}
+#lab-arr{width:100%}
 .activity #code{justify-content:safe center;line-height:1.85}
 .activity .line code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:87cqw}
 .activity .line{min-width:0;align-items:baseline}
@@ -3213,6 +3261,737 @@ const DigitDiagrams = (() => {
 
   function bridge(lab,method,frame){
     const [,story]=explain(lab.id,frame);
+    const java=method.lines[frame.line-1].code.trim();
+    return `In the story this was ${safe(story)}, in the code it is <code>${safe(java)}</code>.`;
+  }
+  return {draw,bridge};
+})();
+
+const ArrayNotes = {
+  sum: {
+    intro: 'Kit drives a cart past a row of coin purses. Each purse shows how many coins it contains. Adding its number to the cart total tells us how many coins Kit has collected so far.',
+    analogy: 'Three purses hold 4, 2 and 4 coins. The cart starts at 0, then holds 4, 6 and finally 10. Both purses marked 4 contribute to the total.',
+    think: [
+      'Keep the purse amounts in an array called arr. An index is a position. Java counts positions from 0, so the first amount is arr[0].',
+      'Start i at 0 and sum at 0. Before we visit any purses, the cart is empty.',
+      'Check whether i is less than arr.length. For three purses, the valid positions are 0, 1 and 2.',
+      'Add arr[i] to sum. Increase i by 1 to move to the next purse, then test again.',
+      'When i equals the length, every amount has been added exactly once. Return sum.'
+    ],
+    patterns: [
+      'Words like “total”, “altogether” or “combined value” suggest keeping a running sum.',
+      'If every position contributes once, one trip from left to right is enough. The order of the values can stay as it is.'
+    ],
+    mistakes: [
+      'Adding i gives a sum of positions. Use arr[i] to add the amount in that position.',
+      'Putting sum = 0 inside the loop empties the cart at each stop. Set the starting total once before the loop.'
+    ],
+    words: [
+      ['Array', 'A row of numbered slots. A Java int array holds a whole number in each slot.'],
+      ['Zero-based index', 'The first position is 0. If there are n items, the last position is n − 1.'],
+      ['Length', 'The number of items. In Java arr.length gives this number.'],
+      ['Running sum', 'The total of all amounts visited so far.'],
+      ['+=', 'Add the value on the right to the saved value on the left. Here sum += arr[i] updates the total.'],
+      ['O(n) time and O(1) extra space', 'For n purses the loop does n additions and keeps just a position and a total.']
+    ],
+    exam: 'Initialise sum and i to 0. While i is less than the array length, add arr[i] to sum and increment i. Before each check, sum contains the total of the first i elements. Return sum after the loop. One scan takes O(n) time and O(1) extra space.',
+    viva: [
+      ['Could we begin with the first amount instead of zero?', 'Yes, because this array has at least one item. Set sum to arr[0] and begin at i = 1 so the first amount is counted once.'],
+      ['Would a table of running totals help?', 'It helps when we need many totals for parts of the same array. For one grand total, a single variable saves the memory for that table.']
+    ],
+    quiz: [
+      ['What is the total for [4, 2, 4]?', ['6', '10', '3'], 1, 'Each purse counts once. Add 4 + 2 + 4 to get 10.'],
+      ['In [6, 3, 8], which amount is arr[1]?', ['6', '8', '3'], 2, 'Index 0 holds 6. The next position, index 1, holds 3.'],
+      ['For the single purse [7], what is i just after adding 7 and moving on?', ['1', '0', '7'], 0, 'The position moves from 0 to 1. This equals the length, so the loop stops with sum = 7.']
+    ],
+    pseudo: [
+      'Read the purse amounts into arr.',
+      'Set sum and i to 0.',
+      'Check whether i is less than the length.',
+      'If yes, add the amount at position i to sum.',
+      'Increase i by 1 and return to the check.',
+      'When the check says no, return sum.'
+    ],
+    bridge: [
+      ['the row of purses', 'arr'],
+      ['the next purse position', 'i'],
+      ['the amount inside that purse', 'arr[i]'],
+      ['putting those coins in the cart', 'sum += arr[i]'],
+      ['driving to the next stop', 'i++']
+    ]
+  },
+  oddArray: {
+    intro: 'Kit earns one point for each sports ball marked with an odd number. A ball marked 9 scores one point, just like a ball marked 3. The job is to count qualifying balls.',
+    analogy: 'Put balls 3, 8, 3 and 5 on a bench. Kit earns a point for the first 3, passes 8 and earns one point each for the second 3 and the 5. The score is 3.',
+    think: [
+      'Read the ball labels as an array arr. Java starts its index at 0, so arr[0] is the first ball and arr[1] is the second if it exists.',
+      'Set i and count to 0. The first records our position and the second records points.',
+      'While i is less than arr.length, check arr[i] % 2. The remainder is zero when the number divides evenly into pairs.',
+      'If the remainder is different from zero, increase count by exactly 1.',
+      'Increase i for every ball, even one that earns no point. Check the new position and return count when the bench ends.'
+    ],
+    patterns: [
+      'For “how many values satisfy this rule?”, check each value and add one point when it passes.',
+      'When a question mentions odd and even numbers, divide by 2 and examine the remainder.'
+    ],
+    mistakes: [
+      'Testing i % 2 checks the position. A ball at index 0 can still have an odd label. Test arr[i] instead.',
+      'Adding the label itself turns the score into a sum of odd numbers. Use count++ so each odd ball adds only one.'
+    ],
+    words: [
+      ['Array', 'A collection of values stored in numbered positions. Each entry here is one ball label.'],
+      ['Zero-based index', 'A position counted from 0. The final ball is at index arr.length − 1.'],
+      ['Remainder', 'What is left after division into whole groups. Java uses % to find it.'],
+      ['Odd number', 'An integer that cannot be divided evenly by 2.'],
+      ['!=', 'Java reads this comparison as “is different from”.'],
+      ['O(n) time and O(1) extra space', 'The loop tests n labels once each, using a fixed number of counters.']
+    ],
+    exam: 'Start count at 0. For every valid index i, increase count by 1 when arr[i] % 2 != 0. Advance i after every test and return count at the end. Repeated odd values count separately. The scan takes O(n) time and O(1) extra space.',
+    viva: [
+      ['Could Kit collect the odd balls first?', 'Yes. Keeping each odd label in a new list and reading the list size gives the same result. A counter saves that extra storage.'],
+      ['Why does the position move even after an even ball?', 'A failed test means this ball earns no point. Staying at the same position would test it forever.']
+    ],
+    quiz: [
+      ['For [5, 5, 2], how many points does Kit earn?', ['2', '1', '10'], 0, 'Two different balls carry 5. Each earns one point.'],
+      ['Which test checks the number on the current ball?', ['i % 2 != 0', 'arr[i] % 2 != 0', 'count % 2 != 0'], 1, 'Only arr[i] gives the label. The other expressions test the position or the score.'],
+      ['What does Kit return for [2, 6, 8]?', ['3', '16', '0'], 2, 'Every label divides evenly by 2. The starting score stays at zero.']
+    ],
+    pseudo: [
+      'Read the ball labels into arr.',
+      'Begin with i = 0 and count = 0.',
+      'Check whether i is below the length.',
+      'If a ball remains, add 1 to count only when its label is odd.',
+      'Move to the next ball and repeat the position check.',
+      'After all balls have been checked, return count.'
+    ],
+    bridge: [
+      ['the number printed on a ball', 'arr[i]'],
+      ['the odd label test', 'arr[i] % 2 != 0'],
+      ['one point earned', 'count++'],
+      ['moving along the bench', 'i++']
+    ]
+  },
+  sorted: {
+    intro: 'Kit is crossing numbered stepping stones. A step to the same number is safe. So is a step to a bigger number. A single step down means the row fails the test.',
+    analogy: 'Walk along 2, 2, 5, 4. The first step stays level, then the numbers rise from 2 to 5. The drop from 5 to 4 tells Kit to stop.',
+    think: [
+      'Java counts array positions from 0. A comparison needs two stones, so start i at 1. The first pair is arr[0] and arr[1] if a second stone exists.',
+      'Check that i is less than arr.length before reading the pair. A single stone needs no comparisons.',
+      'Compare the previous value arr[i − 1] with the current value arr[i]. If the previous value is greater, return false immediately.',
+      'Equal or rising values pass. Increase i by 1 to test the next pair.',
+      'If the loop finishes without finding a drop, return true. This also covers a single stone.'
+    ],
+    patterns: [
+      'A question asking whether something is already in order can often be answered by comparing neighbours.',
+      'If one broken rule settles the answer, return as soon as you find that first failure.'
+    ],
+    mistakes: [
+      'Starting at i = 0 would ask for arr[−1], outside the array. Start with the second position, i = 1.',
+      'Rejecting equal values would fail [2, 2, 5]. Use > to reject only a drop.'
+    ],
+    words: [
+      ['Zero-based index', 'A position counted from 0. Index 1 means the second stone.'],
+      ['Adjacent', 'Next to each other. The entries at i − 1 and i are adjacent.'],
+      ['Nondecreasing', 'Each number is at least as large as the one before it. Repeated values are allowed.'],
+      ['Boolean', 'A value that is either true or false. Here true means the array is in order.'],
+      ['Early return', 'End the method as soon as the answer is known, even when more items remain.'],
+      ['Worst case', 'The input that needs the most work. A sorted array requires all n − 1 comparisons.']
+    ],
+    exam: 'Start i at 1 and compare each element with its predecessor. Return false as soon as arr[i − 1] > arr[i]. If every adjacent pair passes, return true. The worst case takes O(n) time for n − 1 comparisons and O(1) extra space for a fixed number of variables.',
+    viva: [
+      ['Why are neighbouring pairs enough?', 'If the first value is at most the second and the second is at most the third, the first is also at most the third. The same chain reaches the last stone.'],
+      ['Could we sort a copy and compare it with the original?', 'Yes, but the copy needs extra storage and sorting does extra work. Checking neighbours preserves the original and can stop at the first drop.']
+    ],
+    quiz: [
+      ['Does [3, 3, 6] pass?', ['No, because 3 repeats', 'Only if 6 repeats', 'Yes'], 2, 'The first step stays level and the second rises. There is no drop.'],
+      ['For [1, 4, 2, 8], which pair proves the order fails?', ['4 and 2', '1 and 4', '2 and 8'], 0, 'The earlier value 4 is greater than 2. The method can return false before it checks 8.'],
+      ['What does the method return for [7]?', ['false', 'true', '7'], 1, 'One stone cannot have a drop. The first position check fails, so the method returns true.']
+    ],
+    pseudo: [
+      'Read the stones into arr and set i to 1.',
+      'Check whether i is below the length.',
+      'If a pair exists, return false when the previous stone is greater than the current stone.',
+      'For a level or rising step, increase i by 1 and repeat the check.',
+      'Return true when all pairs have passed.'
+    ],
+    bridge: [
+      ['the first step with a neighbour', 'i = 1'],
+      ['the stone just behind Kit', 'arr[i - 1]'],
+      ['the current stone', 'arr[i]'],
+      ['a step down', 'arr[i - 1] > arr[i]'],
+      ['stopping at the first drop', 'return false']
+    ]
+  },
+  flip: {
+    intro: 'Kit needs to reverse the order of a row of portraits. The first portrait belongs at the far right, the last at the far left. Each swap puts two portraits in their final places.',
+    analogy: 'A gallery wall shows portraits 4, 7, 2, 9. Kit swaps the outside pair to get 9, 7, 2, 4. Swapping the inside pair finishes the wall as 9, 2, 7, 4.',
+    think: [
+      'An array starts at index 0. Set left to 0 and right to arr.length − 1, the final valid index.',
+      'Check whether left is smaller than right. If they meet, only a middle portrait remains. If they cross, all pairs are done.',
+      'Store the left portrait number in temp before changing its slot.',
+      'Copy the right portrait number into the left slot, then put the saved number into the right slot. This completes one swap.',
+      'Add 1 to left and subtract 1 from right. Repeat the check using the smaller section between them.',
+      'Return the same array. The values are now in reverse order, with any middle portrait left in place.'
+    ],
+    patterns: [
+      'If the first item must exchange places with the last, try moving inward from both ends.',
+      'When a task asks for changes in place, keep only enough temporary storage for the current swap.'
+    ],
+    mistakes: [
+      'Overwriting the left value before saving it can leave two copies of the right value. Copy the original left value into temp first.',
+      'Continuing after the positions cross undoes earlier swaps. Keep going only while left < right.'
+    ],
+    words: [
+      ['Zero-based index', 'Java numbers the first slot 0. A wall of four portraits has indices 0, 1, 2 and 3.'],
+      ['Two pointers', 'Two positions tracked together. Here left and right are integer indices moving towards each other.'],
+      ['Swap', 'Exchange the values stored in two positions.'],
+      ['Temporary variable', 'A place to save one value while another takes its old slot. Here it is called temp.'],
+      ['In place', 'Change the existing array while using only a fixed amount of extra memory.'],
+      ['--', 'Reduce a number by 1. The instruction right-- moves the right index one place left.']
+    ],
+    exam: 'Place left at 0 and right at the last array index. While left < right, swap the two values using temp, increase left and decrease right. Return the modified array. At most half as many swaps as elements are needed, giving O(n) time and O(1) extra space.',
+    viva: [
+      ['What happens on a wall with five portraits?', 'Two swaps exchange the two outside pairs. Both indices then reach position 2, the middle portrait, so the loop ends.'],
+      ['Could Kit use another wall?', 'Yes. Copy the last portrait to the first position of a new array and work backwards through the original. That keeps the original order available but needs room for n extra values.']
+    ],
+    quiz: [
+      ['For [4, 7, 2, 9], which indices are swapped first?', ['0 and 3', '1 and 4', '0 and 4'], 0, 'The first index is 0 and the last is length minus 1, which is 3.'],
+      ['Why store arr[left] in temp?', ['To count swaps', 'To keep the left value safe', 'To shorten the array'], 1, 'The next assignment overwrites the left slot. Its old value must still be available for the right slot.'],
+      ['Which portrait stays in its original position in [8, 3, 6]?', ['8', '6', '3'], 2, 'After swapping 8 and 6, both indices reach the middle. The result is [6, 3, 8].']
+    ],
+    pseudo: [
+      'Set left to 0 and right to the array length minus 1.',
+      'Check whether left is less than right.',
+      'If yes, save the left value in temp.',
+      'Copy the right value into the left slot.',
+      'Put the saved value into the right slot.',
+      'Move both positions one step inward and repeat the check.',
+      'When the positions meet or cross, return arr.'
+    ],
+    bridge: [
+      ['the two ends of the unfinished wall', 'left and right'],
+      ['the portrait held aside', 'temp = arr[left]'],
+      ['moving the right portrait to the left', 'arr[left] = arr[right]'],
+      ['putting down the saved portrait', 'arr[right] = temp'],
+      ['moving one step inward from each side', 'left++ and right--']
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports=ArrayNotes;
+
+'use strict';
+const ArrayLabs=(()=>{
+  const notes=typeof module!=='undefined'?require('./array-notes.js'):ArrayNotes;
+  const format=arr=>'['+arr.join(', ')+']';
+  function parse(lab,text){
+    const parts=text.trim().split(/\s*,\s*|\s+/);
+    if(parts.length>6||!parts.every(s=>/^-?\d+$/.test(s)))
+      throw Error('Enter 1 to 6 whole numbers with a comma or space between them.');
+    const arr=parts.map(Number),min=lab.id==='sorted'?-99:1;
+    if(arr.some(n=>n<min||n>99))throw Error(`For this picture, each number must be between ${min} and 99.`);
+    return {arr};
+  }
+  const specs=[
+    ['sum','Sum of Array Elements','sum-of-array-elements','Purses',
+      'Kit has a row of coin purses. The number on each purse is its coin count. Add all the counts and return the total.',
+      'Carry one running total. A separate list of partial sums would take extra memory. Because we only need the final total, one variable is enough.',
+      'Add coins','How many coins altogether?',
+      [[[4,2,7,3],16,'Add 4 + 2 + 7 + 3.','Example'],[[8],8,'A single purse contributes its whole value.','One purse'],[[3,3,3],9,'Every purse counts, even if amounts repeat.','All equal']]],
+    ['oddArray','Count of odd numbers in Array','count-of-odd-numbers-in-array','SportsBalls',
+      'Kit scores a point for each ball with an odd number. How many points will Kit earn? Count a number as odd when dividing it by two leaves a remainder.',
+      'Making a list of odd numbers would work but take extra space. Increase a counter whenever the remainder test succeeds, then move past the ball whether it scored or not.',
+      'Odd score','Which balls earn a point?',
+      [[[2,7,5,8,3],3,'Seven, five and three all score.','Example'],[[4],0,'The only number is even.','One ball'],[[1,3,3],3,'Both 3s score separately.','All odd'],[[6,8],0,'No number leaves a remainder.','All even']]],
+    ['sorted','Check if the Array is Sorted I','check-if-the-array-is-sorted-i','StoneTrail',
+      'Check whether the stone heights stay level or rise from left to right. Return false at the first drop. Equal neighbours are allowed.',
+      'Checking every pair compares too much. If each neighbour is at least as high as the previous one, the entire row is in order. Stop as soon as one pair breaks the rule.',
+      'Compare neighbours','Is there a drop ahead?',
+      [[[-3,1,1,5,4],false,'The last pair drops from 5 to 4.','Example'],[[2],true,'One stone has no pair that could drop.','One stone'],[[-5,-5,0,8],true,'Equal neighbours and negative heights are allowed.','Ties'],[[5,1,6],false,'Stop immediately at 5 followed by 1.','Early drop']]],
+    ['flip','Reverse an array','reverse-an-array','Gallery',
+      'Reverse the portraits on this wall in place. In place means using the original array. Return the same array after changing the order.',
+      'Copying the row backwards to a new array would take n extra slots. Instead, swap the two ends and move inward. Each swap settles two portraits with just one temporary slot.',
+      'Swap ends','Can we reverse the portraits?',
+      [[[2,8,5,4,9],[9,4,5,8,2],'Swap 2 with 9, then 8 with 4. The middle 5 stays put.','Example'],[[7],[7],'One frame needs no swap.','One portrait'],[[3,1,6,2],[2,6,1,3],'Two pairs swap and the pointers cross.','Even length'],[[2,2,1],[1,2,2],'Both copies of 2 are kept.','Ties']]]
+  ];
+  function create([id,title,slug,java,task,idea,name,opening,examples]){
+    const sum=id==='sum',odd=id==='oddArray',sorted=id==='sorted',flip=id==='flip',key=sum?'sum':'count';
+    const lines=[],add=(code,why)=>lines.push({code,why});
+    add('class '+java+' {','The class is a named container for our Java instructions.');
+    add('  static '+(flip?'int[]':sorted?'boolean':'int')+' solve(int[] arr) {','Call solve with an array of whole numbers. Its positions start at 0. The last one is arr.length − 1.');
+    if(flip){
+      add('    int left = 0;','Point left at the first portrait. A pointer here is a number that identifies a position.');
+      add('    int right = arr.length - 1;','Point right at the last portrait.');
+      add('    while (left < right) {','Swap only when the two positions are different and have not crossed.');
+      add('      int temp = arr[left];','Save the old left value in a temporary variable. Writing over the left slot now cannot lose it.');
+      add('      arr[left] = arr[right];','Copy the old right value to the left. Both ends briefly hold the same number.');
+      add('      arr[right] = temp;','Put the saved value into the right slot. The swap is now complete.');
+      add('      left++;','Move the left position one step right.');
+      add('      right--;','Subtract one to move the right position left.');
+      add('    }','The temporary variable leaves scope, which means the next loop cannot read its old value.');
+      add('    return arr;','The original array has changed in place. Send that same array back.');
+    }else{
+      if(!sorted)add('    int '+key+' = 0;',sum?'Zero is the total before any purse is seen.':'No ball has scored yet. Start at zero.');
+      add('    int i = '+(sorted?'1;':'0;'),sorted?'Start at 1 because the first comparison needs a stone just before i.':'Start at 0, the first valid array position.');
+      add('    while (i < arr.length) {','Check that position i exists before looking inside the array.');
+      if(sorted||odd){
+        add(sorted?'      if (arr[i-1] > arr[i]) {':'      if (arr[i] % 2 != 0) {',
+          sorted?'Check whether the previous value is bigger. A tie is allowed, so do not use >=.':'The % operator finds the remainder. The symbol != asks whether it differs from zero.');
+        add(sorted?'        return false;':'        count++;',sorted?'One drop proves the row is out of order. Stop now.':'Increase the score by exactly one.');
+        add('      }',sorted?'Continue if this pair is in order.':'Both even and odd balls move on to the next position.');
+      }else add('      sum += arr[i];','Add the current count to the running total. The largest permitted total is 1,000,000,000, which fits in a Java int.');
+      add('      i++;','Increase i by one so the next test uses a new position.');
+      add('    }','Repeat the loop test before reading another position.');
+      add('    return '+(sorted?'true':key)+';',sorted?'Every pair passed. A single element also reaches this line.':'All positions have been visited. Give the final result back.');
+    }
+    add('  }','End the method.');add('}','End the class.');
+    function trace({arr:input}){
+      const arr=input.slice(),n=arr.length;
+      const v=flip?{arr,left:null,right:null,temp:null}:sorted?{arr,i:null}:{arr,[key]:null,i:null};
+      const frames=[];
+      function step(line,phase,actor,speech,note,result){
+        frames.push({line,phase,actor,speech,note,result,vars:{...v,arr:arr.slice()}});
+      }
+      step(2,'start','kit',opening,`Read ${n} value${n===1?'':'s'} from the array.`);
+      if(flip){
+        v.left=0;
+        step(3,'start','prof','Start on the left.', 'Set left to index 0.');
+        v.right=n-1;
+        step(4,'start','pip','Find the last index.',`Set right to ${n} − 1 = ${v.right}.`);
+        for(;;){
+          v.temp=null;
+          const {left:l,right:r}=v;
+          step(5,'check','kit','Another pair to swap?',`${l} < ${r} is ${l<r}, so ${l<r?'swap this pair':'stop swapping'}.`);
+          if(l>=r)break;
+          v.temp=arr[l];
+          step(6,'lift','pip','Save this portrait first!',`Copy ${v.temp} from position ${l} into temp.`);
+          arr[l]=arr[r];
+          step(7,'move','kit','Copy the right one over.',`Position ${l} now holds ${arr[l]}, with ${v.temp} safe in temp.`);
+          arr[r]=v.temp;
+          step(8,'place','kit','Finish the swap.',`Write ${v.temp} into position ${r}.`);
+          v.left++;
+          step(9,'left','prof','Move in from the left.',`Increase left to ${v.left}.`);
+          v.right--;
+          step(10,'right','prof','Move in from the right.',`Decrease right to ${v.right}.`);
+        }
+        step(12,'end','kit','The wall is ready!',`Return ${format(arr)}, the same array in reverse order.`,arr.slice());
+      }else{
+        if(!sorted){
+          v[key]=0;
+          step(3,'start','prof','Begin with zero.',`Set ${key} to 0.`);
+        }
+        v.i=sorted?1:0;
+        step(sorted?3:4,'start','pip',sorted?'Start with the second spot.':'Positions start at zero.',`Set i to ${v.i}.`);
+        for(;;){
+          const i=v.i;
+          step(sorted?4:5,'check','kit','Can I read this position?',`${i} < ${n} is ${i<n}, so ${i<n?'position '+i+' exists':'the scan is complete'}.`);
+          if(i>=n)break;
+          const x=arr[i];
+          if(sorted){
+            const drop=arr[i-1]>x;
+            step(5,'test','prof',drop?'A drop!':'This pair is fine.',`${arr[i-1]} > ${x} is ${drop}.`);
+            if(drop){
+              step(6,'end','pip','One drop is enough.',`Return false because ${x} follows the larger value ${arr[i-1]}.`,false);
+              return frames;
+            }
+          }else if(odd){
+            step(6,'test','kit',x%2?'Odd!':'Even this time.',`${x} % 2 gives ${x%2}, so ${x%2?'score this ball':'leave the score alone'}.`);
+            if(x%2){
+              v.count++;
+              step(7,'take','prof','One more point!',`Increase count to ${v.count}.`);
+            }
+          }else{
+            const before=v.sum;
+            v.sum+=x;
+            step(6,'take','kit','Into the cart!',`${before} + ${x} makes ${v.sum} coins.`);
+          }
+          v.i++;
+          step(sorted?8:odd?9:7,'advance','pip','Try the next position.',`Increase i to ${v.i}.`);
+        }
+        const result=sorted?true:v[key];
+        step(sorted?10:odd?11:9,'end','prof','That’s the whole row.',sorted?'Return true because no pair drops.':`Return ${result}, the final ${key}.`,result);
+      }
+      return frames;
+    }
+    const method={id:'scan',name,idea,lines,trace,
+      time:flip?'O(n) time. Each swap fixes two positions, so at most n / 2 swaps are needed.':sorted?'O(n) worst case for n − 1 checks. A first-pair drop stops in O(1) time.':'O(n) time. Each of the n positions is read once and needs only a fixed amount of work.',
+      space:'O(1) extra space. The input array is already available and the number of additional variables stays fixed.'};
+    return {id,title,task,notes:notes[id],tags:'array '+name+' '+opening,level:'Easy',collection:'arrays',module:0,group:'Basic Arrays',
+      url:'https://takeuforward.org/practice/dsa/'+slug,href:'#learn/'+id,diagram:'Array',methods:[method],
+      examples:examples.map(([arr,out,why,label])=>({input:'arr = '+format(arr),output: Array.isArray(out)?format(out):String(out),why,label,values:{arr}}))};
+  }
+  return {labs:specs.map(create),parse};
+})();
+if(typeof module!=='undefined')module.exports=ArrayLabs;
+
+// All four scenes retain one movable object per original array position.
+// A new picture can be restored directly from a single trace snapshot.
+const ArrayArt = (() => {
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const at=(x,y,svg,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${svg}</g>`;
+  const part=(name,svg)=>`<g data-fx="${name}">${svg}</g>`;
+  const colors=['#ef7851','#29b4a2','#fbc04b','#9683db','#ec6d94','#5fa7e1'];
+  const text=(name,y=7,size=20,color='#44283a')=>`<text data-fx="${name}" text-anchor="middle" y="${y}" font-weight="900" font-size="${size}" fill="${color}"/>`;
+  const sign=(name,x,y,w=136)=>at(x,y,`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="13" fill="#263d57" stroke="#fff8d8" stroke-width="3"/>
+    ${text(name,7,19,'#fff6cb')}`);
+  const point=part('point','<path d="M-13-10H13L0 5Z" fill="#fff5ad" stroke="#89442c" stroke-width="3" stroke-linejoin="round"/>');
+  const spark='<path class="spark" d="M0-11Q2-1 10 0Q2 1 0 11Q-2 1-10 0Q-2-1 0-11Z" fill="#fffec2" stroke="#ffc43d" stroke-width="1.7"/>';
+  const glint=part('glint',at(-27,-17,spark)+at(26,14,spark,.72));
+  const shadow=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="9" fill="#381d38" opacity=".19"/>`;
+  const sky=`<rect width="720" height="280" fill="url(#array-sky)"/>
+    ${repeat(4,i=>at(i*204+28,44+i%2*21,'<path d="M-65 0Q-62-17-33-14Q-30-38-4-30Q18-51 34-21Q50-24 49-9L69 0Z" fill="#fffdf4" opacity=".82"/>'))}
+    <path d="M0 122Q134 53 280 132Q393 46 523 125Q670 59 720 112V280H0Z" fill="#71b292"/>
+    <path d="M0 161Q95 102 306 160Q567 104 720 133V280H0Z" fill="#b1d477"/>`;
+  const prof=()=>part('prof',`<g class="prof">${Art.puppets.prof}</g>`);
+  const pip=()=>part('pip',`<g class="pip">${Art.puppets.pip}</g>`);
+  function kit(hat='',tool=''){
+    return part('kit',`<g class="kit">
+      <g stroke="#72361f" stroke-width="4">
+        <path d="M-32 84Q-73 100-84 39Q-145 97-35 112Z" fill="url(#fur)"/>
+        <path d="M-84 39Q-96 49-102 66L-92 61L-92 74L-82 66Z" fill="url(#cream)" stroke="none"/>
+        ${repeat(2,i=>at(i?31:-31,100,'<rect x="-18" y="-18" width="36" height="36" rx="6" fill="#374865"/><rect x="-22" y="11" width="44" height="17" rx="7" fill="#ffeec6"/>'))}
+      </g>${Art.puppets.kit}
+      <g stroke="#793b23" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${hat}
+        <path d="M-67 78Q-49 58-34 73Q-21 93-53 98Q-67 96-67 78" fill="url(#cream)"/>
+        ${at(47,75,part('hand',`<path d="M-4-11H39V11H-4" fill="#1e9d83"/>
+          ${at(46,0,tool)}<path d="M34-10Q40-20 48-11Q65-13 62 3Q61 17 34 12Z" fill="url(#cream)"/>`))}
+      </g>
+    </g>`);
+  }
+
+  function road(){
+    const tree=`<path d="M-9 0L-5-109H11L16 0Z" fill="#946141"/>
+      <path d="M-48-65Q-76-98-35-127Q-28-189 12-161Q52-158 42-118Q81-74 27-57Q-11-40-48-65" fill="#419869"/>
+      <path d="M-31-110Q-40-161 0-146Q44-166 40-115Q15-136-31-110" fill="#88c34d"/>`;
+    const wheel=`<circle r="21" fill="#f0c46b" stroke="#773e30" stroke-width="6"/>
+      ${repeat(4,i=>`<path d="M-18 0H18" transform="rotate(${i*45})" stroke="#a65732" stroke-width="4"/>`)}
+      <circle r="6" fill="#8d4834"/>`;
+    const purse=i=>`<path d="M-9-15L-16-30L-1-27L11-32L8-14Q30-3 25 18Q11 31-15 25Q-37 18-9-15Z" stroke="#764035" stroke-width="2.7" fill="${colors[i]}"/>
+      <path d="M-12-16H11" stroke="#713733" stroke-width="6" stroke-linecap="round"/>
+      <circle cy="5" r="17" fill="#ffe391" stroke="#c7742e" stroke-width="2"/>
+      ${text('num'+i,12,20)}`;
+    return `${sky}${at(21,182,tree,1.17)}${at(695,154,tree,.9)}
+      <path d="M0 186Q143 158 307 194Q597 155 720 186V280H0Z" fill="#78b657"/>
+      <path d="M0 222Q138 179 720 209V267L0 280Z" fill="#efcb85"/>
+      <path d="M168 103V74H561V103" stroke="#8a4b36" stroke-width="7" fill="none"/>
+      ${shadow(648,207,48)}${prof()}
+      ${part('cart',`${shadow(360,262,185)}
+        ${at(233,241,part('backWheel',wheel))}${at(476,241,part('frontWheel',wheel))}
+        <path d="M83 193L173 210" stroke="#824530" stroke-width="10" stroke-linecap="round"/>
+        <path d="M164 172H547L536 228H174Z" fill="#b36a35" stroke="#7b3e30" stroke-width="4"/>
+        <path d="M169 178H541M171 218H537" stroke="#edb05a" stroke-width="6"/>
+        ${repeat(6,i=>at(200+i*62,196,'<rect x="-25" y="-23" width="50" height="47" rx="8" fill="#93512f"/>'))}`)}
+      ${kit('<path d="M-61-37Q-46-101 32-68L56-38Z" fill="#278575"/><path d="M-79-36Q0-53 79-36Q72-19 0-33L-71-24Z" fill="#78d5ab"/>')}
+      ${repeat(6,i=>part('hook'+i,'<path d="M0 0V21Q6 29 10 19" fill="none" stroke="#81482f" stroke-width="3"/>')+part('item'+i,purse(i)))}
+      ${point}${glint}${pip()}${sign('result',644,242)}`;
+  }
+  function collect({move,act,write},s) {
+    const {arr,i,done,take,x}=s, shift=done?22:0;
+    act(92+shift,151,.64,take?-35:9);
+    move('prof',643,157,.65,take?-9:4);
+    move('pip',Math.max(345,x(i)),41,.51,take?10:-4);
+    move('cart',shift,0);
+    for(const key of ['backWheel','frontWheel']) move(key,0,0,1,done?60:0);
+    move('point',x(i),87,.85,0,s.active&&!take);
+    move('glint',200+62*i,197,.83,0,take);
+    for(let j=0;j<6;j++) {
+      const inCart=j<i||take&&i===j||done;
+      move('hook'+j,x(j),74,1,0,j<arr.length);
+      move('item'+j,inCart?200+j*62+shift:x(j),inCart?196:125,inCart?.85:1,inCart?j%2?6:-6:0,j<arr.length);
+      write('num'+j,arr[j]??'');
+    }
+    write('result',s.v.sum==null?'–':'Total '+s.v.sum);
+  }
+
+  function stadium(){
+    const goal=(label,color)=>`<rect x="-89" y="-37" width="178" height="93" rx="9" fill="${color}" stroke="#fff9cf" stroke-width="5"/>
+      ${repeat(11,i=>`<path d="M${i*16-80}-36V55" stroke="white" opacity=".22" stroke-width="2"/>`)}
+      ${repeat(5,i=>`<path d="M-87 ${i*17-25}H87" stroke="white" opacity=".22" stroke-width="2"/>`)}
+      <rect x="-56" y="-59" width="112" height="28" rx="12" fill="${color}" stroke="#fff7d5" stroke-width="2"/>
+      <text text-anchor="middle" y="-39" font-size="17" font-weight="900" fill="white">${label}</text>`;
+    const ball=i=>`<circle r="24" fill="${colors[i]}" stroke="#392b40" stroke-width="3"/>
+      <path d="M0-22V22M-22 0H22M-15-17Q3 0-15 17M15-17Q-3 0 15 17" stroke="#684248" stroke-width="2" fill="none"/>
+      <circle r="16.5" fill="#fffce6"/>${text('num'+i,7)}`;
+    return `${sky}<rect y="63" width="720" height="84" fill="#6380ad"/>
+      ${repeat(75,i=>at(i%25*30,79+Math.floor(i/25)*21,`<circle r="8" fill="${colors[(i*5)%6]}"/>`))}
+      <path d="M0 131H720V280H0Z" fill="#50aa6d"/>
+      <path d="M0 132H720M0 256H720M366 130V280" stroke="#e5f6c5" stroke-width="5"/>
+      ${at(257,213,goal('Odd','#176952'))}${at(473,213,goal('Even','#365795'))}
+      ${shadow(83,242,58)}${shadow(641,212,49)}
+      ${kit('<path d="M-64-44Q0-64 64-43V-25Q0-39-64-26Z" fill="#e94a62"/>',
+        '<path d="M0 14V-82" stroke-width="6"/><path d="M0-80H53V-47H0Z" fill="#ffdb51"/>')}
+      ${prof()}${repeat(6,i=>part('item'+i,ball(i)))}
+      ${glint}${point}${pip()}${sign('result',642,242)}`;
+  }
+  function score({move,act,write},s){
+    const {arr,i,take,x,done}=s;
+    act(83,164,.6,take?-27:s.test?-9:44);
+    move('prof',644,158,.67,s.test?-7:4);
+    move('pip',Math.min(533,Math.max(352,x(i))),38,.53,take?13:-8);
+    move('point',x(i),71,.83,0,s.active&&!take);
+    const sizes=[0,0];
+    for(let j=0;j<6;j++) {
+      const odd=arr[j]%2===1, slot=sizes[+odd]++;
+      const sorted=j<i||done||take&&i===j, focus=s.test&&i===j;
+      const px=(odd?257:473)+(slot%3-1)*53,py=202+Math.floor(slot/3)*43;
+      move('item'+j,sorted?px:x(j),sorted?py:focus?120:103,sorted?.83:1,sorted?0:focus?10:0,j<arr.length);
+      write('num'+j,arr[j]??'');
+      if(j===i) move('glint',px,py,.8,0,take);
+    }
+    if(i==null||i>=6) move('glint',0,0,1,0,false);
+    write('result',s.v.count==null?'–':'Score '+s.v.count);
+  }
+
+  function crossing(){
+    const stone=i=>`<path d="M-29-6Q-29-19-19-19H20Q29-18 29-7L33 73H-32Z" fill="#748892" stroke="#424263" stroke-width="3"/>
+      <path d="M-28 11L-16 21L-19 55L-30 58ZM28 23L17 18L9 35L28 57" fill="#566677"/>
+      <rect x="-29" y="-18" width="58" height="36" rx="10" fill="currentColor" stroke="#495069" stroke-width="2.5"/>
+      <path d="M-20-15H19" stroke="#fffbe8" stroke-width="3" opacity=".7"/>${text('num'+i,7,20)}`;
+    return `${sky}
+      <path d="M0 152H720V280H0Z" fill="#47baca"/>
+      ${repeat(23,i=>at(37+i*163%685,157+i*69%112,'<path d="M-16 1Q-8-6 0 0Q8-5 16 1" stroke="#b9f7e5" stroke-width="3.5" fill="none"/>'))}
+      <path d="M0 136Q152 123 139 219L0 248ZM720 129Q602 130 589 197L720 230Z" fill="#a1c164"/>
+      <path d="M0 203L126 171L146 229L0 257ZM720 191L608 177L582 224L720 247Z" fill="#917255"/>
+      ${repeat(6,i=>part('item'+i,stone(i)))}
+      <path d="M0 257Q223 234 370 253Q537 237 720 258V280H0Z" fill="#399bb3"/>
+      ${repeat(14,i=>at(30+i*51,253+i%3*8,'<path d="M-10 1Q0-5 10 1" fill="none" stroke="#81eff6" stroke-width="4"/>'))}
+      ${prof()}${pip()}${kit('<path d="M-55-34Q-54-73-1-77Q53-73 57-35Z" fill="#ffda65"/><path d="M-74-33Q0-60 74-33L64-22Q0-40-64-22Z" fill="#efa43b"/>',
+        '<path d="M0-42L9 67" stroke="#855134" stroke-width="8"/>')}
+      ${point}${glint}${sign('compare',430,64,185)}${sign('result',644,244)}`;
+  }
+  function inspect({move,act,write,colour},s){
+    const {arr,i,done,x,answer}=s, last=arr.length-1;
+    // Rank, rather than raw magnitude, keeps a one-unit dip visible after a
+    // huge jump. Equal values always share the exact same height.
+    const values=[...new Set(arr)].sort((a,b)=>a-b);
+    const rock=j=>220-values.indexOf(arr[j])*52/Math.max(1,values.length-1);
+    const comparing=i>0&&i<=last&&(s.test||done&&answer===false);
+    const drop=comparing&&arr[i]<arr[i-1];
+    const pos=Math.max(0,Math.min(last,comparing?i:i-1));
+    act(x(pos),rock(pos)-58,.305,drop?-58:24,drop?13:s.test?-6:0);
+    move('prof',77,157,.66,drop?9:0);
+    move('pip',636,132,.68,drop?-10:9);
+    move('point',x(i),rock(i)-36,.98,0,!done&&!comparing&&i>0&&i<=last);
+    move('glint',x(pos),rock(pos),1,0,done&&!drop);
+    for(let j=0;j<6;j++){
+      move('item'+j,x(j),rock(j),1,0,j<arr.length);
+      const active=j===pos||comparing&&j===i-1;
+      colour('item'+j,drop&&j===i?'#ff9880':active?'#ffe676':j<pos?'#adf2c7':'#e9e1c7');
+      write('num'+j,arr[j]??'');
+    }
+    write('compare',comparing?arr[i-1]+(drop?' > ':' ≤ ')+arr[i]:done?'No drops':arr.length===1?'One stone':'Look ahead');
+    write('result',done?(answer?'In order':'Drop found'):s.test?(drop?'A drop':arr[i]===arr[i-1]?'Equal':'A rise'):'Step '+(pos+1));
+  }
+
+  function studio(){
+    const portrait=i=>`<rect x="-29" y="-38" width="58" height="76" rx="6" fill="#ffbf59" stroke="#713d37" stroke-width="3"/>
+      <rect x="-24" y="-33" width="48" height="65" rx="4" fill="${colors[i]}" stroke="#fff4b4" stroke-width="2"/>
+      ${repeat(2,j=>at(j?12:-12,-21,`<ellipse rx="5.5" ry="${i%2?9:6}" fill="${i%3===0?'#c18250':'#fff2ca'}" stroke="#693c37" stroke-width="2"/>`))}
+      <ellipse cy="-10" rx="17" ry="13" fill="${i%3===0?'#e1ab72':'#fff4d1'}" stroke="#754839" stroke-width="2"/>
+      <circle class="blink" cx="-6" cy="-11" r="2.5" fill="#492736"/>
+      <circle class="blink" cx="6" cy="-11" r="2.5" fill="#492736"/>
+      <path d="M-3-6Q0-3 3-6" fill="none" stroke="#513040" stroke-width="2"/>
+      <rect x="-18" y="6" width="36" height="22" rx="6" fill="#fff4ce"/>${text('num'+i,24,20)}`;
+    return `<rect width="720" height="280" fill="url(#array-sky)"/>
+      ${repeat(20,i=>at(i*38,0,'<path d="M0 0V178" stroke="#b0ded1" opacity=".21" stroke-width="17"/>'))}
+      <path d="M0 181H720V280H0Z" fill="#9c5541"/>
+      <path d="M0 182H720M0 268H720" stroke="#e19a58" stroke-width="8"/>
+      <rect x="153" y="86" width="426" height="94" rx="14" fill="#4a3852" stroke="#ffc276" stroke-width="5"/>
+      ${repeat(6,i=>part('slot'+i,'<rect x="-28" y="-37" width="56" height="74" rx="5" fill="#866973" stroke="#e3a468" stroke-dasharray="4 5" stroke-width="2"/>'))}
+      ${sign('temp',264,227,99)}
+      <rect x="334" y="188" width="65" height="79" rx="7" fill="#644253" stroke="#ffd579" stroke-width="3" stroke-dasharray="5 3"/>
+      ${part('copy',`<rect x="-25" y="-32" width="50" height="64" rx="8" stroke="#ffce6d" stroke-width="2" stroke-dasharray="5 3" fill="#45374f"/>
+        ${text('copyValue',7,23,'#fff9df')}`)}
+      ${repeat(6,i=>part('item'+i,portrait(i)))}
+      ${repeat(2,i=>part(i?'right':'left',`<path d="M0 0V28" stroke="${i?'#8fd9ff':'#fff5a4'}" stroke-width="5" stroke-linecap="round"/>
+        <circle r="13" fill="${i?'#8fd9ff':'#fff5a4'}" stroke="#3a3753" stroke-width="2"/>
+        <text y="6" font-size="17" font-weight="900" text-anchor="middle" fill="#322742">${i?'R':'L'}</text>`))}
+      ${shadow(84,244,68)}${shadow(645,211,52)}${prof()}${pip()}
+      ${kit('<path d="M-57-35Q-86-69-31-74Q22-99 64-53L46-33Z" fill="#bd4e61"/><path d="M-6-79L-14-91" stroke-width="9"/>',
+        '<path d="M0 12V-82" stroke="#ffca65" stroke-width="8"/><path d="M-8-72Q-17-88 2-115Q21-86 8-72Z" fill="#43b7af"/>')}
+      ${glint}${sign('result',644,243)}`;
+  }
+  function swap({move,act,write},s){
+    const {arr,done,phase,pipX,x,v:{left,right,temp}}=s, length=arr.length;
+    const lift=phase==='lift', moveRight=phase==='move', placed=phase==='place';
+    const held=lift||moveRight, l=left??0, r=right??(length-1);
+    const finished=done?Math.floor(length/2):l+Number(placed);
+    const source=lift?l:r;
+    act(87,162,.63,lift?-31:moveRight?-9:placed?27:45);
+    move('prof',645,160,.61,held?9:-4);
+    move('pip',pipX,44,.54,held?-10:6);
+    move('left',x(l)-10,95,.82,0,!done&&left!=null);
+    move('right',x(r)+10,95,.82,0,!done&&right!=null);
+    move('copy',x(source),133,1,0,held);
+    write('copyValue',held?arr[source]:'');
+    move('glint',placed?x(r):366,placed?133:227,1,0,lift||placed);
+    for(let j=0;j<6;j++){
+      // A frame follows its original identity even when equal labels swap.
+      // The dashed number left on the wall is the value still in memory.
+      const opposite=length-1-j, already=Math.min(j,opposite)<finished;
+      const carrying=held&&j===l;
+      const slot=moveRight&&j===r?l:already?opposite:j;
+      move('slot'+j,x(j),133,1,0,j<length);
+      move('item'+j,carrying?366:x(slot),carrying?227:133,carrying?.9:1,carrying?-4:0,j<length);
+      write('num'+j,carrying?temp:arr[slot]??'');
+    }
+    write('temp',temp==null?'Temp':'Temp '+temp);
+    write('result',done?'Reversed':lift?'Save left':moveRight?'Copy right':placed?'Put back':'Swap ends');
+  }
+
+  const scenes={sum:road,oddArray:stadium,sorted:crossing,flip:studio};
+  const render={sum:collect,oddArray:score,sorted:inspect,flip:swap};
+  function scene(id) {
+    const [top,bottom]=id==='flip'?['#31646c','#639b92']:['#8ee1ef','#fff6d6'];
+    return `<svg class="arrayScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="array-sky" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+      <style>
+        .arrayScene [data-fx]{transform-box:view-box;transform-origin:0 0}
+        .arrayScene[data-face="glad"] .kit .joy,.arrayScene[data-face="think"] .kit .hmm{opacity:1}
+        .arrayScene[data-face="glad"] .kit .blink,.arrayScene[data-face="think"] .kit .smile{visibility:hidden}
+        .arrayScene[data-face="glad"] .kit .head{transform:rotate(5deg) translateY(-4px)}
+        .arrayScene[data-face="think"] .kit .head{transform:rotate(-6deg)}
+        @media (prefers-reduced-motion:no-preference) {
+          .arrayScene[data-motion="on"] [data-fx]{transition:transform .46s cubic-bezier(.22,.64,.22,1),opacity .26s ease,color .32s ease}
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .arrayScene *{animation:none!important;transition:none!important}
+        }
+      </style>
+      ${scenes[id]()}
+    </svg>`;
+  }
+  function update(root,id,frame,prior) {
+    const svg=root.querySelector('.arrayScene');
+    const get=key=>root.querySelector(`[data-fx="${key}"]`);
+    const write=(key,value)=>{get(key).textContent=value;};
+    const colour=(key,value)=>{get(key).style.color=value;};
+    function move(key,x,y,scale=1,angle=0,visible=true) {
+      const node=get(key);
+      node.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
+      node.style.opacity=visible?'1':'0';
+    }
+    function act(x,y,scale,hand,turn=0) {
+      move('kit',x,y,scale,turn);
+      move('hand',0,0,1,hand);
+    }
+    const {phase,vars:v,result:answer}=frame, arr=v.arr, i=v.i??0;
+    const done=phase==='end', take=phase==='take', test=phase==='test';
+    const active=v.i!=null&&i<arr.length&&!done;
+    const x=j=>366+66*(j-(arr.length-1)/2);
+    const pipX=Math.max(340,x(v.right??arr.length-1));
+    const mood=done&&answer!==false?'glad':test||phase==='check'||answer===false?'think':'';
+    svg.setAttribute('data-face',mood);
+    svg.setAttribute('data-motion',prior?'on':'off');
+    render[id]({move,act,write,colour},{phase,v,answer,arr,i,done,take,test,active,x,pipX});
+  }
+  return {scene,update};
+})();
+
+'use strict';
+
+const ArrayDiagrams = (() => {
+  const safe = value => escapeHTML(String(value));
+  const scenes={sum:'coin purses on the cart route',oddArray:'numbered sports balls',sorted:'stepping stones',flip:'portraits in the gallery'};
+  const step = (caption,story,read=[],write=[]) => ({caption,story,read,write});
+
+  // Distinguish copying a value from changing a box. At "move" both
+  // portraits show the same number, with the other number safe in temp.
+  function swap({vars:{arr,left,right,temp},phase,line}){
+    switch(phase){
+      case 'start':
+        return line===3 ? step('left = 0','marking the first portrait on the wall') :
+          step(`right = ${right}`,'marking the last portrait on the wall');
+      case 'check':
+        return step(`left < right · ${left} < ${right} → ${left<right}`,'checking whether two portraits still need to trade places');
+      case 'lift':
+        return step(`Read [${left}] → temp = ${temp}`,`saving portrait ${temp} before replacing it`,[left]);
+      case 'move':
+        return step(`Read [${right}] → write [${left}] · temp = ${temp}`,
+          `copying portrait ${arr[left]} from the right to the left while ${temp} stays safe`,[right],[left]);
+      case 'place':
+        return step(`Write ${arr[right]} from temp → [${right}]`,`putting the saved portrait ${arr[right]} on the right`,[],[right]);
+      case 'left':
+        return step(`left → ${left}`,'moving the left marker one frame to the right');
+      case 'right':
+        return step(`right → ${right}`,'moving the right marker one frame to the left');
+      case 'end':
+        return step(arr.length===1?'One portrait · no swap needed':'Reversed in the same boxes',
+          arr.length===1?'leaving the only portrait in place':'finishing the wall with the portraits in reverse order');
+    }
+  }
+
+  function describe(id,frame){
+    const {phase,line,vars:{arr,i,sum,count},result}=frame;
+    const n=arr.length, sorted=id==='sorted', odd=id==='oddArray';
+    if(phase==='start' && line===2)
+      return step(n===1?'1 box · index 0':`${n} boxes · indices 0 to ${n-1}`,`looking at the ${scenes[id]}`);
+    if(id==='flip')return swap(frame);
+    const item=odd?'ball':sorted?'stone':'purse';
+    switch(phase){
+      case 'start':
+        if(sorted)return step(n===1?'i = 1 · no pair to check':'i = 1 · start with boxes 0 and 1',
+          n===1?'finding no second stone to compare':'starting at the second stone so the first is its neighbour');
+        if(line===3)return odd?step('count = 0','starting the scoreboard at zero'):step('sum = 0','starting with an empty cart');
+        return step('i = 0',`marking the first ${item}`);
+      case 'check':
+        return step(`i < length · ${i} < ${n} → ${i<n}`,`checking whether another ${item} is in reach`);
+      case 'test':
+        if(sorted){
+          const a=arr[i-1],b=arr[i];
+          const change=a>b?'a drop':a===b?'equal heights':'a rise';
+          return step(`Read ${a} → ${b} · ${change}`,`checking the step from ${a} to ${b} and seeing ${change}`,[i-1,i]);
+        }
+        return step(`Read [${i}] · ${arr[i]} % 2 = ${arr[i]%2} · ${arr[i]%2?'odd':'even'}`,
+          `checking whether ball ${arr[i]} earns a point`,[i]);
+      case 'take':
+        if(odd)return step(`Score · ${count-1} + 1 = ${count}`,`scoring one point for odd ball ${arr[i]}`);
+        return step(`Read [${i}] · ${sum-arr[i]} + ${arr[i]} = ${sum}`,
+          `adding the ${arr[i]} ${arr[i]===1?'coin':'coins'} from purse ${i} to the cart`,[i]);
+      case 'advance':
+        return step(i===n?`i = ${i} · past the last box`:`i → ${i}`,
+          i===n?`moving past the final ${item}`:`moving to the next ${item}`);
+      case 'end':
+        if(sorted)return result ?
+          step('No drop · true',n===1?'finishing a one-stone path with no drop':'reaching the end without a downward step') :
+          step(`Drop from ${arr[i-1]} to ${arr[i]} · false`,`stopping at the first drop, from ${arr[i-1]} to ${arr[i]}`);
+        return odd ? step(`Final score · ${count}`,`reporting ${count} ${count===1?'point':'points'} for odd numbers`) :
+          step(`Cart total · ${sum}`,`reporting ${sum} ${sum===1?'coin':'coins'} in the cart`);
+    }
+  }
+
+  function draw(lab,method,frame){
+    const {id}=lab;
+    const {vars:{arr,i,left,right},phase,result}=frame;
+    const {caption,read,write}=describe(id,frame);
+    const flip=id==='flip', pair=id==='sorted', failed=pair && phase==='end' && result===false;
+    const cells=arr.map((v,j)=>{
+      const labels=[];
+      if(flip && phase!=='end'){
+        if(j===left)labels.push('left');
+        if(j===right)labels.push('right');
+      }else if(!flip && i!=null && i<arr.length){
+        if(pair && j===i-1)labels.push('i−1');
+        if(j===i)labels.push('i');
+      }
+      const styles=['adg-cell'];
+      if(labels.length)styles.push('adg-point');
+      if(labels[0]==='right')styles.push('adg-right');
+      if(read.includes(j))styles.push('adg-read');
+      if(write.includes(j))styles.push('adg-write');
+      if(failed && labels.length)styles.push('adg-fail');
+      const marker=labels.length===2?'L+R':labels.join('');
+      return `<div class="${styles.join(' ')}"><span>${marker}</span><b>${safe(v)}</b><small>${j}</small></div>`;
+    }).join('');
+    const pointers=flip ? `left is ${left ?? 'unset'}, right is ${right ?? 'unset'}` : `i is ${i ?? 'unset'}`;
+    const summary=arr.map((v,j)=>`index ${j} holds ${v}`).join(', ');
+    return `<div class="adg adg-${id}" role="img" aria-label="${safe(summary+'. '+pointers+'. '+caption)}">
+      <div class="adg-row" style="--adg-length:${arr.length}">${cells}</div>
+      <div class="adg-caption">${safe(caption)}</div>
+    </div>`;
+  }
+
+  function bridge(lab,method,frame){
+    const {story}=describe(lab.id,frame);
     const java=method.lines[frame.line-1].code.trim();
     return `In the story this was ${safe(story)}, in the code it is <code>${safe(java)}</code>.`;
   }
@@ -8479,10 +9258,10 @@ const searchSource={
   title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
   tags:'linear search ordered scan page book array binary search'
 };
-const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
+const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,...ArrayLabs.labs,searchSource]);
 const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams},arrays:{art:ArrayArt,diagrams:ArrayDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
@@ -8593,7 +9372,7 @@ function highlight(s,bin,finished){
   if(lab)$('#whyLine').textContent='Line '+s.line+' · '+selectedMethod().lines[s.line-1].why;
   $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
   const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
-  $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var"><span class="${key}">${key}</span> <b>${v??'—'}</b></div>`).join('');
+  $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var${Array.isArray(v)?' fullArray':''}"><span class="${key}">${key}</span> <b>${Array.isArray(v)?'['+v.join(', ')+']':v??'—'}</b></div>`).join('');
   $('#counter').innerHTML=`Step <b>${pos+1}</b> of ${steps.length}`;
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
@@ -8665,7 +9444,8 @@ function setForm(data){
   $('#numbers').value=data.nums.join(', ');$('#target').value=data.target;$('#error').textContent='';
 }
 function labForm(data){
-  for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
+  if(lab.collection==='arrays')$('#lab-arr').value=data.arr.join(', ');
+  else for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
   $('#error').textContent='';
 }
 $('#edit').onclick=()=>{
@@ -8673,9 +9453,13 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
+    const input=lab.collection==='arrays'?
+      `<label for="lab-arr">Array values</label><input id="lab-arr" autocomplete="off" maxlength="64">
+       <p>Enter 1 to 6 whole numbers from ${lab.id==='sorted'?'−99':'1'} to 99. Separate them with a space or comma. These limits keep the picture readable.</p>`:
+      (lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
-    ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
+    ).join('');
+    $('#labFields').innerHTML=input+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
     labForm(values);
   }else setForm({nums,target});
@@ -8685,7 +9469,8 @@ $$('[data-preset]').forEach(b=>b.onclick=()=>setForm(presets[Number(b.dataset.pr
 $('#custom').onsubmit=e=>{
   e.preventDefault();
   try{
-    if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
+    if(lab?.collection==='arrays')values=ArrayLabs.parse(lab,$('#lab-arr').value);
+    else if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
     else ({nums,target}=Search.parse($('#numbers').value,$('#target').value));
   }catch(err){$('#error').textContent=err.message;return}
   $('#editor').close();rebuild();

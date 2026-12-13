@@ -5,9 +5,9 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const {labs}=require('../src/labs.js');
 const patterns=require('../src/patterns.js');
-const scripts=['art','fundamental-art','digit-art','digit-diagrams','path-art','pattern-art','diagrams','path-diagrams','pattern-diagrams'];
+const scripts=['art','fundamental-art','digit-art','digit-diagrams','array-art','array-diagrams','path-art','pattern-art','diagrams','path-diagrams','pattern-diagrams'];
 const visual=vm.runInNewContext(scripts.map(name=>fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+
-  '\n;({base:[FundamentalArt,Diagrams],path:[PathArt,PathDiagrams],pattern:[PatternArt,PatternDiagrams],digits:[DigitArt,DigitDiagrams]})',
+  '\n;({base:[FundamentalArt,Diagrams],path:[PathArt,PathDiagrams],pattern:[PatternArt,PatternDiagrams],digits:[DigitArt,DigitDiagrams],arrays:[ArrayArt,ArrayDiagrams]})',
   {escapeHTML:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')});
 
 // Keep only the attributes changed by the animation. The browser suite checks layout.
@@ -26,10 +26,10 @@ function model(markup){
     return createHash('sha256').update(state).digest('hex');
   }};
 }
-for(const lab of [...labs,...patterns])test(lab.id+' restores the same picture when rewound',()=>{
+for(const lab of [...labs,...patterns,...require('../src/array-labs.js').labs])test(lab.id+' restores the same picture when rewound',()=>{
   const [art,diagrams]=visual[lab.collection||'base'];
   const markup=art.scene(lab.id);
-  const inputs=lab.fields.reduce((rows,[key,,min,max])=>rows.flatMap(row=>
+  const inputs=lab.collection==='arrays'?[...lab.examples.map(e=>e.values),{arr:[99,1,22,45,56,99]}]:lab.fields.reduce((rows,[key,,min,max])=>rows.flatMap(row=>
     Array.from({length:max-min+1},(_,index)=>({...row,[key]:min+index}))),[{}]);
   const selected=lab.collection==='digits'?inputs.filter(d=>d.n<11||d.n%137===0||[99,100,101,1000,1111,1221,1200,4999,5000].includes(d.n)):inputs;
   for(const m of lab.methods)for(const data of selected){

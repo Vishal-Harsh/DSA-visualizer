@@ -40,10 +40,10 @@ const searchSource={
   title:$('.titleGroup h1').textContent,url:$('.titleGroup .source').href,task:$('.lessonTop p').textContent,
   tags:'linear search ordered scan page book array binary search'
 };
-const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
+const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,...ArrayLabs.labs,searchSource]);
 const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams},arrays:{art:ArrayArt,diagrams:ArrayDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
@@ -154,7 +154,7 @@ function highlight(s,bin,finished){
   if(lab)$('#whyLine').textContent='Line '+s.line+' · '+selectedMethod().lines[s.line-1].why;
   $('#caption').classList.toggle('success',lab?finished:s.kind==='found');
   const values=lab?s.vars:bin?{low:s.low,mid:s.mid,high:s.high,target}:{i:s.i,'nums.length':nums.length,target};
-  $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var"><span class="${key}">${key}</span> <b>${v??'—'}</b></div>`).join('');
+  $('#live').innerHTML=Object.entries(values).map(([key,v])=>`<div class="var${Array.isArray(v)?' fullArray':''}"><span class="${key}">${key}</span> <b>${Array.isArray(v)?'['+v.join(', ')+']':v??'—'}</b></div>`).join('');
   $('#counter').innerHTML=`Step <b>${pos+1}</b> of ${steps.length}`;
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
@@ -226,7 +226,8 @@ function setForm(data){
   $('#numbers').value=data.nums.join(', ');$('#target').value=data.target;$('#error').textContent='';
 }
 function labForm(data){
-  for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
+  if(lab.collection==='arrays')$('#lab-arr').value=data.arr.join(', ');
+  else for(const [key] of lab.fields)$('#lab-'+key).value=data[key];
   $('#error').textContent='';
 }
 $('#edit').onclick=()=>{
@@ -234,9 +235,13 @@ $('#edit').onclick=()=>{
   $('#searchFields').hidden=!!lab;
   $('#labFields').hidden=!lab;
   if(lab){
-    $('#labFields').innerHTML=(lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
+    const input=lab.collection==='arrays'?
+      `<label for="lab-arr">Array values</label><input id="lab-arr" autocomplete="off" maxlength="64">
+       <p>Enter 1 to 6 whole numbers from ${lab.id==='sorted'?'−99':'1'} to 99. Separate them with a space or comma. These limits keep the picture readable.</p>`:
+      (lab.collection==='pattern'?'<p>This exercise allows n up to '+lab.maximum+'. Try 1 to 5 here so every printed position fits on the screen.</p>':'')+lab.fields.map(([key,label,min,max])=>
       `<label for="lab-${key}">${label} · ${key}</label><input inputmode="numeric" id="lab-${key}" maxlength="8" autocomplete="off" aria-describedby="range-${key}"><p id="range-${key}">Use a whole number from ${min} to ${max}.</p>`
-    ).join('')+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
+    ).join('');
+    $('#labFields').innerHTML=input+'<div class="presets">'+lab.examples.map(({label},i)=>`<button type="button" data-example="${i}">${label}</button>`).join('')+'</div>';
     $$('[data-example]').forEach(b=>b.onclick=()=>labForm(lab.examples[Number(b.dataset.example)].values));
     labForm(values);
   }else setForm({nums,target});
@@ -246,7 +251,8 @@ $$('[data-preset]').forEach(b=>b.onclick=()=>setForm(presets[Number(b.dataset.pr
 $('#custom').onsubmit=e=>{
   e.preventDefault();
   try{
-    if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
+    if(lab?.collection==='arrays')values=ArrayLabs.parse(lab,$('#lab-arr').value);
+    else if(lab)values=CourseLabs.parse(lab,Object.fromEntries(lab.fields.map(([k])=>[k,$('#lab-'+k).value])));
     else ({nums,target}=Search.parse($('#numbers').value,$('#target').value));
   }catch(err){$('#error').textContent=err.message;return}
   $('#editor').close();rebuild();

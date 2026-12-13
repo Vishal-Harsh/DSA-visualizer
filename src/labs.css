@@ -19,6 +19,9 @@
 .activity #live{flex-wrap:wrap}
 .activity .var{border-radius:8px;min-width:fit-content;gap:2cqw}
 .activity #live span{color:#8ee2c3}
+.activity #live .fullArray{flex-basis:100%;min-width:0}
+.activity #live .fullArray b{white-space:normal;font-size:1em}
+#lab-arr{width:100%}
 .activity #code{justify-content:safe center;line-height:1.85}
 .activity .line code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:87cqw}
 .activity .line{min-width:0;align-items:baseline}

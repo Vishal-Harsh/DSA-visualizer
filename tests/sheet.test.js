@@ -4,7 +4,7 @@ const buildSheet=require('../src/catalog.js');
 const {labs}=require('../src/labs.js');
 const patterns=require('../src/patterns.js');
 const search={id:'search',module:4,url:'https://takeuforward.org/practice/dsa/search-x-in-sorted-array',level:'Easy'};
-const playable=[...labs,...patterns,search];
+const playable=[...labs,...patterns,...require('../src/array-labs.js').labs,search];
 const sheet=buildSheet(data,playable);
 test('all 495 entries are mapped to the right module with distinct progress and valid source paths',()=>{
   assert.deepEqual(data.map((_,i)=>sheet.filter(x=>x.module===i).length),
