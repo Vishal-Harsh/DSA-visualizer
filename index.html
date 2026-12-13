@@ -757,6 +757,34 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 @keyframes lab-arrive{from{transform:translateY(-3px) scale(.94)}to{transform:translateY(0) scale(1)}}
 @keyframes lab-light{from{opacity:.45}to{opacity:1}}
 
+.pathdg{
+  display:flex;align-items:center;justify-content:center;gap:8px;gap:clamp(4px,1.7cqi,12px);
+  height:82px;text-align:center;color:var(--text);
+  font-size:14px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums
+}
+.pathdg-picture{
+  flex:1 1 0;min-width:0;max-width:305px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px
+}
+.pathdg-picture svg{display:block;width:100%;height:46px}
+.pathdg-value{
+  flex:0 0 68px;flex-basis:clamp(52px,19cqi,90px);height:62px;
+  display:grid;align-content:center;gap:4px;border-radius:11px;
+  background:var(--soft);border:1.5px solid var(--border)
+}
+.pathdg-value b{font:700 18px/1.1 var(--mono);color:var(--ink)}
+.pathdg-active{color:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--tint)}
+.pathdg-active b{color:inherit}
+@container (max-width:390px){
+  .pathdg{font-size:12px}
+  .pathdg-value b{font-size:15px}
+  .pathdg-picture svg{height:39px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pathdg-active b,.pathdg-drop{animation:pathdg-arrive .26s ease-out}
+}
+@keyframes pathdg-arrive{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
 #badge{width:auto;min-width:19px;padding-inline:4px}
 #startLesson{white-space:normal;text-align:left;line-height:1.35;padding-block:10px}
 #startLesson .ico{flex-shrink:0}
@@ -1733,6 +1761,396 @@ const FundamentalNotes = {
 };
 if(typeof module!=='undefined')module.exports=FundamentalNotes;
 
+const PathNotes = {
+  debug: {
+    intro: 'Kit has four different flags for the festival. Can there really be zero ways to hang them? A dry run means following a program with pencil and paper. It lets us catch the first step where the numbers stop making sense.',
+    analogy: 'Put a red flag on a string. A blue flag can go to its left or right. Each of those two lines has three places for a yellow flag, including the gap in the middle. That gives 2 × 3 = 6 orders. Pull out yellow and you can always tell which line and gap you used.',
+    think: [
+      'Choose n different flags, from 0 to 5. Count two lines as different when the colours appear in a different order.',
+      'Start with one empty line. There is exactly one way to arrange no flags, so set ways to 1. The first flag has number i = 1.',
+      'Ask whether i is at most n. If it is larger, every flag is already on the line. Return ways.',
+      'There are i places to insert flag i into each order of the first i − 1 flags. Multiply ways by i, then increase i by 1 and check again.',
+      'Trace four flags. The running counts after each flag are 1, 2, 6 and 24. Starting at 0 would give 0, 0, 0 and 0.',
+      'Test the fix with no flags, one flag and four flags. You should get 1, 1 and 24 respectively.'
+    ],
+    patterns: [
+      'If a program runs but gives the wrong number, try the smallest input you can check by hand. Compare each saved value with your prediction.',
+      'When all items are different and every possible order counts, ask how many gaps the next item could fill. The answer grows by multiplication.'
+    ],
+    mistakes: [
+      'Starting ways at 0 makes every later product zero. Test n = 0 to isolate this bug. The loop never runs, so the wrong answer comes straight from the starting value. Change it to 1.',
+      'Stopping when i reaches n leaves out the last flag. Trace n = 2 and check that the loop multiplies by 2 before it stops.'
+    ],
+    words: [
+      ['Dry run', 'Following instructions by hand and writing down each change in value.'],
+      ['Trace table', 'A record of a dry run with one row for each step and a column for each value you track.'],
+      ['Edge case', 'An input at or near a limit, such as an empty line or the maximum of five flags.'],
+      ['Bug', 'A mistake in a program. A logic bug can give a wrong answer even if the program runs.'],
+      ['Debugging', 'Finding the cause of a bug, fixing it and checking the fix on several inputs.'],
+      ['Initialisation', 'Giving a variable its first value. Start a running product at 1 because multiplying by 1 preserves a number.'],
+      ['Factorial', 'The product of the whole numbers from 1 through n, written n!. The empty product 0! is 1.'],
+      ['Permutation', 'One ordering of the items. Red followed by blue and blue followed by red are two permutations.']
+    ],
+    exam: 'A dry run traces the values of variables on a chosen input. To debug a factorial calculation, compare the trace with a known answer. For n = 0 the loop is skipped, so a result of 0 reveals the wrong initial value. Set ways to 1, multiply by each number from 1 to n and test again. The results for 0! and 4! are 1 and 24.',
+    viva: [
+      ['Why multiply by the number of gaps?', 'Every old order creates one new order for each gap. With two old orders and three gaps per order, there are six new orders.'],
+      ['How can you tell a wrong starting value from a skipped last step?', 'Try zero flags first. If this fails, inspect the starting value. If zero passes but two flags give 1, check whether the step for i = 2 ran.']
+    ],
+    quiz: [
+      ['Kit has three flags in a line. How many slots can the fourth flag fill?', ['2', '3', '4'], 2, 'Count before the first flag, the two gaps between flags and after the last flag. Each of the six old orders gives four new ones.'],
+      ['Which input checks the starting value without entering the loop?', ['0', '1', '5'], 0, 'The first test is 1 ≤ n. Only n = 0 makes this false before any multiplication.'],
+      ['A trace starts ways at 0. What is ways after multiplying by 1, 2 and 3?', ['6', '0', '3'], 1, 'The first product is 0 × 1 = 0. Multiplying that by 2 and then by 3 keeps it at 0. Starting at 1 fixes the bug.']
+    ],
+    pseudo: [
+      'Read the number of flags n.',
+      'Set ways to 1 and the first flag number i to 1.',
+      'Check whether i is at most n.',
+      'If yes, multiply ways by i.',
+      'After multiplying, increase i by 1 and go back to the check.',
+      'If the check says no, return ways.'
+    ],
+    bridge: [
+      ['the number of different flags', 'n'],
+      ['one way to leave the line empty', 'ways = 1'],
+      ['the number of the next flag', 'i'],
+      ['choosing a slot in each old order', 'ways *= i, multiplying the count by i'],
+      ['moving to the following flag', 'i++']
+    ]
+  },
+  path: {
+    intro: 'A programming language gives you a way to write a plan for a computer. Choose one that fits your goal, your class and the tools you can use. Here we practise Java. Kit’s first challenge is to tell whether every sock can have a partner.',
+    analogy: 'Picture a washing line with seven identical socks. Clip two together, then two more, then two more. One hangs alone. You could tell a friend how to make those pairs in any language. The rule for spotting a spare sock stays the same.',
+    think: [
+      'Take a count n from 0 to 9. Only the count matters because any two socks make a pair.',
+      'Ask a yes or no question. Can we use every sock in a pair?',
+      'Find what is left after making pairs. In Java, n % 2 gives the remainder after division by 2. Store it in spare.',
+      'Return true when spare equals 0. Seven socks leave 1, so the answer is false. Zero socks leave none, so the answer is true.'
+    ],
+    patterns: [
+      'If a task asks whether items divide into equal groups with nothing left, check whether the remainder is zero.',
+      'When choosing a learning path, check the course language and available feedback. Practise tracing, writing and testing small programs in that language.'
+    ],
+    mistakes: [
+      'Counting pairs alone can hide a spare sock. Six and seven socks both make three full pairs. Look at n % 2 to tell them apart.',
+      'A single equals sign stores a value in Java. Use two equals signs in spare == 0 to ask a question and get true or false.'
+    ],
+    words: [
+      ['Programming language', 'A set of words, symbols and rules for writing instructions a computer can carry out.'],
+      ['Syntax', 'The rules for writing an instruction correctly in a particular language.'],
+      ['Algorithm', 'The steps that solve a problem. You can plan them before you choose how to write them.'],
+      ['Remainder', 'What is left after making as many whole groups as possible. The % symbol finds it in Java.'],
+      ['Even and odd', 'An even whole number divides into pairs with nothing left. An odd one leaves one spare.'],
+      ['Boolean', 'A value with two possibilities, true and false. Java writes the type as boolean.']
+    ],
+    exam: 'A programming language expresses an algorithm using a set of writing rules. Choose a language based on the task, course requirements and support available for practice. To check whether a count is even in Java, find the remainder after division by 2 and return whether it equals 0. The same mathematical test works across languages.',
+    viva: [
+      ['Why practise one language first?', 'Familiar writing rules leave more attention for solving the problem. Once you can explain and test the steps, you can translate them into another language.'],
+      ['Would this test work if each sock had to match a colour?', 'An even total alone would be insufficient. One green and one blue sock make an even count with no matching pair. Check each colour separately.']
+    ],
+    quiz: [
+      ['What does the method return for seven socks?', ['3', 'false', 'true'], 1, 'Three pairs use six socks. One is left, so the test spare == 0 gives false.'],
+      ['Kit has no socks. What is the value of spare?', ['0', '1', '2'], 0, 'Zero socks make zero pairs and leave zero spare. Dividing zero by 2 is allowed.'],
+      ['If you change the programming language, which part of this plan still works?', ['Use the same file ending', 'Keep every line of Java', 'Check for zero socks left after pairing'], 2, 'The question about pairs is mathematical. File names and rules for writing the program can change with the language.']
+    ],
+    pseudo: [
+      'Read the number of socks n.',
+      'Keep the remainder after dividing n by 2 in spare.',
+      'Return true if spare equals 0, otherwise return false.'
+    ],
+    bridge: [
+      ['all the socks on the washing line', 'n'],
+      ['the sock count left after pairing', 'spare = n % 2'],
+      ['checking that every sock has a partner', 'spare == 0']
+    ]
+  },
+  cpp: {
+    intro: 'To try C++, you need a place to write a source file and tools to turn it into a program you can run. A simple first test is adding two counts. In Kit’s workshop we follow that addition in Java, the language used for practice here.',
+    analogy: 'Kit writes a plan for a robot. The workshop translates the plan into labelled parts, then packs the parts together so the robot can run. This is a model of compiling and linking. For the addition exercise, help Kit count the pieces that go into one robot.',
+    think: [
+      'Read the two labels. The kit contains 1 to 4 body parts and 0 to 4 arm parts. Each label counts separate pieces.',
+      'Decide what the robot must report. We want the total number of pieces, so combine both counts with addition.',
+      'Store body + arms in the whole-number variable pieces. With 2 body parts and 2 arm parts, pieces becomes 4.',
+      'Return pieces. Test a kit with 1 body part and no arms. The answer should still include that one body part.'
+    ],
+    patterns: [
+      'If you cannot get a first program to run, check the file type, selected language and build messages. A small addition with a known answer is a useful starting test.',
+      'When two labels count separate groups and you need the total, add them. Check that no part appears in both groups.'
+    ],
+    mistakes: [
+      'An editor can save text without building a program. Install a C++ compiler and build tools or choose an online C++ environment that provides them.',
+      'A previous program may still run after a failed build. Save your changes, fix the first reported error and build again before testing the new answer.'
+    ],
+    words: [
+      ['C++', 'A programming language often used for software that needs close control over speed and memory.'],
+      ['Source file', 'A text file with the instructions you write. A common file ending for C++ is .cpp.'],
+      ['Editor', 'A tool for writing and saving source files. An IDE, or integrated development environment, brings editing and other tools together.'],
+      ['Compiler', 'A tool that checks source code and translates it into another form. A C++ compiler can produce a file of machine instructions.'],
+      ['Linker', 'A tool that joins translated pieces and any required library code into a program. A library provides code you can reuse.'],
+      ['Build', 'Turn source files into a program, usually by compiling and linking.'],
+      ['Executable', 'A file the operating system can start as a program.'],
+      ['Run', 'Start the built program so it can carry out its instructions.']
+    ],
+    exam: 'A typical C++ setup includes an editor, a compiler and a linker. Save the source in a .cpp file, build it, read any errors and run the executable after a successful build. Check the output against a known example. Adding two body parts and two arm parts should give four pieces.',
+    viva: [
+      ['How does the usual Java build differ?', 'A Java compiler produces bytecode, instructions for the Java Virtual Machine. That machine runs the bytecode. A typical C++ build produces an executable for the chosen system.'],
+      ['Can a program build successfully and still count the wrong number of pieces?', 'Yes. The tools can accept subtraction even when the task needs addition. Test two body parts and one arm part. The total must be three.']
+    ],
+    quiz: [
+      ['Which file would you usually open to edit the C++ source?', ['Robot.cpp', 'Robot.exe', 'Robot.class'], 0, 'The .cpp file holds the source. An .exe file can run on Windows, and a .class file usually contains Java bytecode.'],
+      ['What does the linker do in a typical C++ build?', ['Counts the parts in Kit’s box', 'Combines translated pieces into a program', 'Chooses new names for the labels'], 1, 'The linker joins compiled pieces and connects them to code they need. The running program does the counting.'],
+      ['The robot receives body = 3 and arms = 0. What should it return?', ['0', '30', '3'], 2, 'Adding zero to three keeps the three body parts. This test catches a program that returns only the arm count.']
+    ],
+    pseudo: [
+      'Read body and arms from the two labels.',
+      'Add body and arms and store the result in pieces.',
+      'Return pieces.'
+    ],
+    bridge: [
+      ['the body parts label', 'body, a whole-number count'],
+      ['the arm parts label', 'arms, which can be zero'],
+      ['combining the counts', 'pieces = body + arms'],
+      ['the robot reporting its count', 'return pieces']
+    ]
+  },
+  java: {
+    intro: 'In this original Java exercise, Kit needs to remember how many seeds are in a tray. A variable gives a value a name. Its type tells Java what kind of value the variable can hold. We use int for these small whole-number counts.',
+    analogy: 'Imagine a reusable label on a seed tray. Kit copies the starting count onto the label. After adding seeds, Kit erases the old total and writes a new one. The original packet still shows its starting count.',
+    think: [
+      'Read seeds, the 0 to 6 seeds already in the tray, and more, the 0 to 3 seeds Kit plans to add.',
+      'Create an int variable called total and copy seeds into it. With 3 seeds, both seeds and total now hold 3.',
+      'Add more to the current total. The instruction total += more stores the new answer back in total. Adding 2 changes total to 5.',
+      'Return total. Check that seeds still holds 3 and more still holds 2. Only total changed during the addition.'
+    ],
+    patterns: [
+      'If a question gives a starting amount and asks for a final count after a change, copy the starting amount into a running total first.',
+      'Look at the kind of answer before choosing a Java type. “How many seeds?” calls for a whole number. “Is the tray empty?” calls for true or false.'
+    ],
+    mistakes: [
+      'Starting total at 0 loses the seeds already in the tray. Initialise it from seeds before adding more.',
+      'Writing total = more replaces the saved count. Use total += more to keep the old count and add to it.'
+    ],
+    words: [
+      ['Java', 'A programming language whose programs commonly run on the Java Virtual Machine, or JVM.'],
+      ['JDK', 'Java Development Kit. It supplies tools for compiling and running Java programs.'],
+      ['Class', 'A named container in Java that can group data and methods.'],
+      ['Method', 'A named set of instructions. In this exercise the method solve receives two counts and gives one back.'],
+      ['Parameter', 'A name a method uses for an input. Here seeds and more are parameters.'],
+      ['Type', 'The kind of value a variable can store. Java checks types before the program runs.'],
+      ['int', 'A Java type for whole numbers from −2,147,483,648 to 2,147,483,647.'],
+      ['Declaration', 'Introducing a variable by giving its type and name. The words int total declare a count named total.'],
+      ['Assignment', 'Storing a value in a variable. The expression total += more means total = total + more for these int counts.']
+    ],
+    exam: 'Java checks the types of variables at compile time, when it translates the source code. An int variable stores a whole number in a fixed range. Declare total and initialise it with seeds, then add more using total += more. Returning total gives the new count while both input values stay unchanged.',
+    viva: [
+      ['Why does changing total leave seeds alone?', 'An int assignment copies the number. After the copy, seeds and total hold separate values. Updating total changes only its own value.'],
+      ['What happens if you try to put true into an int variable?', 'Java reports a type error before the program runs. A value such as true belongs in a boolean variable.']
+    ],
+    quiz: [
+      ['Which Java type fits Kit’s small whole-number seed count?', ['boolean', 'int', 'char'], 1, 'An int holds a whole number. A boolean holds true or false. A char represents a single unit of text.'],
+      ['Kit starts with 3 seeds and adds 2. What does seeds hold after total changes?', ['5', '2', '3'], 2, 'The first assignment copies 3 into total. Adding 2 writes 5 only to total, so seeds stays 3.'],
+      ['What does total += more do?', ['Adds more to total and saves the sum', 'Replaces total with more', 'Adds total to more and changes more'], 0, 'The name on the left receives the new value. With total = 4 and more = 0, the new total stays 4.']
+    ],
+    pseudo: [
+      'Read the starting count seeds and the extra count more.',
+      'Copy seeds into total.',
+      'Increase total by more.',
+      'Return the updated total.'
+    ],
+    bridge: [
+      ['seeds already in the tray', 'seeds, the starting count'],
+      ['the first number on the label', 'int total = seeds'],
+      ['putting more seeds into the tray', 'total += more'],
+      ['reading the final label', 'return total']
+    ]
+  },
+  python: {
+    intro: 'Python uses indentation, the spaces at the start of a line, to show which instructions belong together. You can give a number a name without first writing its type. In this original exercise we plan a cookie share in Python terms and follow it in Java.',
+    analogy: 'Kit gives one whole cookie to each friend in turn. Eight cookies and three friends allow two full rounds. Two cookies stay on the plate because another round would need three. The task asks what is on the plate.',
+    think: [
+      'Read cookies from 0 to 12 and friends from 1 to 4. Every friend must get the same number of whole cookies.',
+      'Count full rounds. For these nonnegative counts, Python uses cookies // friends and Java uses cookies / friends with int inputs. Store the share per friend in each.',
+      'Count the leftover cookies with cookies % friends. Store this number in extra. In both languages 8 % 3 gives 2.',
+      'Check the share. Three friends with two each use six cookies. Six plus the two left over makes the original eight.',
+      'Return extra. Try 7 cookies and 3 friends as well. Now each is 2 and extra is 1, so you can tell which value you returned.'
+    ],
+    patterns: [
+      'Words like “each” or “full rounds” point to whole-number division. Words like “left over” or “unused” point to the remainder.',
+      'Check a sharing answer by multiplying the share by the number of friends and adding the leftovers. The result must equal the starting count.'
+    ],
+    mistakes: [
+      'In Python, / can give a fractional answer. Use // to count full rounds for these positive group sizes. Java / already drops the fraction when both inputs are int.',
+      'The example with 8 cookies hides a mix-up because each and extra are both 2. Test 7 cookies with 3 friends, then check that the returned answer is 1.'
+    ],
+    words: [
+      ['Python', 'A programming language that groups instructions using indentation. Python source files often end in .py.'],
+      ['Interpreter', 'Software that runs a program. A Python interpreter can run a saved file or instructions typed one at a time.'],
+      ['Indentation', 'Spaces at the start of a line. Lines in the same Python block, such as the body of a loop, align with each other.'],
+      ['Variable', 'A name for a value. Python lets you assign a number to a name without declaring its type first. The value still has a type.'],
+      ['Whole-number share', 'The number each friend gets when we use only complete rounds. This is the quotient for these counts.'],
+      ['Floor division', 'Python’s // divides and rounds down to a whole number. For 7 // 3 the result is 2.'],
+      ['Remainder', 'The whole cookies left after equal sharing. For these nonnegative inputs, % gives the same remainder in Python and Java.']
+    ],
+    exam: 'Python groups instructions using indentation and lets names refer to values without a prior type declaration. For nonnegative cookie counts and a positive number of friends, Python // gives the same whole share as Java / on int values. Both use % for the leftovers. With seven cookies and three friends, each gets two and one remains.',
+    viva: [
+      ['Why do we require at least one friend?', 'Both division and remainder need a nonzero group size. With zero friends these operations would fail, even if there were no cookies.'],
+      ['Can the leftover count equal the number of friends?', 'No. If at least that many cookies remained, Kit could give everyone another cookie. The remainder must be smaller than the number of friends.']
+    ],
+    quiz: [
+      ['Which Python expression counts full rounds for 8 cookies and 3 friends?', ['8 + 3', '8 / 3', '8 // 3'], 2, 'Python // gives 2 full rounds. The single slash gives a number between 2 and 3, which would require breaking cookies.'],
+      ['Kit has 11 cookies and 4 friends. Which value should the method return?', ['2', '3', '8'], 1, 'Each friend gets two cookies, using eight. The method returns the three cookies left on the plate.'],
+      ['How does Python show which instructions belong inside a loop?', ['Indent them together', 'Give each a different colour', 'Write them in capital letters'], 0, 'Indent the loop body by a consistent amount. Moving back to the earlier indentation level ends the block.']
+    ],
+    pseudo: [
+      'Read cookies and a positive number of friends.',
+      'Store the number of complete sharing rounds in each.',
+      'Store the remainder after sharing in extra.',
+      'Return extra.'
+    ],
+    bridge: [
+      ['the plate and the group of friends', 'cookies and friends, the input counts'],
+      ['the whole cookies per friend', 'each = cookies / friends with int inputs'],
+      ['the cookies still on the plate', 'extra = cookies % friends'],
+      ['telling Kit how many remain', 'return extra']
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports=PathNotes;
+
+'use strict';
+
+function makePathLabs({article,program,constant,fixed}){
+  const notes=typeof module!=='undefined'?require('./path-notes.js'):PathNotes;
+  function practice(...args){
+    const item=article(...args);
+    item.notes=notes[item.id];
+    item.collection='path';
+    const language=['cpp','java','python'].includes(item.id);
+    if(language){
+      item.level='Easy';
+      item.group='Language Basics';
+      item.url='https://takeuforward.org/learning/dsa/learn-'+item.id+'?tab=solution';
+      item.restricted=item.id!=='cpp';
+    }
+    return item;
+  }
+  return [
+    practice('debug','Dry Runs, Edge Cases and Debugging','dry-runs-edge-cases-and-debugging',
+      'Kit has n different flags to hang in a line. How many different orders are possible? Watch why starting the count at zero would break the answer.',
+      'Ways to hang flags',[['n','Different flags',0,5]],
+      [[{n:4},24,'There are 4 choices for the first spot, 3 for the next, then 2 and 1.','Example'],
+       [{n:0},1,'There is exactly one empty line. This is why 0! equals 1.','No flags'],
+       [{n:1},1,'One flag has just one place to go.','Single flag'],
+       [{n:5},120,'There are 5 places for the fifth flag in each of 24 orders.','Five flags']],
+      [program('flags','Multiply choices','Try listing the orders of red, green and blue flags. Listing every order soon gets slow. Instead, count the places to insert each new flag into every previous order. Multiplying gives the count without drawing every arrangement.',
+        'O(n) time. Each of the n flags takes one multiplication and one counter change.',fixed,
+        ['FlagOrders','int','int n'],[
+          ['int ways = 1; // One empty line','A count of zero would stay zero after every multiplication. Start with the one way to arrange no flags.'],
+          ['int i = 1;','The first flag is number 1. The variable i counts which flag we are adding.'],
+          ['while (i <= n) {','Check that a flag is still available. When n is zero, skip the loop completely.'],
+          ['  ways *= i; // All open slots','The symbol *= multiplies and saves the answer. The next flag can go before, between or after the ones already hung. There are i positions.'],
+          ['  i++;','Move to the next flag by adding one to i.'],
+          ['}','Test the new flag number at the top of the loop.'],
+          ['return ways;','Return the number of different orders. It is called n factorial, written n!. A Java int can hold factorials only through 12!, well above our five flags.']
+        ],(v,step)=>{
+          Object.assign(v,{ways:null,i:null});
+          step(2,'start','kit','Can we count every order?',`We have ${v.n} distinct flag${v.n===1?'':'s'} to hang.`,v);
+          v.ways=1;
+          step(3,'start','pip','Zero would trap us!', 'Start with 1 way to arrange an empty line.',v);
+          v.i=1;
+          step(4,'start','prof','Try the first flag.', 'Set i to 1 before the first check.',v);
+          for(;;){
+            step(5,'check','kit','Any flags left?',`${v.i} ≤ ${v.n} is ${v.i<=v.n} — ${v.i<=v.n?'count this flag':'finish the count'}.`,v);
+            if(v.i>v.n)break;
+            const old=v.ways;
+            v.ways*=v.i;
+            step(6,'multiply','prof',v.i===1?'Just one slot.':`Try all ${v.i} slots!`,`${old} × ${v.i} gives ${v.ways} possible order${v.ways===1?'':'s'}.`,v);
+            ++v.i;
+            step(7,'advance','kit','Time for the next check.',`Increase i to ${v.i} without changing ways.`,v);
+          }
+          step(9,'end','pip','Check the empty case too.',`Return ${v.ways} for ${v.n} factorial.`,v,v.ways);
+        })],'factorial flags count permutations bug test debug edge case dry run'),
+    practice('path','Programming Languages and Choosing a Path','programming-languages-and-choosing-a-path',
+      'Kit hangs socks in pairs. All socks match. Return true if every sock has a partner and false if one is left over.',
+      'Pairs of socks',[['n','Number of socks',0,9]],
+      [[{n:7},false,'Three pairs use six socks, with one left over.','Example'],
+       [{n:0},true,'The empty line has no unpaired socks. Zero is even.','Empty line'],
+       [{n:1},false,'There is no partner for a single sock.','Single sock'],
+       [{n:8},true,'Four complete pairs leave zero socks.','Four pairs']],
+      [program('socks','Check pairs','You could take away two socks at a time. Instead, use the remainder after division by 2. It tells you directly whether anything is left.',constant,fixed,
+        ['SockPairs','boolean','int n'],[
+          ['int spare = n % 2; // Left over','The % operator gives the remainder after whole-number division. With groups of 2, only 0 or 1 can be left.'],
+          ['return spare == 0;','The double equals sign asks whether two values are equal. The answer is true for zero spare socks, false for one.']
+        ],(v,step)=>{
+          v.spare=null;
+          step(2,'start','kit','Can every sock find a buddy?',`Start with ${v.n} sock${v.n===1?'':'s'} to pair.`,v);
+          v.spare=v.n%2;
+          step(3,'group','prof','Make groups of two.',`${v.n} % 2 leaves ${v.spare} unpaired.`,v);
+          const even=v.spare===0;
+          step(4,'end','pip',even?'No lonely socks!':'One needs a partner.',`Return ${even} because ${v.spare} ${even?'is':'is not'} equal to 0.`,v,even);
+        })],'even odd socks languages path choose java remainder modulo'),
+    practice('cpp','Learn C++','learn-cpp',
+      'Kit builds a robot from body pieces and arm pieces. Find the total number of pieces. Explore how a C++ program is built in Topic guide, then try the count in Java.',
+      'Robot parts',[['body','Body pieces',1,4],['arms','Arm pieces',0,4]],
+      [[{body:2,arms:2},4,'Two body pieces plus two arm pieces make four.','Example'],
+       [{body:1,arms:0},1,'Without arms the body is the entire robot.','No arms'],
+       [{body:4,arms:4},8,'All eight parts are counted once.','All parts']],
+      [program('robot','Add the parts','Count the two types separately. We already know both counts, so one addition gives the total. A compiler translates code before it runs. The robot is a picture of assembly, while the Java code counts pieces.',constant,fixed,
+        ['RobotParts','int','int body, int arms'],[
+          ['int pieces = body + arms;','Create one whole-number variable. Add the body and arm counts and store the sum in pieces.'],
+          ['return pieces;','Send the part count back. Returning gives the result to the caller. Printing would show it on a screen.']
+        ],(v,step)=>{
+          v.pieces=null;
+          step(2,'start','kit','How many pieces do I need?',`Read body = ${v.body} and arms = ${v.arms}.`,v);
+          v.pieces=v.body+v.arms;
+          step(3,'build','prof','Combine the counts.',`${v.body} + ${v.arms} gives ${v.pieces} in pieces.`,v);
+          step(4,'end','pip','All pieces accounted for!',`Return ${v.pieces} as the total part count.`,v,v.pieces);
+        })],'setup compiler build run workshop robot addition learn cpp c++ basics'),
+    practice('java','Learn Java','learn-java',
+      'Kit starts a tray with seeds, then plants a few more. Track a Java variable as it changes and return the final seed count.',
+      'Seed tray',[['seeds','Starting seeds',0,6],['more','Extra seeds',0,3]],
+      [[{seeds:3,more:2},5,'Start with three seeds and add two.','Example'],
+       [{seeds:0,more:3},3,'An empty tray can receive new seeds.','Empty tray'],
+       [{seeds:5,more:0},5,'Adding zero keeps the value the same.','No extra'],
+       [{seeds:6,more:3},9,'Six plus three fills all nine spaces.','Full tray']],
+      [program('seeds','Update a variable','Copy the starting count into total. Now update total when the next seeds arrive. The original starting value remains available for comparison.',constant,fixed,
+        ['SeedTray','int','int seeds, int more'],[
+          ['int total = seeds; // Start here','Write int to make a variable that holds a whole number. The single equals sign stores the starting value in total.'],
+          ['total += more; // Add new seeds','This is short for total = total + more. Read the old total, add more, then save the new value in the same variable.'],
+          ['return total;','Send the final count back. Neither input has been changed.']
+        ],(v,step)=>{
+          v.total=null;
+          step(2,'start','kit','Can I keep track as I plant?',`We start with ${v.seeds} and have ${v.more} more to plant.`,v);
+          v.total=v.seeds;
+          step(3,'fill','prof','Remember the starting count.',`Copy ${v.seeds} into total.`,v);
+          v.total+=v.more;
+          step(4,'plant','kit',v.more?'In go the new seeds!':'No new seeds today.',`Store ${v.seeds} + ${v.more} = ${v.total} in total.`,v);
+          step(5,'end','pip','Read the updated count.',`Return ${v.total} as the number of seeds in the tray.`,v,v.total);
+        })],'seeds garden variables learn java jvm assignment int basics'),
+    practice('python','Learn Python','learn-python',
+      'Share whole cookies equally among friends. Find each share and return the number left over. Compare Python and Java division in Topic guide.',
+      'Cookie shares',[['cookies','Whole cookies',0,12],['friends','Friends sharing',1,4]],
+      [[{cookies:8,friends:3},2,'Each friend gets two cookies. Two remain.','Example'],
+       [{cookies:2,friends:4},2,'There are too few for a full round, so both cookies remain.','Too few'],
+       [{cookies:9,friends:3},0,'Three friends each receive three cookies.','Exact share'],
+       [{cookies:0,friends:1},0,'Without cookies, the share and the remainder are zero.','Empty plate']],
+      [program('share','Share equally','Passing out cookies one at a time takes more work for larger piles. Divide once for the share and use the remainder for the leftovers. If you only need the leftovers, the division line can be left out.',constant,fixed,
+        ['CookieShares','int','int cookies, int friends'],[
+          ['int each = cookies / friends;','Java divides these two whole numbers and drops the fraction. This gives the full cookies per friend. At least one friend is needed because we cannot divide by zero.'],
+          ['int extra = cookies % friends;','The remainder counts the cookies left after complete rounds. It must be smaller than the number of friends.'],
+          ['return extra;','Hand back the leftovers. The number per friend is stored in each and stays separate.']
+        ],(v,step)=>{
+          Object.assign(v,{each:null,extra:null});
+          step(2,'start','kit','Can we share these fairly?',`Share ${v.cookies} whole cookies among ${v.friends} friend${v.friends===1?'':'s'}.`,v);
+          v.each=Math.trunc(v.cookies/v.friends);
+          step(3,'share','prof','Give equal shares.',`Whole-number division gives each friend ${v.each} cookie${v.each===1?'':'s'}.`,v);
+          v.extra=v.cookies%v.friends;
+          step(4,'remain','pip','Check the serving plate.',`${v.cookies} % ${v.friends} leaves ${v.extra} on the plate.`,v);
+          step(5,'end','kit','These are the leftovers.',`Return ${v.extra}, the number of unshared cookies.`,v,v.extra);
+        })],'cookies remainder division python learn interpreter sharing basic')
+  ];
+}
+if(typeof module!=='undefined')module.exports=makePathLabs;
+
 'use strict';
 // A guided exercise belongs to a sheet article. Its input limits keep each
 // object count small enough to draw and let us verify the entire input space.
@@ -1762,7 +2180,7 @@ const CourseLabs=(()=>{
     const url='https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/'+slug+'?source=strivers-a2z-dsa-sheet';
     const examples=cases.map(([values,output,why,label])=>({values,output:String(output),why,label,
       input:Object.entries(values).map(([k,v])=>k+' = '+v).join(', ')}));
-    return {id,title,url,task,diagram,fields,examples,methods,tags,notes:notes[id],module:0,level:'Concept',group:'Fundamentals of Programming',href:'#learn/'+id};
+    return {id,title,url,task,diagram,fields,examples,methods,tags,notes:notes[id],guided:true,module:0,level:'Concept',group:'Fundamentals of Programming',href:'#learn/'+id};
   }
   function parse(lab,data){
     const values={};
@@ -1929,6 +2347,8 @@ const CourseLabs=(()=>{
           step(3,'end','prof','Take half the rectangle.',`Return ${v.n} × ${v.n+1} ÷ 2 = ${count} star${count===1?'':'s'}.`,v,count);
         })],'stairs sum stars series loop counting formula')
   ];
+  const makePath=typeof module!=='undefined'?require('./path-labs.js'):makePathLabs;
+  labs.push(...makePath({article,program,constant,fixed}));
   return {labs,parse};
 })();
 if(typeof module!=='undefined')module.exports=CourseLabs;
@@ -2270,6 +2690,324 @@ const FundamentalArt = (() => {
   return {scene,update};
 })();
 
+// Five small stage sets for the second group of Path lessons. The signs,
+// moving props and puppets are all derived from the active Java trace.
+const PathArt = (() => {
+  const repeat = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const prop = (name,svg)=>`<g data-pa="${name}">${svg}</g>`;
+  const place = (x,y,svg,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;
+  const shadow = (x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${Math.min(12,r/5)}" fill="#30203f" opacity=".19"/>`;
+  const prism = (id,top,bottom)=>`<linearGradient id="pa-${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
+  const sign = (name,x,y,w=100,k=19)=>place(x,y,`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="14" fill="#293a52" stroke="#fff5c3" stroke-width="3"/>
+      <text data-pa="${name}" font-size="${k}" y="7" font-weight="900" text-anchor="middle" fill="#fff7d7"/>`);
+  const glint = `<path class="spark" d="M0-11Q2-1 10 0Q2 1 0 11Q-2 1-10 0Q-2-1 0-11" fill="#fffbaf" stroke="#ffcd59" stroke-width="2"/>`;
+  const shine = `${place(-34,-24,glint)}${place(23,-35,glint,.65)}${place(29,29,glint,.82)}`;
+  const pip = ()=>prop('pip',`<g class="pip">${Art.puppets.pip}</g>`);
+  const prof = ()=>prop('prof',`<g transform="scale(-1 1)"><g class="prof">${Art.puppets.prof}</g></g>`);
+  function kit(hat='') {
+    return prop('kit',`<g class="kit">
+      <g stroke="#723821" stroke-width="4">
+        <path d="M-30 92Q-75 105-84 47Q-125 57-96 95Q-84 117-39 113Z" fill="url(#fur)"/>
+        <path d="M-84 47Q-103 48-106 72L-97 69L-95 78L-85 69L-80 76Z" fill="url(#cream)" stroke="none"/>
+        ${repeat(2,i=>place(i?34:-34,109,'<rect x="-21" y="-18" width="42" height="27" rx="9" fill="#3b5066"/><rect x="-23" width="46" height="18" rx="8" fill="url(#cream)"/>'))}
+      </g>${Art.puppets.kit}
+      <path d="M-48 77Q-30 65-29 84Q-34 103-61 96Q-75 87-60 77Z" stroke="#743720" stroke-width="4" fill="url(#cream)"/>
+      ${place(48,74,prop('hand',`<g stroke="#743720" stroke-width="4">
+        <path d="M-4-11L37-13L39 12L-2 13Q-16 10-4-11" fill="#159e89"/>
+        <path d="M33-9Q39-20 47-12Q65-16 65 1Q65 16 34 11Z" fill="url(#cream)"/>
+      </g>`))}
+      ${hat}
+    </g>`);
+  }
+
+  const meadow=`<rect width="720" height="280" fill="url(#pa-day)"/>
+    <circle cx="426" cy="52" r="33" fill="#fff6ba"/>
+    ${repeat(4,i=>place(79+i*189,52+i%2*26,'<path d="M-55 0Q-65-17-35-14Q-15-57 7-26Q32-34 37-13Q67-15 58 0" fill="#fff9f4" opacity=".87"/>'))}
+    <path d="M0 123Q120 54 252 145Q340 75 440 133Q603 61 720 116V280H0Z" fill="#75b5a5"/>
+    <path d="M0 134Q170 93 360 152Q566 105 720 138V280H0Z" fill="#abd46d"/>
+    <path d="M0 176Q141 125 280 176Q471 123 720 164V280H0Z" fill="#80bc69"/>
+    <path d="M0 227Q318 158 720 223V280H0Z" fill="#bede78"/>
+    ${repeat(24,i=>place(i*178%724,242+((i*41)%33),'<path d="M-6 5L-10-2L0 1L7-9L6 4" fill="#7cae45"/><circle r="5" fill="#ffffe0"/><circle r="2" fill="#ffc449"/>',.67+i%3*.22))}`;
+  const post = `<rect x="-9" y="-32" width="18" height="181" rx="7" fill="#ad653a" stroke="#734338" stroke-width="3"/>
+    <path d="M-4-28V134" stroke="#d48947" stroke-width="5" stroke-linecap="round"/>
+    <circle cy="-38" r="13" fill="#ffcb56" stroke="#8f5331" stroke-width="3"/>`;
+  const colours=['#ee6075','#4d8de3','#ffbf34','#2ab399','#a57de2'];
+
+  function pennants() {
+    return `<rect width="720" height="280" fill="url(#pa-dusk)"/>
+      <circle cx="370" cy="50" r="35" fill="#fff4b4"/>
+      ${repeat(22,i=>place(20+i*113%680,8+i*53%136,glint,.25+i%4*.1))}
+      ${repeat(8,i=>place(i*106,191,`<path d="M-58 0V-48L0-${75+i%3*15}L59-48V0" fill="#906290"/>
+        ${repeat(5,j=>`<rect x="${j*21-49}" y="-39" width="12" height="16" rx="4" fill="${(i+j)%3?'#ffcf84':'#734e77'}"/>`)}`))}
+      <path d="M0 178Q324 150 720 182V280H0Z" fill="#63446e"/>
+      <path d="M0 219Q314 179 720 210V280H0Z" fill="#ba7899"/>
+      ${place(187,106,post)}${place(563,106,post)}
+      <path d="M187 105H563" fill="none" stroke="#704135" stroke-width="5"/>
+      ${repeat(13,i=>place(195+i*30,105,'<circle r="4.4" fill="#fff3ad"/>'))}
+      <rect x="193" y="191" width="363" height="76" rx="18" fill="#744570" stroke="#ffc078" stroke-width="3"/>
+      <path d="M205 202H544" stroke="#d99984" stroke-width="4"/>
+      ${shadow(111,246,62)}${shadow(643,204,48)}${prof()}${kit()}
+      ${repeat(5,i=>prop('slot'+i,`<circle r="14" fill="#fffbd3" stroke="#4e4b7b" stroke-width="3" stroke-dasharray="4 3"/>
+        <text y="6" fill="#4e365f" font-size="18" font-weight="900" text-anchor="middle">${i+1}</text>`))}
+      ${repeat(5,i=>prop('flag'+i,`
+        <path d="M-26 0H26V54L0 40L-26 54Z" fill="${colours[i]}" stroke="#573957" stroke-width="3"/>
+        <path d="M-26 8H26M-20 7V-5M20 7V-5" stroke="#fff0be" stroke-width="4" stroke-linecap="round"/>
+        <circle cy="24" r="13" fill="#fff7d9"/>
+        <text y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#543958">${'ABCDE'[i]}</text>`))}
+      ${prop('glint',shine)}${pip()}${sign('ways',640,241,128)}`;
+  }
+  function arrange({move,act,write},p,{n,i,ways}) {
+    const placing=p==='multiply',test=p==='check'&&i<=n;
+    const count=p==='end'?n:placing?i:(i??1)-1;
+    const slot=idx=>375+(idx-((i??1)-1)/2)*72;
+    const chosen=375-(count-1)*36;
+    act(test?136:107,161,.67,test?25:placing?-55:52,p==='end'?'happy':test?'think':'');
+    move('prof',645,159,.6,placing?-8:2);
+    move('pip',test?slot(i-1):placing?Math.max(324,chosen):490,58,.55,test?9:-7);
+    for(let j=0;j<5;j++) {
+      move('slot'+j,slot(j),131,.81,0,test&&j<i);
+      const hung=j<count,holding=test&&j===count;
+      const x=hung?chosen+(count-j-1)*72:holding?220:375+(j-(n-1)/2)*65;
+      move('flag'+j,x,hung?105:holding?209:202,hung?1:.9,holding?-12:0,j<n);
+    }
+    move('glint',chosen,127,.96,0,placing);
+    write('ways',ways==null?'–':ways+(ways===1?' way':' ways'));
+  }
+
+  function laundry() {
+    const sock = ()=>`<path d="M-9 0H13V40Q14 54 0 54H-15Q-26 51-22 41Q-19 35-9 33Z"
+      stroke="#573f48" stroke-width="2.5" fill="#ee6075"/>
+      <path d="M-8 12H12M-8 19H12" stroke="#fff8d8" stroke-width="4"/>
+      <path d="M-10 35Q-21 35-21 46Q-20 53-12 53Z" fill="#fff2c4"/>
+      <rect x="-12" y="-4" width="28" height="10" rx="3" fill="#fff9d7" stroke="#543c45" stroke-width="2.5"/>
+      <rect x="-2" y="-13" width="7" height="17" rx="3" fill="#f8b261" stroke="#985737" stroke-width="2"/>`;
+    return `${meadow}
+      <path d="M0 148H720M0 172H720" stroke="#e6bd89" stroke-width="10"/>
+      ${repeat(17,i=>place(12+i*45,188,'<path d="M-8 0V-56L0-64L8-56V0" fill="#fff1c4"/>'))}
+      ${place(172,113,post,.87)}${place(661,113,post,.87)}
+      <path d="M173 111H662" stroke="#764949" stroke-width="4"/>
+      ${shadow(92,239,72)}${shadow(646,261,46)}
+      ${repeat(4,i=>prop('pair'+i,`<rect x="-46" y="-20" width="92" height="99" rx="16" fill="#fffbde" fill-opacity=".84" stroke="#457d69" stroke-width="2.5"/>
+        <path d="M-9 67L-3 73L9 61" fill="none" stroke="#277a60" stroke-width="5" stroke-linecap="round"/>`))}
+      ${kit()}${prof()}
+      ${prop('halo',`<circle r="39" fill="#ffefac" stroke="#e58f38" stroke-width="3"/>${shine}`)}
+      ${repeat(9,i=>prop('sock'+i,sock(i)))}
+      ${sign('pairs',408,230,242)}${pip()}`;
+  }
+  function pair({move,act,write},p,{n,spare}) {
+    const grouped=p!=='start', end=p==='end', odd=grouped&&spare===1;
+    const pairs=(n-(spare??0))/2;
+    const offset=odd?440:417;
+    const midpoint=i=>offset+101*(i-(pairs-1)/2);
+    act(end&&odd?123:94,155,.66,odd&&end?6:grouped?-42:46,end&&!odd?'happy':odd?'think':'');
+    move('prof',659,222,.50,odd?-6:0);
+    move('pip',odd?338:518,58,.56,odd?-10:6);
+    for(let i=0;i<4;i++) move('pair'+i,midpoint(i),111,1,0,grouped&&i<pairs);
+    const sx=end?202:offset-pairs*50.5-42,sy=end?190:111;
+    move('halo',sx,sy+22,1,0,odd);
+    for(let i=0;i<9;i++) {
+      const lone=odd&&i===n-1;
+      const x=!grouped?418+49*(i-(n-1)/2):lone?sx:midpoint(Math.floor(i/2))+(i%2?23:-18);
+      move('sock'+i,x,lone?sy:111,1,lone&&end?12:0,i<n);
+    }
+    write('pairs',grouped?pairs+(pairs===1?' pair':' pairs')+'  ·  '+spare+' spare':n+(n===1?' sock':' socks'));
+  }
+
+  function workshop() {
+    const bolt = `<circle r="4" fill="#f7eac7" stroke="#3b4f6a" stroke-width="1.6"/><path d="M-2 2L2-2" stroke="#3b4f6a" stroke-width="1.6"/>`;
+    const goggles=`<g stroke="#75402a" stroke-width="4" fill="#834730"><path d="M-68-39Q-8-75 68-39L66-28Q-7-58-66-28Z"/>
+      ${repeat(2,i=>place(i?22:-22,-48,`<circle r="20" fill="#ffc259"/><circle r="13" fill="#83dfed"/><path d="M-6-2L-1-7" stroke="white" stroke-linecap="round"/>`))}</g>`;
+    return `<rect width="720" height="280" fill="url(#pa-shop)"/>
+      ${repeat(10,i=>place(i*81,29,`<path d="M0-36V194" stroke="#234553" stroke-width="8"/>
+        ${repeat(4,j=>place(0,j*54,bolt))}`))}
+      <path d="M0 120H43V81H688V123H720" fill="none" stroke="#966149" stroke-width="12"/>
+      <path d="M0 118H41V79H686V121H720" fill="none" stroke="#e3a067" stroke-width="6"/>
+      ${repeat(2,i=>place(i?526:344,41,`<path d="M0-55V-10" stroke="#382c46" stroke-width="6"/>
+        <path d="M-13 2L-103 186H103L13 2" fill="#ffe7a1" opacity=".13"/><circle cy="2" r="14" fill="#fff7ad"/>
+        <path d="M-31 4Q-29-23 0-23Q29-23 31 4Z" fill="#ffb850" stroke="#77442e" stroke-width="3"/>`))}
+      ${prof()}${kit(goggles)}
+      <path d="M0 205H720V280H0Z" fill="#45617a"/>
+      <path d="M0 246H720V280H0Z" fill="#243f56"/>
+      ${repeat(14,i=>place(10+i*54,265,'<circle r="18" fill="#597692" stroke="#1d3552" stroke-width="4"/>'+bolt))}
+      ${prop('stage',shadow(0,0,99))}
+      ${place(187,228,`${prop('lever','<path d="M0 0V-52" stroke="#d7e5ed" stroke-width="8"/><circle cy="-53" r="14" fill="#ee6756" stroke="#9c4138" stroke-width="4"/>')}
+        <path d="M-20 7Q0-26 20 7Z" fill="#ffb550" stroke="#623636" stroke-width="3"/>`)}
+      ${repeat(4,i=>prop('arm'+i,`<g transform="scale(${i%2?1:-1} 1)" stroke="#343852" stroke-width="3">
+        <rect x="-3" y="-11" width="53" height="22" rx="7" fill="#ffbc5a"/>
+        <circle r="9" fill="#ecd59e"/><path d="M44 0L57-13L72-7L68 0L56-3L52 1L56 7L68 5L71 12L55 17Z" fill="#ff9161"/>
+        ${place(20,0,`<text y="5.5" text-anchor="middle" font-weight="900" fill="#57322d" stroke="none" font-size="15" transform="scale(${i%2?1:-1} 1)">A${i+1}</text>`)}</g>`))}
+      ${repeat(4,i=>prop('block'+i,`<rect x="-43" y="-16" width="86" height="32" rx="8" fill="url(#pa-metal)" stroke="#25354e" stroke-width="3"/>
+        ${place(-33,-6,bolt)}${place(-33,6,bolt)}
+        <text x="-16" y="6" font-size="16" font-weight="900" text-anchor="middle" fill="#164454">B${i+1}</text>
+        <rect x="1" y="-10" width="35" height="20" rx="6" fill="#283654"/>
+        <path d="M8-2H29M8 3H29" stroke="#8896ae" stroke-width="2"/>`))}
+      ${prop('eyes',`<rect x="1" y="-10" width="35" height="20" rx="6" fill="#283654"/>
+        <path d="M12-3V3M25-3V3" stroke="#96ffdc" stroke-linecap="round" stroke-width="5"/>`)}
+      ${prop('spark',shine)}${pip()}${sign('parts',634,228,135)}`;
+  }
+  function build({move,act,write},p,{body,arms,pieces}) {
+    const made=p!=='start',done=p==='end',x=done?423:374;
+    const top=208-(body-1)*33;
+    act(made?153:110,138,.68,made?-12:1,done?'happy':made?'':'think');
+    move('prof',633,154,.63,done?7:-7);
+    move('lever',0,0,1,made?44:-12);
+    move('pip',made?472:400,made?73:92,.58,made?12:-8);
+    move('stage',x,225,1,0,made);
+    for(let i=0;i<4;i++) {
+      move('block'+i,made?x:294,made?208-i*33:208-i*37,1,0,i<body);
+      const level=(i<2?0:1);
+      const attach=body===1?top+(level?7:-7):top+level*33;
+      const angle=(i%2?1:-1)*(level?9:done?-36:-13);
+      move('arm'+i,made?x+(i%2?40:-40):i%2?454:435,made?attach:135+level*60,1,made?angle:0,i<arms);
+    }
+    move('eyes',x,top,1,0,made);
+    move('spark',x+6,top-14,.88,0,done);
+    write('parts',pieces==null?'–':pieces+(pieces===1?' part':' parts'));
+  }
+
+  function greenhouse() {
+    const packet=`<path d="M-33-54H33V54H-33Z" fill="#fff2cf" stroke="#895734" stroke-width="3"/>
+      <path d="M-32-53H32V-40H-32Z" fill="#ff9c6a"/>
+      <path d="M-29-45H29" stroke="#ad634a" stroke-width="2" stroke-dasharray="5 4"/>`;
+    const sprout=`<path d="M0-1Q0-13 4-25" fill="none" stroke="#357239" stroke-width="4"/>
+      <path d="M1-7Q-17-5-24-22Q-3-26 1-7" fill="#7ade60" stroke="#285e34" stroke-width="2.5"/>
+      <path d="M2-14Q1-33 23-33Q24-16 2-14" fill="#c4ed58" stroke="#285e34" stroke-width="2.5"/>`;
+    return `${meadow}
+      <g stroke="#417873" stroke-width="9" opacity=".57">
+        <path d="M0 73H720M0 159H720M0 101L250-3M720 101L470-3M202 73L284-3M514 73L432-3"/>
+        ${repeat(5,i=>place(i*166+28,72,'<path d="M0 0V140"/>'))}
+      </g>
+      <path d="M268 0H323L176 208H121ZM341 0H363L216 208H194Z" fill="#fffcda" opacity=".26"/>
+      ${prof()}${kit()}
+      <rect y="189" width="720" height="91" fill="#e19d57"/>
+      <path d="M0 193H720M0 239H720" stroke="#ffc881" stroke-width="6"/>
+      ${shadow(379,250,132)}
+      <rect x="260" y="99" width="238" height="156" rx="21" fill="#964732" stroke="#6a402d" stroke-width="4"/>
+      <rect x="260" y="91" width="238" height="151" rx="21" fill="#e88651" stroke="#6a402d" stroke-width="4"/>
+      ${repeat(9,i=>place(305+i%3*74,120+44*Math.floor(i/3),
+        '<ellipse rx="30" ry="18" fill="#6e402a" stroke="#ffd396" stroke-width="3"/><ellipse cy="-4" rx="14" ry="9" fill="#452e2c"/>'))}
+      ${place(193,191,packet)}${place(552,191,packet)}
+      ${repeat(9,i=>prop('seed'+i,`<path d="M-10 4Q-11-5 9-10Q16 1 4 8Q-6 12-10 4" fill="${i<6?'#ffca5a':'#ff9069'}" stroke="#773922" stroke-width="2"/>
+        <path d="M-4 1L4-5" stroke="#fff1ca" stroke-width="2.5" stroke-linecap="round"/>`))}
+      ${repeat(9,i=>prop('leaf'+i,sprout))}
+      ${pip()}${sign('seeds',652,229,117)}`;
+  }
+  function plant({move,act,write},p,{seeds,more,total}) {
+    const filled=p!=='start', extra=p==='plant'||p==='end',grown=p==='end';
+    act(filled?120:87,136,.66,filled?-57:8,grown?'happy':filled?'':'think');
+    move('prof',648,152,.66,extra?6:-5);
+    move('pip',extra?510:405,57,.58,extra?-12:8);
+    for(let i=0;i<9;i++) {
+      const initial=i<6, idx=initial?i:seeds+i-6, visible=initial?i<seeds:i-6<more;
+      const planted=initial?filled:extra;
+      const x=305+idx%3*74, y=120+44*Math.floor(idx/3);
+      const sx=initial?178+i%2*29:552, sy=175+(initial?Math.floor(i/2):i-6)*26;
+      move('seed'+i,planted?x:sx,planted?y:sy,1,planted?0:i%2?-20:16,visible);
+      move('leaf'+i,x,y-3,grown?1:.05,0,visible&&grown);
+    }
+    write('seeds',total==null?'–':total+(total===1?' seed':' seeds'));
+  }
+
+  function picnic() {
+    const animals=['#fac285','#d7d5fc','#ffc8cc','#a4dbc9'];
+    function friend(i) {
+      const ear=`<ellipse cy="${i===1?-28:-18}" rx="11" ry="${i===1?23:12}" stroke-width="2.5" stroke="#73454e" fill="${animals[i]}"/>`;
+      return `${place(-17,0,ear)}${place(17,0,ear)}
+        <ellipse rx="33" ry="28" fill="${animals[i]}" stroke="#73454e" stroke-width="3"/>
+        ${repeat(2,j=>place(j?11:-11,-2,`<ellipse class="blink" rx="3.6" ry="5" fill="#3f2840"/>
+          <circle cx="-1" cy="-2" r="1.5" fill="white"/>
+          <ellipse cx="${j?9:-9}" cy="10" rx="6" ry="3" fill="#e98177"/>`))}
+        <path d="M-4 8Q0 13 4 8" fill="none" stroke="#3b2e38" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+    const cookie=`<circle r="13" fill="url(#pa-biscuit)" stroke="#803f27" stroke-width="2.2"/>
+      <path d="M-9-4Q-5-11 2-9" stroke="#ffe9a6" stroke-width="2" fill="none"/>
+      <circle cx="-5" cy="-2" r="2.3" fill="#763935"/><circle cx="4" cy="-5" r="2.6" fill="#75392b"/>
+      <circle cx="4" cy="5" r="2.7" fill="#78372c"/><circle cx="-6" cy="6" r="1.8" fill="#874333"/>`;
+    return `${meadow}
+      ${repeat(2,i=>place(i?697:26,45,`<rect x="-21" y="0" width="42" height="114" fill="#8d623f"/>
+        <circle cy="-21" r="82" fill="#489663"/><circle cx="${i?-56:56}" cy="-57" r="73" fill="#7cc461"/>`))}
+      ${repeat(4,i=>prop('guest'+i,friend(i)))}
+      <path d="M0 145H720V280H0Z" fill="#ee9f85"/>
+      ${repeat(13,i=>`<path d="M${i*60} 145V280" stroke="#ffefcd" opacity=".34" stroke-width="30"/>`)}
+      <path d="M0 155H720M0 212H720M0 270H720" stroke="#fff7e3" stroke-width="27" opacity=".48"/>
+      ${repeat(4,i=>prop('plate'+i,`<rect x="-45" y="-36" width="90" height="72" rx="23" fill="#fff8df" stroke="#366971" stroke-width="3"/>
+        <rect x="-38" y="-31" width="76" height="62" rx="18" fill="#def5ec" stroke="#8fcfc5" stroke-width="2"/>`))}
+      <rect x="153" y="226" width="410" height="44" rx="21" fill="#874b34" stroke="#ffc668" stroke-width="4"/>
+      ${prop('outline',`<rect x="155" y="228" width="406" height="40" rx="19" fill="#e88f48" stroke="#fff6a8" stroke-width="4"/>
+        ${place(167,230,glint)}${place(551,259,glint)}`)}
+      ${repeat(12,i=>prop('cookie'+i,cookie))}
+      ${prof()}${kit()}${pip()}
+      ${sign('share',78,244,121)}${sign('extra',637,245,122)}`;
+  }
+  function divide({move,act,write},p,{cookies,friends,each,extra}) {
+    const done=p==='end', shown=extra!=null, served=(each??0)*friends;
+    act(p==='share'?85:75,148,.63,p==='share'?-19:45,done?'happy':shown?'think':'');
+    move('prof',645,shown?119:144,.62,shown?-9:6);
+    move('pip',shown?616:524,shown?196:53,.56,shown?10:-8);
+    const spacing=404/friends;
+    const seat=i=>358+spacing*(i-(friends-1)/2);
+    for(let i=0;i<4;i++) {
+      move('guest'+i,seat(i),done?109:120,1,done?(i%2?9:-9):0,i<friends);
+      move('plate'+i,seat(i),184,1,0,i<friends,Math.min(2.8,(spacing-10)/90));
+    }
+    for(let i=0;i<12;i++) {
+      const shared=i<served, pos=Math.floor(i/friends);
+      const columns=Math.min(6,Math.max(1,Math.ceil(each/2)));
+      const lower=pos>=columns, width=lower?each-columns:columns;
+      const x=shared?seat(i%friends)+31*(pos%columns-(width-1)/2):358+32*(i-served-(cookies-served-1)/2);
+      const y=shared?each===1?184:lower?199:169:248;
+      move('cookie'+i,x,y,1,shared?27*i:0,i<cookies);
+    }
+    move('outline',0,0,1,0,shown);
+    write('share',each==null?'–':each+' each');
+    write('extra',shown?extra+' left':'–');
+  }
+
+  const scenes={debug:pennants,path:laundry,cpp:workshop,java:greenhouse,python:picnic};
+  const render={debug:arrange,path:pair,cpp:build,java:plant,python:divide};
+  function scene(id) {
+    return `<svg class="pathScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        ${prism('day','#82d9ec','#fffbd1')}${prism('dusk','#957dca','#ffb396')}
+        ${prism('shop','#1f3c59','#649691')}${prism('metal','#a0ffdb','#38baac')}
+        ${prism('biscuit','#ffdc83','#de8b42')}
+      </defs>
+      <style>
+        .pathScene [data-pa]{transform-box:view-box;transform-origin:0 0}
+        .pathScene[data-face="happy"] .kit .joy,.pathScene[data-face="think"] .kit .hmm{opacity:1}
+        .pathScene[data-face="happy"] .kit .blink,.pathScene[data-face="think"] .kit .smile{visibility:hidden}
+        .pathScene[data-face="think"] .kit .head{transform:rotate(-6deg)}
+        .pathScene[data-face="happy"] .kit .head{transform:translateY(-4px) rotate(4deg)}
+        @media (prefers-reduced-motion:no-preference) {
+          .pathScene[data-animate="yes"] [data-pa]{transition:transform .47s cubic-bezier(.22,.67,.24,1),opacity .28s ease}
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .pathScene *{animation:none!important;transition:none!important}
+        }
+      </style>
+      ${scenes[id]()}
+    </svg>`;
+  }
+  function update(root,id,frame,previous) {
+    const svg=root.querySelector('.pathScene');
+    const get=key=>root.querySelector(`[data-pa="${key}"]`);
+    function move(key,x,y,scale=1,angle=0,visible=true,stretch=1) {
+      const node=get(key);
+      node.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale*stretch},${scale})`;
+      node.style.opacity=visible?'1':'0';
+    }
+    function act(x,y,scale,hand,face) {
+      move('kit',x,y,scale);
+      move('hand',0,0,1,hand);
+      svg.setAttribute('data-face',face);
+    }
+    const write=(key,value)=>{get(key).textContent=value;};
+    svg.setAttribute('data-animate',previous?'yes':'no');
+    render[id]({move,act,write},frame.phase,frame.vars);
+  }
+  return {scene,update};
+})();
+
 const Diagrams = (() => {
   const safe = value => escapeHTML(String(value));
   const many = (count, item) => Array.from({length:count}, (_, i) => item(i)).join('');
@@ -2479,6 +3217,158 @@ const Diagrams = (() => {
 
 'use strict';
 
+// Every picture can be rebuilt from one frame, including when moving backwards.
+const PathDiagrams = (() => {
+  const safe = x => escapeHTML(String(x)).replaceAll('"','&quot;');
+  const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+  const count = (n,word) => `${n} ${word}${n===1?'':'s'}`;
+  const colors = ['#dc5366','var(--blue)','#eaa01b','var(--green)','var(--purple)'];
+  function panel(picture,caption,values){
+    const label = [caption,...values.map(([key,v])=>`${key} is ${v ?? 'not set yet'}`)].join('. ');
+    const boxes = values.map(([key,v,on]) =>
+      `<div class="pathdg-value${on?' pathdg-active':''}"><span>${safe(key)}</span><b>${safe(v ?? '—')}</b></div>`).join('');
+    return `<div class="pathdg" role="img" aria-label="${safe(label)}">
+      <div class="pathdg-picture"><svg viewBox="0 0 220 48" aria-hidden="true">${picture}</svg>
+      <span>${safe(caption)}</span></div>${boxes}</div>`;
+  }
+
+  function pennants({line,vars:{n,ways,i}}){
+    const inserting = line===6, slots = (line===5 || inserting) && i<=n ? i : 0;
+    const placed = line===2 ? n : Math.min(n, (i ?? 1) - 1 + Number(inserting));
+    const rope = '<path d="M4 17H216" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>';
+    // Before multiplying, the gaps between the existing flags include both ends.
+    const flags = repeat(placed,j => {
+      const isNew = inserting && j===placed-1;
+      const x = 110 + 40*(j-(placed-1)/2);
+      return `<g transform="translate(${x} 18)">
+        <path class="${isNew?'pathdg-drop':''}" fill="${colors[j]}" d="M-14 0H14L0 27Z"/>
+        <circle cy="8" r="3.2" fill="var(--surface)"/>
+      </g>`;
+    });
+    const arrows = repeat(slots,j => {
+      const x = 110 + 40*(j-(slots-1)/2) - (inserting && j<slots-1 ? 20 : 0);
+      return `<path transform="translate(${x} 1)" d="M-2 0h4v6h4l-6 7-6-7h4Z" fill="var(--green)"/>`;
+    });
+    const label = line===2 ? count(n,'flag') : line===3 ? 'One empty order' :
+      line===4 || line===7 ? `Next check · i = ${i}` :
+      line===5 ? slots ? count(slots,'possible slot') : `${i} > ${n} · stop` :
+      inserting ? `${ways/i} × ${count(i,'slot')} = ${ways}` : count(ways,'order');
+    return panel(rope+flags+arrows,label,[['i',i,[4,5,7].includes(line)],['ways',ways,[3,6,9].includes(line)]]);
+  }
+
+  function socks({line,result,vars:{n,spare}}){
+    const grouped = line>=3;
+    const rope = '<path d="M4 7H216" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+    const items = repeat(n,j => {
+      const finalSock = grouped && spare===1 && j===n-1;
+      const color = finalSock ? 'var(--amber)' : grouped ? 'var(--green)' : 'var(--sub)';
+      const x = 110 + (j-(n-1)/2)*23 + (grouped ? (j%2?-2:2) : 0);
+      return `<g transform="translate(${x} 7)" fill="${color}">
+        <path d="M-4 0H6V21Q6 27 0 27H-6Q-13 27-10 21L-4 17Z"/>
+        <path d="M-4 5H6M-4 9H6" stroke="var(--surface)" stroke-width="2"/>
+        ${grouped && j%2===0 ? `<path d="M-11 31v5h${finalSock?21:38}v-5" fill="none" stroke="${color}" stroke-width="2.5"/>` : ''}
+      </g>`;
+    });
+    const caption = grouped ? `${count(Math.floor(n/2),'pair')} · ${spare} spare` : count(n,'sock');
+    return panel(rope+items,caption,[['spare',spare,line===3],['even?',result,line===4]]);
+  }
+
+  function workshop({line,vars:{body,arms,pieces}}){
+    const bin = (n,x,shape,color) => `<g transform="translate(${x} 0)" fill="${color}">
+      <rect x="1" y="4" width="90" height="40" rx="9" fill="var(--soft)" stroke="var(--border)" stroke-width="2"/>
+      ${repeat(n,j => `<g transform="translate(${46+(j-(n-1)/2)*21} 24)">${shape}</g>`)}
+    </g>`;
+    const blocks = bin(body,2,'<rect x="-9" y="-11" width="18" height="22" rx="4"/><circle cy="-4" r="3" fill="var(--surface)"/><path d="M-5 5H5" stroke="var(--surface)" stroke-width="2"/>','var(--blue)');
+    const armsBin = bin(arms,126,'<path d="M-3-6H3V3L8 7V13L3 9H-3L-8 13V7L-3 3Z"/><circle cy="-8" r="6"/>','var(--amber)');
+    const plus = '<path d="M103 24H117M110 17V31" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+    const caption = line===2 ? `body = ${body} · arms = ${arms}` : `${body} + ${arms} = ${count(pieces,'piece')}`;
+    return panel(blocks+plus+armsBin,caption,[['pieces',pieces,line>=3]]);
+  }
+
+  function tray({line,vars:{seeds,more,total}}){
+    const rack = '<rect x="1" y="13" width="218" height="33" rx="8" fill="var(--soft)" stroke="var(--border)" stroke-width="2"/>';
+    const cells = repeat(9,j=>{
+      const planted = j<(total ?? 0);
+      const fresh = j>=seeds;
+      const sprout = `<path class="${(line===3&&!fresh)||(line===4&&fresh)?'pathdg-drop':''}"
+          fill="${fresh?'var(--blue)':'var(--green)'}" d="M-1 29V17Q-10 16-10 7Q-2 7 0 14Q1 3 10 3Q10 14 1 16V29Z"/>`;
+      return `<g transform="translate(${14+24*j} 0)">
+        <circle cy="29" r="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        ${planted ? sprout : ''}
+      </g>`;
+    });
+    const label = line===2 ? `seeds = ${seeds} · more = ${more}` : line===3 ? `${seeds} planted · ${more} to add` : `${seeds} + ${more} = ${total}`;
+    return panel(rack+cells,label,[['total',total,line>=3]]);
+  }
+
+  function cookies({line,vars:{cookies,friends,each,extra}}){
+    const dough = (x,y) => `<g transform="translate(${x} ${y})"><circle r="6.6" fill="#f7c16b" stroke="#946137"/>
+      <path d="M-2-2h.1M2 1h.1M-2 3h.1" stroke="#714124" stroke-linecap="round" stroke-width="2.5"/></g>`;
+    const plate = (x,w,n,rest) => {
+      const columns = Math.max(1,Math.ceil(n/2));
+      const rows = n>1 ? 2 : 1;
+      return `<g transform="translate(${x} 0)">
+        <rect x="2" y="3" width="${w-4}" height="42" rx="10" fill="var(--soft)" stroke-width="2"
+          stroke="${rest?(extra==null?'var(--sub)':'var(--amber)'):'var(--green)'}" ${rest?'stroke-dasharray="4 3"':''}/>
+        ${repeat(n,j=>dough(w/2+15*(j%columns-(columns-1)/2),rows===1?24:j<columns?16:32))}
+      </g>`;
+    };
+    // All cookies remain visible while Java has computed each but not extra.
+    const unshared = each==null ? 0 : cookies - friends*each;
+    const width = unshared ? 170 : 220;
+    const picture = line===2 ? plate(0,220,cookies,false) :
+      repeat(friends,j=>plate(j*width/friends,width/friends,each,false)) + (unshared ? plate(170,50,unshared,true) : '');
+    const caption = line===2 ? `${count(cookies,'cookie')} · ${count(friends,'friend')}` :
+      line===3 ? `${cookies} ÷ ${friends} → ${each} each` : `${each} each · ${extra} left over`;
+    return panel(picture,caption,[['each',each,line===3],['extra',extra,line>=4]]);
+  }
+
+  const pictures = {debug:pennants,path:socks,cpp:workshop,java:tray,python:cookies};
+  function draw(lab,method,frame){
+    return pictures[lab.id](frame);
+  }
+  function bridge(lab,method,{line,vars:v}){
+    const stories = {
+      debug:()=>({
+        2:[`collecting ${count(v.n,'flag')}`,'solve(n)'],
+        3:['counting the empty line as one order','ways = 1'],
+        4:['starting with flag number one','i = 1'],
+        5:[`checking whether there is a flag number ${v.i}`,'i <= n'],
+        6:[`giving every previous order ${count(v.i,'possible slot')} for the new flag`,'ways *= i'],
+        7:[`moving the counter to ${v.i}`,'i++'],
+        9:[`reporting ${count(v.ways,'possible order')}`,'return ways']
+      }),
+      path:()=>({
+        2:[`hanging ${count(v.n,'sock')}`,'solve(n)'],
+        3:['counting socks left after making pairs','spare = n % 2'],
+        4:['checking that every sock has a partner','return spare == 0']
+      }),
+      cpp:()=>({
+        2:['reading the labels on both parts bins','solve(body, arms)'],
+        3:['counting body and arm parts together','pieces = body + arms'],
+        4:[`reporting ${count(v.pieces,'part')} in the kit`,'return pieces']
+      }),
+      java:()=>({
+        2:['checking both seed packets','solve(seeds, more)'],
+        3:['starting the tray with the first packet','total = seeds'],
+        4:[`adding ${count(v.more,'seed')} from the second packet`,'total += more'],
+        5:[`counting ${count(v.total,'seed')} in the tray`,'return total']
+      }),
+      python:()=>({
+        2:['counting the cookies and friends','solve(cookies, friends)'],
+        3:['giving every friend the same number of whole cookies','each = cookies / friends'],
+        4:['checking which cookies are left after sharing','extra = cookies % friends'],
+        5:[`reporting ${count(v.extra,'cookie')} left over`,'return extra']
+      })
+    };
+    const [story,code] = stories[lab.id]()[line];
+    return `In the story this was ${safe(story)}, in the code it is <code>${safe(code)}</code>.`;
+  }
+  return {draw,bridge};
+})();
+
+'use strict';
+
 const Study = (() => {
   // Keep the learner's attempts across tab changes, independently for each lesson.
   const attempts = new Map();
@@ -2507,13 +3397,13 @@ const Study = (() => {
 
   function explain(state) {
     const {lab, method, frames} = state;
-    const concept = lab.level === 'Concept';
+    const concept = lab.guided;
     const first = new Map();
     frames.forEach(({line}, i) => { if (!first.has(line)) first.set(line, i); });
     const source = /^https?:\/\//i.test(lab.url) ?
-      `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? 'Original article' : 'Original question'} ${icon('external')}</a>` : '';
+      `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? (lab.restricted?'Original topic · Sign-in required':'Original topic') : 'Original question'} ${icon('external')}</a>` : '';
     return card('What do we need to do?', `<p>${safe(lab.task)}</p>${source}
-      ${concept ? '<p>The article explains the topic on the sheet. We created this practice activity to help you try the idea in Java.</p>' : ''}
+      ${concept ? '<p>This original Java activity helps you practise the topic linked on the sheet.</p>' : ''}
       <h3>How to think about it${baseMethod(lab)}</h3>${list(lab.notes.think, 'ol')}`)
       + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
         ${lab.examples.map(e => `<div class="study-example">
@@ -2717,6 +3607,8 @@ const searchLesson={
 };
 const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams}};
+const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
 try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')); } catch { $('#storageWarning').hidden=false }
@@ -2791,8 +3683,8 @@ function showStep(index){
   if(lab){
     const active=selectedMethod();
     $('#scene').dataset.actor=s.actor;
-    FundamentalArt.update($('#art'),lab.id,s,prior);
-    $('#labDiagram').innerHTML=Diagrams.draw(lab,active,s);
+    visual().art.update($('#art'),lab.id,s,prior);
+    $('#labDiagram').innerHTML=visual().diagrams.draw(lab,active,s);
   }else updateArray(s,bin,reverse);
   highlight(s,bin,finished);
 }
@@ -2830,7 +3722,7 @@ function highlight(s,bin,finished){
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
-  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?Diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
+  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?visual().diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
 }
@@ -2963,8 +3855,8 @@ function openLesson(item){
   $('.titleGroup .easy').textContent=item.level;
   const source=$('.titleGroup .source');
   source.href=item.url;
-  source.ariaLabel=source.title=item.level==='Concept'?'Original article on takeUforward':'Original question on takeUforward';
-  $('.lessonTop p').innerHTML=(item.level==='Concept'?'<strong>Practice · </strong>':'')+escapeHTML(item.task);
+  source.ariaLabel=source.title=item.guided?(item.restricted?'Original topic on takeUforward · Sign-in required':'Original topic on takeUforward'):'Original question on takeUforward';
+  $('.lessonTop p').innerHTML=(item.guided?'<strong>Java practice · </strong>':'')+escapeHTML(item.task);
   $('#diagramName').textContent=lab?lab.diagram:'Array';
   $('#cells').hidden=$('.goal').hidden=!!lab;
   $('#labDiagram').hidden=!lab;
@@ -2973,7 +3865,7 @@ function openLesson(item){
   $('#method').disabled=$('#method').options.length<2;
   $('#scene').dataset.story=item.id;
   $('#art').className='';
-  $('#art').innerHTML=lab?FundamentalArt.scene(item.id):Art.scene;
+  $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
   if($('.stage').classList.contains('skipped'))$('#skip').click();
   $('#code').scrollLeft=0;
   const next=library[library.indexOf(item)+1];

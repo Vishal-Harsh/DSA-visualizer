@@ -42,6 +42,8 @@ const searchLesson={
 };
 const library=[...CourseLabs.labs,searchLesson], savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams}};
+const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];
 try { Object.assign(prefs,JSON.parse(localStorage.getItem('algogrove.v1')||'{}')); } catch { $('#storageWarning').hidden=false }
@@ -116,8 +118,8 @@ function showStep(index){
   if(lab){
     const active=selectedMethod();
     $('#scene').dataset.actor=s.actor;
-    FundamentalArt.update($('#art'),lab.id,s,prior);
-    $('#labDiagram').innerHTML=Diagrams.draw(lab,active,s);
+    visual().art.update($('#art'),lab.id,s,prior);
+    $('#labDiagram').innerHTML=visual().diagrams.draw(lab,active,s);
   }else updateArray(s,bin,reverse);
   highlight(s,bin,finished);
 }
@@ -155,7 +157,7 @@ function highlight(s,bin,finished){
   $('#scrub').value=pos;
   $('#scrub').style.setProperty('--filled',pos/(steps.length-1)*100+'%');
   $('#prev').disabled=!pos;$('#next').disabled=finished;
-  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?Diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
+  $('#bridge').innerHTML=`${Art.avatar(s.actor)}<div><h3>From story to code</h3><p>${lab?visual().diagrams.bridge(lab,selectedMethod(),s):Lesson.bridge(s,method,nums,target)}</p></div><button data-go="explain">Explanation ${icon('right')}</button>`;
   prior=s;
   if(finished)stop();else playLabel();
 }
@@ -288,8 +290,8 @@ function openLesson(item){
   $('.titleGroup .easy').textContent=item.level;
   const source=$('.titleGroup .source');
   source.href=item.url;
-  source.ariaLabel=source.title=item.level==='Concept'?'Original article on takeUforward':'Original question on takeUforward';
-  $('.lessonTop p').innerHTML=(item.level==='Concept'?'<strong>Practice · </strong>':'')+escapeHTML(item.task);
+  source.ariaLabel=source.title=item.guided?(item.restricted?'Original topic on takeUforward · Sign-in required':'Original topic on takeUforward'):'Original question on takeUforward';
+  $('.lessonTop p').innerHTML=(item.guided?'<strong>Java practice · </strong>':'')+escapeHTML(item.task);
   $('#diagramName').textContent=lab?lab.diagram:'Array';
   $('#cells').hidden=$('.goal').hidden=!!lab;
   $('#labDiagram').hidden=!lab;
@@ -298,7 +300,7 @@ function openLesson(item){
   $('#method').disabled=$('#method').options.length<2;
   $('#scene').dataset.story=item.id;
   $('#art').className='';
-  $('#art').innerHTML=lab?FundamentalArt.scene(item.id):Art.scene;
+  $('#art').innerHTML=lab?visual().art.scene(item.id):Art.scene;
   if($('.stage').classList.contains('skipped'))$('#skip').click();
   $('#code').scrollLeft=0;
   const next=library[library.indexOf(item)+1];

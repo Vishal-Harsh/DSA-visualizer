@@ -10,7 +10,12 @@ const answers={
   computer:({cups})=>2*cups+1,
   thinking:({people,seats})=>Math.ceil(people/seats),
   flow:({h})=>h>=120,
-  solve:({n})=>n*(n+1)/2
+  solve:({n})=>n*(n+1)/2,
+  debug:({n})=>[1,1,2,6,24,120][n],
+  path:({n})=>(n&1)===0,
+  cpp:({body,arms})=>body+arms,
+  java:({seeds,more})=>seeds+more,
+  python:({cookies,friends})=>cookies-Math.floor(cookies/friends)*friends
 };
 function cases(lab){
   return lab.fields.reduce((rows,[key,,min,max])=>rows.flatMap(row=>

@@ -27,7 +27,7 @@ const CourseLabs=(()=>{
     const url='https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/'+slug+'?source=strivers-a2z-dsa-sheet';
     const examples=cases.map(([values,output,why,label])=>({values,output:String(output),why,label,
       input:Object.entries(values).map(([k,v])=>k+' = '+v).join(', ')}));
-    return {id,title,url,task,diagram,fields,examples,methods,tags,notes:notes[id],module:0,level:'Concept',group:'Fundamentals of Programming',href:'#learn/'+id};
+    return {id,title,url,task,diagram,fields,examples,methods,tags,notes:notes[id],guided:true,module:0,level:'Concept',group:'Fundamentals of Programming',href:'#learn/'+id};
   }
   function parse(lab,data){
     const values={};
@@ -194,6 +194,8 @@ const CourseLabs=(()=>{
           step(3,'end','prof','Take half the rectangle.',`Return ${v.n} × ${v.n+1} ÷ 2 = ${count} star${count===1?'':'s'}.`,v,count);
         })],'stairs sum stars series loop counting formula')
   ];
+  const makePath=typeof module!=='undefined'?require('./path-labs.js'):makePathLabs;
+  labs.push(...makePath({article,program,constant,fixed}));
   return {labs,parse};
 })();
 if(typeof module!=='undefined')module.exports=CourseLabs;

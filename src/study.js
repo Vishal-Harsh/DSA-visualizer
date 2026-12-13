@@ -28,13 +28,13 @@ const Study = (() => {
 
   function explain(state) {
     const {lab, method, frames} = state;
-    const concept = lab.level === 'Concept';
+    const concept = lab.guided;
     const first = new Map();
     frames.forEach(({line}, i) => { if (!first.has(line)) first.set(line, i); });
     const source = /^https?:\/\//i.test(lab.url) ?
-      `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? 'Original article' : 'Original question'} ${icon('external')}</a>` : '';
+      `<a class="link" href="${safe(lab.url)}" target="_blank" rel="noopener noreferrer">${concept ? (lab.restricted?'Original topic · Sign-in required':'Original topic') : 'Original question'} ${icon('external')}</a>` : '';
     return card('What do we need to do?', `<p>${safe(lab.task)}</p>${source}
-      ${concept ? '<p>The article explains the topic on the sheet. We created this practice activity to help you try the idea in Java.</p>' : ''}
+      ${concept ? '<p>This original Java activity helps you practise the topic linked on the sheet.</p>' : ''}
       <h3>How to think about it${baseMethod(lab)}</h3>${list(lab.notes.think, 'ol')}`)
       + card('Examples and edge cases', `<p>An edge case is an unusual input that can reveal a mistake.</p>
         ${lab.examples.map(e => `<div class="study-example">
