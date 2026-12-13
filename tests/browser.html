@@ -98,7 +98,12 @@ frame.onload=async()=>{
       ['path','n','0','true','socks'],
       ['cpp','body','1','1','robot'],
       ['java','seeds','0','3','seeds'],
-      ['python','cookies','2','2','share']
+      ['python','cookies','2','2','share'],
+      ['digits','n','0','1','decimal'],
+      ['odd','n','0','0','decimal'],
+      ['reverse','n','0','0','decimal'],
+      ['palin','n','0','true','decimal'],
+      ['largest','n','0','0','decimal']
     ];
     frame.width=360;frame.height=800;await tick(120);
     check(visible('#home') && fits(),'The full sheet fits a 360px phone');
@@ -138,7 +143,7 @@ frame.onload=async()=>{
       const field='#labFields input#lab-'+key;
       press('#edit');
       verify(visible(field),'the input editor belongs to this activity');
-      input(field,'999');press('#apply');
+      input(field,'99999');press('#apply');
       verify(visible('dialog[open]') && get('#error').textContent.trim(),'out-of-range input is rejected');
       press('[data-example="1"]');
       verify(get(field).value===example,'the second example fills the input');

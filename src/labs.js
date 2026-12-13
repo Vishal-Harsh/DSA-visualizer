@@ -15,8 +15,8 @@ const CourseLabs=(()=>{
     ].map(([code,why])=>({code,why}));
     function trace(input){
       const frames=[];
-      function record(line,phase,actor,speech,note,vars,result){
-        frames.push({line,phase,actor,speech,note,vars:{...vars},result});
+      function record(line,phase,actor,speech,note,vars,result,details={}){
+        frames.push({line,phase,actor,speech,note,vars:{...vars},result,...details});
       }
       run({...input},record);
       return frames;
@@ -35,6 +35,8 @@ const CourseLabs=(()=>{
       const text=String(data[key]).trim();
       if(!/^-?\d+$/.test(text)||Number(text)<min||Number(text)>max)
         throw Error(label+' needs a whole number from '+min+' to '+max+'.');
+      if(lab.collection==='digits'&&!/^(0|[1-9]\d*)$/.test(text))
+        throw Error('Write the number without leading zeros. Use 0 for zero.');
       values[key]=Number(text);
     }
     return values;
@@ -196,6 +198,8 @@ const CourseLabs=(()=>{
   ];
   const makePath=typeof module!=='undefined'?require('./path-labs.js'):makePathLabs;
   labs.push(...makePath({article,program,constant,fixed}));
+  const makeDigits=typeof module!=='undefined'?require('./digit-labs.js'):makeDigitLabs;
+  labs.push(...makeDigits({article,program}));
   return {labs,parse};
 })();
 if(typeof module!=='undefined')module.exports=CourseLabs;

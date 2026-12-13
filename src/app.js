@@ -43,7 +43,7 @@ const searchSource={
 const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
 const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];

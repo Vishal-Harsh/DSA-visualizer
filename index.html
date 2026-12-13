@@ -785,6 +785,68 @@ body[data-page="welcome"]{min-height:100svh;display:flex;flex-direction:column;b
 }
 @keyframes pathdg-arrive{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
+.dgm{
+  display:grid;grid-template-columns:minmax(0,168px) auto minmax(67px,96px);
+  grid-template-rows:17px 43px 20px;gap:1px clamp(4px,2cqi,14px);
+  height:84px;align-content:center;justify-content:center;align-items:center;
+  font-weight:850;font-size:14px;line-height:1.15;font-variant-numeric:tabular-nums;
+  text-align:center;color:var(--text)
+}
+.dgm-input,.dgm-cells{display:flex;align-items:center;justify-content:center;gap:8px}
+.dgm-input{grid-area:1/1;white-space:nowrap}
+.dgm-input span+span{color:var(--green)}
+.dgm-cells{grid-area:2/1;gap:6px}
+.dgm-cell{
+  position:relative;flex:0 1 33px;display:grid;place-items:center;height:31px;
+  color:var(--ink);background:var(--soft);border:1.5px solid var(--sub);border-radius:6px;
+  font:700 18px/1 var(--mono)
+}
+.dgm-cell::before,.dgm-cell::after{content:"";position:absolute;pointer-events:none}
+.dgm-cell b{font-weight:inherit;position:relative;z-index:1}
+.dgm-digits .dgm-cell{border-style:dashed;border-radius:2px}
+.dgm-odd .dgm-cell{border-radius:50% 50% 42% 42%;margin-top:4px}
+.dgm-odd .dgm-cell::before{width:13px;height:7px;border-radius:12px 12px 0 0;top:-7px;background:var(--sub)}
+.dgm-odd .dgm-cell::after{inset:6px 2px;background:radial-gradient(circle,currentColor 1.25px,transparent 1.6px) space;background-size:4px 8px;mask:linear-gradient(90deg,black 4px,transparent 4px,transparent calc(100% - 4px),black calc(100% - 4px))}
+.dgm-reverse .dgm-cell{margin-bottom:5px;border-radius:6px 6px 2px 2px;height:28px}
+.dgm-reverse .dgm-cell::before{bottom:-7px;width:19px;height:6px;background:radial-gradient(circle at 3px 3px,var(--sub) 3px,transparent 3px),radial-gradient(circle at 16px 3px,var(--sub) 3px,transparent 3px)}
+.dgm-reverse .dgm-cell+.dgm-cell::after{left:-8px;bottom:4px;width:7px;height:3px;background:var(--sub)}
+.dgm-palin .dgm-cell{border-radius:37%;height:29px}
+.dgm-palin .dgm-cell::before,.dgm-palin .dgm-cell::after{width:13px;height:4px;border-radius:2px;background:var(--sub)}
+.dgm-palin .dgm-cell::before{top:-5px}
+.dgm-palin .dgm-cell::after{bottom:-5px}
+.dgm-largest .dgm-cell{border-radius:50%;height:39px;flex-basis:26px}
+.dgm-cell.dgm-past{border-color:var(--border);color:var(--sub);background:var(--surface)}
+.dgm-cell.dgm-marked{background:var(--tint);color:var(--green);border:2px solid var(--green)}
+.dgm-cell.dgm-next{color:var(--blue);border-color:var(--blue);outline:1px solid var(--blue)}
+.dgm-cell.dgm-away{color:var(--amber);border:2px dashed var(--amber)}
+.dgm-cell.dgm-active{color:white;background:var(--button);border:2px solid var(--button)}
+.dgm-arrow{grid-area:1/2/3;font-size:21px;color:var(--green)}
+.dgm-value{
+  grid-area:1/3/3;display:grid;align-content:center;gap:4px;height:58px;
+  background:var(--soft);border:1.5px solid var(--border);border-radius:11px
+}
+.dgm-value b{font:700 19px/1 var(--mono);color:var(--ink)}
+.dgm-changed{background:var(--tint);color:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.dgm-changed b{color:inherit}
+.dgm-math{grid-area:3/1/4/-1}
+@container(max-width:390px){
+  .dgm{font-size:12px;grid-template-columns:minmax(0,156px) auto minmax(63px,74px)}
+  .dgm-value b{font-size:17px}
+  .dgm-cell{font-size:16px}
+}
+@container(max-width:240px){
+  .dgm{grid-template-columns:minmax(0,1fr) 0 58px}
+  .dgm-input{font-size:10px;gap:5px}
+  .dgm-arrow{display:none}
+  .dgm-cells{gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dgm-active b,.dgm-changed b{animation:dgm-read .23s ease-out}
+  .dgm-away b{animation:dgm-drop .25s ease-out}
+}
+@keyframes dgm-read{from{transform:scale(.78);opacity:.4}}
+@keyframes dgm-drop{from{transform:translateY(-4px)}}
+
 .patdg{
   display:flex;align-items:center;justify-content:center;gap:clamp(5px,2cqi,14px);
   min-height:84px;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums
@@ -2354,6 +2416,755 @@ function makePathLabs({article,program,constant,fixed}){
 }
 if(typeof module!=='undefined')module.exports=makePathLabs;
 
+const DigitNotes = {
+  digits: {
+    intro: 'How many stamps does Kit need for a parcel label? The number 1002 uses four stamps. Both zeros take a place on the label. We can count those places by taking one digit off the right end at a time.',
+    analogy: 'Imagine peeling the last stamp from 1002. The label now reads 100. Peel again to get 10, then 1. One last peel empties the label. Kit has removed four stamps.',
+    think: [
+      'Take a whole number n from 0 to 5000. Copy it into left and start count at 0.',
+      'If the original number is 0, the label has just one stamp. Return 1 now.',
+      'For a positive left, count its last digit by adding 1 to count. The value of that digit does not matter.',
+      'Divide left by 10 and keep the whole-number part. For example, 1002 becomes 100. The two zeros are still waiting to be counted.',
+      'Repeat until left reaches 0. Now it means the label is empty. Return count.'
+    ],
+    patterns: [
+      'If the question asks how many digits a whole number needs, count how many times you can remove a final digit.',
+      'If every digit counts equally, you can skip reading its value. One division removes one place.'
+    ],
+    mistakes: [
+      'A loop that runs only for positive values skips the input 0. Handle this single-digit label separately.',
+      'Adding another stamp when left reaches 0 overcounts positive inputs. The extra check is only for an original label of 0.'
+    ],
+    words: [
+      ['Digit', 'One symbol from 0 to 9. A number can have several digits.'],
+      ['Decimal', 'A way of writing numbers using ten digits. Each place to the left is worth ten times as much.'],
+      ['Leading zero', 'An extra zero written before the first nonzero digit. These numbers have no leading zeros.'],
+      ['O(d) time', 'The amount of work grows with the number of digits d. Each new digit needs one more pass.'],
+      ['O(1) extra space', 'A fixed number of variables is enough for short and long labels alike.'],
+      ['Counter', 'A variable that remembers how many times something happened. Here count records stamps.'],
+      ['Integer division', 'Java division of two int values drops the fractional part. For a positive number, dividing by 10 removes the last digit.'],
+      ['/=', 'Divide the saved value and store the result back. For these whole numbers, left /= 10 means left = left / 10.']
+    ],
+    exam: 'If n is 0, return 1. Otherwise copy n to left and initialise count to 0. While left is positive, increase count and divide left by 10 using integer division. Each pass removes one digit. For d digits this takes O(d) time and O(1) extra space because only a fixed number of variables is needed.',
+    viva: [
+      ['Could we count the characters on the label instead?', 'Yes. Converting n to text and reading its length works, including for 0. That creates a text copy with one character per digit. Division avoids the copy.'],
+      ['Why does 100 have three digits when two are zero?', 'The loop visits 100, 10 and 1. Both zero stamps are counted before the final 1.']
+    ],
+    quiz: [
+      ['How many stamps does the label 0 need?', ['0', '1', '10'], 1, 'The number zero is written with one digit. The special case returns 1.'],
+      ['After one integer division of 407 by 10, what is left?', ['40', '7', '4'], 0, 'Java drops the fractional part of 40.7. The zero in 40 still takes a place.'],
+      ['How many passes does the loop make for 5000?', ['1', '3', '4'], 2, 'The positive values are 5000, 500, 50 and 5. The next value is 0 and ends the loop.']
+    ],
+    pseudo: [
+      'Copy n into left and set count to 0.',
+      'If n is 0, return 1 immediately.',
+      'Check whether left is positive.',
+      'If yes, add 1 to count.',
+      'Divide left by 10, discard the fraction and repeat the check.',
+      'When no digits remain, return count.'
+    ],
+    bridge: [
+      ['the original parcel label', 'n'],
+      ['the part still on the parcel', 'left'],
+      ['tallying one stamp', 'count++'],
+      ['peeling off the rightmost stamp', 'left /= 10']
+    ]
+  },
+  odd: {
+    intro: 'Kit spots a line of ladybugs, each carrying one digit. How many carry odd digits? A number such as 312 is even, yet two of its digits, 3 and 1, are odd.',
+    analogy: 'Read the ladybugs in 3150 from the right. The 0 walks past. Give a point each to 5, 1 and 3. Kit has three points, even though the whole number ends in 0.',
+    think: [
+      'Copy n to left and set count to 0. We want a count of individual odd digits, including repeats.',
+      'For a positive left, find left % 10. This gives the last digit. For 247 it gives 7.',
+      'Divide that digit into pairs. A remainder of 1 means it is odd. Increase count only in that case.',
+      'Remove the digit using integer division by 10, whether it was odd or even. Test the next digit if left is still positive.',
+      'Return count. For n = 0 the loop is skipped and count stays 0, which is correct because zero is even.'
+    ],
+    patterns: [
+      'A request to count digits with a property needs two actions. Isolate one digit, then test it.',
+      'Words like “odd”, “even” or “pairs” suggest checking the remainder after division by 2.'
+    ],
+    mistakes: [
+      'Testing the original number only once tells you about its last digit. Keep removing digits to inspect the rest.',
+      'Moving the division inside the odd case makes the loop stick at an even digit. Remove one digit on every pass.'
+    ],
+    words: [
+      ['Odd digit', 'A digit that leaves one spare after making pairs. The odd digits are 1, 3, 5, 7 and 9.'],
+      ['Even digit', 'A digit divisible by 2 with no remainder. These digits are 0, 2, 4, 6 and 8.'],
+      ['Remainder', 'What is left after making complete groups. The Java operator % finds this number.'],
+      ['!=', 'A Java comparison meaning “is different from”. The test != 0 checks for a nonzero result.'],
+      ['Condition', 'A question with a true or false answer. Here it decides whether to count a ladybug.'],
+      ['O(d) time and O(1) extra space', 'Inspect each of the d digits once and reuse the same small set of variables.'],
+      ['Integer division', 'For these whole numbers, left /= 10 removes one digit from the right.']
+    ],
+    exam: 'Start count at 0 and inspect a copy of n. While the copy is positive, use % 10 to obtain its last digit. Increment count if that digit leaves a nonzero remainder after division by 2. Remove the digit with integer division by 10. The loop visits d digits in O(d) time and uses O(1) extra space.',
+    viva: [
+      ['Could Kit count the odd symbols in text?', 'Yes. Convert the number to text and check each character against 1, 3, 5, 7 and 9. The numeric method avoids storing the characters.'],
+      ['Does 111 contribute one odd digit or three?', 'Three. There are three different positions, and the digit at each position is odd.']
+    ],
+    quiz: [
+      ['How many odd digits are in 2041?', ['0', '2', '1'], 2, 'Only 1 is odd. The 2, 0 and 4 all leave no remainder when divided by 2.'],
+      ['What does the first % 10 do for 183?', ['Gives the digit 3', 'Gives 18', 'Counts all three digits'], 0, 'Eighteen groups of ten use 180. The remainder is 3, ready for the odd test.'],
+      ['Which action still happens after checking an even digit?', ['Increase count', 'Remove the digit', 'Return immediately'], 1, 'The count stays the same, but Kit must move on to check the next ladybug.']
+    ],
+    pseudo: [
+      'Set left to n and count to 0.',
+      'Check whether left is positive.',
+      'If yes, take the remainder of left divided by 10.',
+      'Add 1 to count only if that digit is odd.',
+      'Remove the last digit from left and repeat the check.',
+      'When left is 0, return count.'
+    ],
+    bridge: [
+      ['the ladybugs still waiting', 'left'],
+      ['the digit on the last ladybug', 'left % 10'],
+      ['testing whether that digit is odd', '(left % 10) % 2 != 0'],
+      ['one more odd digit spotted', 'count++'],
+      ['moving past the checked ladybug', 'left /= 10']
+    ]
+  },
+  reverse: {
+    intro: 'Kit takes coaches from the back of a number train and joins them to a new train. Move the last coach first, then the next one. The number on the new train reads backwards.',
+    analogy: 'Start with train 102. Coach 2 starts the new train. Attaching coach 0 makes 20, then coach 1 makes 201. The zero between the two coaches keeps its place.',
+    think: [
+      'Keep the original train in n. Copy it to left and start the reversed number rev at 0.',
+      'While left is positive, read the rear coach using left % 10.',
+      'Move every digit in rev one place left by multiplying by 10. Add the rear digit in the empty units place.',
+      'Remove the coach from left with integer division by 10. Repeat until left is 0.',
+      'Return rev as a number. For 1200 the successive values of rev are 0, 0, 2 and 21. Zeros at the front do not change a number’s value.'
+    ],
+    patterns: [
+      'To rebuild a number in reverse order, take digits from the right and attach them to the right of a new number.',
+      'If a task asks for an integer, leading zeros disappear. A task asking for an exact sequence of characters could keep them.'
+    ],
+    mistakes: [
+      'Adding the next digit without multiplying by 10 gives a sum. To join 3 to 4, calculate 4 × 10 + 3 = 43.',
+      'Skipping every zero breaks 102. Multiply by 10 on every pass, including when the digit being added is 0.'
+    ],
+    words: [
+      ['Integer', 'A whole number with no fractional part. In this exercise all inputs are between 0 and 5000.'],
+      ['Units place', 'The rightmost position in a whole number. In 42 it holds 2.'],
+      ['Remainder', 'What is left after division into whole groups. In Java left % 10 finds the units digit.'],
+      ['Append', 'Attach something at the end. Multiplying by 10 and adding a digit appends it to a decimal number.'],
+      ['Leading zero', 'A zero before the first nonzero digit. It adds no value to an integer.'],
+      ['O(d) time and O(1) extra space', 'A train of d digits takes one pass per digit. Two working numbers hold the changing values.'],
+      ['Integer division', 'Dividing two Java int values drops the fractional part. The update left /= 10 removes the rear digit.']
+    ],
+    exam: 'Copy n to left and set rev to 0. While left is positive, update rev to rev × 10 + left % 10. Remove the last digit of left using integer division by 10. Return rev. The multiplication makes room for each new digit. For d digits the time is O(d) and the extra space is O(1).',
+    viva: [
+      ['Can we reverse the digits as text?', 'Yes. Reverse the characters and convert the result back to a number to remove leading zeros. The arithmetic solution saves the memory for a copy of the digits.'],
+      ['Can a reversed answer be larger than 5000?', 'Yes. For example, 4999 becomes 9994. The limit applies to the input. Every reversed answer here fits in a Java int.']
+    ],
+    quiz: [
+      ['If rev is 32 and the next coach is 7, what is the new rev?', ['327', '39', '732'], 0, 'Move 32 one place left to make 320. Add 7 to get 327.'],
+      ['What integer comes back for 1200?', ['1200', '2100', '21'], 2, 'The two rear zeros are read first. They leave rev at 0 until 2 and then 1 arrive.'],
+      ['What is the reverse of 1002?', ['21', '2001', '2100'], 1, 'The values of rev are 2, 20, 200 and 2001. Both middle zeros matter.']
+    ],
+    pseudo: [
+      'Copy n to left and start rev at 0.',
+      'Check whether any positive part of left remains.',
+      'If yes, multiply rev by 10 and add the final digit of left.',
+      'Remove that digit from left and repeat the check.',
+      'When left reaches 0, return rev.'
+    ],
+    bridge: [
+      ['the remaining train', 'left'],
+      ['the coach at the rear', 'left % 10'],
+      ['the new train with that coach attached', 'rev = rev * 10 + left % 10'],
+      ['uncoupling the rear coach', 'left /= 10']
+    ]
+  },
+  palin: {
+    intro: 'A palindrome reads the same forwards and backwards. Kit lines up numbered lanterns by a lake. Compare the lanterns read from the left with their reflections read from the right. Does the order match?',
+    analogy: 'Stand by the lanterns 1, 2, 2, 1 and read from either end. Both readings give 1221. Change the last lantern to 3. Now one direction gives 1223 and the other gives 3221.',
+    think: [
+      'Keep n unchanged for the final comparison. Put a working copy in left and start rev at 0.',
+      'For a positive left, read the rightmost digit with left % 10.',
+      'Attach it to rev by multiplying rev by 10 and adding the digit. Remove the digit from left by dividing by 10.',
+      'For 1221 the reflection grows through 1, 12, 122 and 1221. Wait until every digit has been read.',
+      'Compare n with rev and return true if they match. For 0 the loop is skipped. Both values are 0, so it also passes.'
+    ],
+    patterns: [
+      'When a question mentions reading the same from either end, compare the original order with its reverse.',
+      'If the first and last digits match, keep checking. A middle pair can still disagree.'
+    ],
+    mistakes: [
+      'Dividing n itself by 10 loses the original value. Remove digits from left so n is available for the final comparison.',
+      'Comparing only the outer digits accepts 1231 by mistake. Its reverse is 1321, so the middle pair fails.'
+    ],
+    words: [
+      ['Palindrome', 'A sequence that is unchanged when read in reverse order. Both 7 and 1001 are palindromes.'],
+      ['Working copy', 'A separate value you can change while keeping the original available.'],
+      ['Remainder', 'For a whole number here, left % 10 gives the final digit.'],
+      ['Reverse', 'The number built by reading digits from the last to the first.'],
+      ['Equality test', 'The Java expression n == rev asks whether two numbers have the same value.'],
+      ['O(d) time and O(1) extra space', 'Building the reflection takes one step per digit. The number of variables stays fixed as the digit count d grows.'],
+      ['Boolean', 'A result that is either true or false. Here true means the two readings match.']
+    ],
+    exam: 'Preserve n and reverse a copy digit by digit. Each time, multiply rev by 10, add the final digit and remove that digit from the copy. Return whether n equals rev. Equal readings mean the number is a palindrome. This takes O(d) time for d digits and O(1) extra space.',
+    viva: [
+      ['Could Kit compare both ends directly?', 'Yes. Convert the number to text, compare the first and last characters and move inward until a mismatch or the middle. This can stop early, but the text copy takes space for d characters.'],
+      ['Can a positive number ending in zero pass?', 'No. Its reverse loses that zero at the front and has fewer digits. Zero itself passes because it contains just one digit.']
+    ],
+    quiz: [
+      ['Which number reads the same in both directions?', ['1201', '1221', '1122'], 1, 'Reversing 1221 gives 1221. The other two reverse to 1021 and 2211.'],
+      ['Which variable still holds the original number at the end?', ['left', 'rev', 'n'], 2, 'The loop changes left and builds rev. It leaves n untouched for the final check.'],
+      ['What does the method return for 1010?', ['false', 'true', '101'], 0, 'The reversed number is 101. Comparing 1010 with 101 gives false. The method returns the comparison.']
+    ],
+    pseudo: [
+      'Keep n, copy it to left and set rev to 0.',
+      'Check whether left is greater than 0.',
+      'If yes, attach the last digit of left to rev.',
+      'Divide left by 10, keep its whole part and go back to the check.',
+      'After all digits are read, return whether n equals rev.'
+    ],
+    bridge: [
+      ['the original lantern order', 'n'],
+      ['the lanterns still to read', 'left'],
+      ['building the reflected order', 'rev = rev * 10 + left % 10'],
+      ['checking whether the readings match', 'n == rev']
+    ]
+  },
+  largest: {
+    intro: 'Kit checks surfboards on the beach. Each board has one digit painted on it. To find the largest digit, Kit only needs to remember the highest label seen so far.',
+    analogy: 'Read the boards in 2842 from the right. First remember 2, then replace it with 4 and then 8. The last 2 cannot beat 8, so Kit keeps 8.',
+    think: [
+      'Copy n into left. Start best at 0 because every digit is at least 0.',
+      'If left is positive, use left % 10 to read the next surfboard label from the right.',
+      'Compare that digit with best. Keep the larger value. If they match, the saved number stays the same.',
+      'Remove the checked digit using integer division by 10. Repeat until left is 0.',
+      'Return best. When the input is 0 there is no loop pass. The initial 0 already gives the correct largest digit.'
+    ],
+    patterns: [
+      'When the task asks for the highest value, keep the best candidate and compare each new item with it.',
+      'When the items are digits of one number, separate a single digit with % 10 before comparing.'
+    ],
+    mistakes: [
+      'Comparing best with the whole remaining number can give an answer above 9. Compare with left % 10.',
+      'Replacing best on every pass can forget a larger digit. Use Math.max so the saved value can only stay the same or increase.'
+    ],
+    words: [
+      ['Maximum', 'The greatest value in a collection. Several boards may share that value.'],
+      ['Digit', 'A single decimal symbol from 0 to 9. The largest digit of 40 is 4.'],
+      ['Remainder', 'The amount left after forming equal groups. The remainder after dividing by 10 gives the final digit.'],
+      ['Math.max', 'A Java method that returns the larger of two numbers. For equal inputs it returns their common value.'],
+      ['Running maximum', 'The largest value seen up to the current step. The variable best holds it here.'],
+      ['O(d) time and O(1) extra space', 'For a positive input, checking d labels takes d comparisons and uses the same few variables throughout.'],
+      ['Integer division', 'Dividing a positive Java int by 10 and keeping the whole part removes its final digit.']
+    ],
+    exam: 'Start best at 0 and set left to n. While left is positive, replace best with the larger of best and left % 10, then remove the digit using integer division by 10. After each comparison best holds the largest digit inspected. Return best. The time is O(d) for d digits and the extra space is O(1).',
+    viva: [
+      ['Could Kit arrange the labels in order first?', 'Yes. Collecting and sorting the digits puts the largest at one end. One scan finds it directly and avoids storing a separate list.'],
+      ['Could Kit stop as soon as a 9 appears?', 'Yes. No decimal digit can beat 9. The displayed loop checks every digit so you can watch best stay at 9.']
+    ],
+    quiz: [
+      ['What is the largest digit of 4053?', ['4053', '4', '5'], 2, 'The digits from the right are 3, 5, 0 and 4. Nothing after 5 beats it.'],
+      ['If best is 7 and the next label is also 7, what happens?', ['best becomes 14', 'best stays 7', 'best becomes 0'], 1, 'Math.max chooses the larger value. Equal values both give the same 7.'],
+      ['Why is 0 a safe starting value?', ['No digit is below 0', 'Every number contains 0', '0 is the largest digit'], 0, 'All digits are between 0 and 9. The first larger digit replaces 0, and the input 0 is already handled.']
+    ],
+    pseudo: [
+      'Copy n to left and set best to 0.',
+      'Check whether left is positive.',
+      'If yes, keep the larger of best and the final digit of left.',
+      'Remove the final digit and check left again.',
+      'Once left is 0, return best.'
+    ],
+    bridge: [
+      ['the highest board number so far', 'best'],
+      ['the label being inspected', 'left % 10'],
+      ['keeping the higher label', 'best = Math.max(best, left % 10)'],
+      ['passing the checked board', 'left /= 10']
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports=DigitNotes;
+
+'use strict';
+function makeDigitLabs({article,program}){
+  const notes=typeof module!=='undefined'?require('./digit-notes.js'):DigitNotes;
+  const rules=[
+    ['digits','Count all Digits of a Number','count-all-digits-of-a-number','CountDigits',
+      'How many digits are written on the parcel label? Count every position, including a zero in the middle. The number 0 has one digit.',
+      'How many stamps are here?','Stamp count',
+      [[{n:4027},4,'The four stamps are 4, 0, 2 and 7.','Example'],[{n:0},1,'Zero is written with one digit.','Zero'],[{n:7},1,'A single nonzero digit takes one step.','Single'],[{n:5000},4,'The three zeros still take up places.','Maximum']],
+      'You can turn n into text and count its characters. Dividing by 10 instead removes one digit per step, so we can count them without making any text. Handle zero before the loop.'],
+    ['odd','Count number of odd digits in a number','count-number-of-odd-digits-in-a-number','OddDigits',
+      'Count the ladybugs carrying an odd digit. The odd digits are 1, 3, 5, 7 and 9. Count repeated ones separately.',
+      'Which spots have odd numbers?','Odd digits',
+      [[{n:1307},3,'The digits 1, 3 and 7 count. Zero is even.','Example'],[{n:0},0,'There is no odd digit in zero.','Zero'],[{n:2468},0,'All digits are even.','All even'],[{n:3333},4,'Each of the four 3s counts.','Repeated']],
+      'A first idea is to read a text copy one character at a time. We can inspect the last digit directly with % 10. Count it only when it leaves 1 after division by 2, then remove it from the number.'],
+    ['reverse','Reverse a number','reverse-a-number','ReverseNumber',
+      'Take the last coach each time and add it to the right end of a new train. Return the reversed number. Zeros at the beginning disappear.',
+      'Can we reverse this train?','Reversed number',
+      [[{n:1204},4021,'Take 4, 0, 2 and 1 in that order.','Example'],[{n:0},0,'The reverse of zero is zero.','Zero'],[{n:1200},21,'The two trailing zeros become leading zeros and disappear.','Ends in 00'],[{n:4099},9904,'An internal zero keeps its position value.','Middle zero']],
+      'One option is to copy the digits to text, reverse the text and convert back. Instead, grow a number one digit at a time. Multiplying by ten opens a new place on the right, ready for the digit.'],
+    ['palin','Palindrome Number','palindrome-number','Palindrome',
+      'A palindrome reads the same in both directions. Return true if the lantern number matches its reflection and false otherwise.',
+      'Will the reflection match?','Mirror check',
+      [[{n:1221},true,'Reading 1221 backwards gives the same number.','Example'],[{n:0},true,'Zero matches itself.','Zero'],[{n:120},false,'Reversing gives 21, which differs from 120.','Ends in 0'],[{n:101},true,'The middle zero stays in the middle.','Middle zero']],
+      'You could compare opposite ends of a text copy. Instead, reverse a working copy with arithmetic and keep the input unchanged for the comparison. For the allowed inputs, the reverse fits in a Java int.'],
+    ['largest','Return the Largest Digit in a Number','return-the-largest-digit-in-a-number','LargestDigit',
+      'Find the largest digit painted on any surfboard. Return that digit, even if it appears more than once.',
+      'Which board has the top digit?','Largest digit',
+      [[{n:3816},8,'Eight is larger than 3, 1 and 6.','Example'],[{n:0},0,'The only digit is 0.','Zero'],[{n:2992},9,'Both 9s tie for the largest value.','Tie'],[{n:5000},5,'Keep checking through all the zeros.','Maximum']],
+      'Saving all digits and sorting them puts the largest last, but that requires storage and extra comparisons. One running best digit is enough. After each check it is the largest seen so far.']
+  ];
+  return rules.map(([id,title,slug,java,task,opening,diagram,examples,idea])=>{
+    const count=id==='digits',odd=id==='odd',palin=id==='palin',largest=id==='largest';
+    const key=largest?'best':count||odd?'count':'rev';
+    const body=[],line={};
+    const add=(event,code,why)=>{line[event]=body.length+3;body.push([code,why])};
+    add('copy','int left = n; // Work on a copy','Store a copy in left. Keep n unchanged while we remove digits from left.');
+    add('init','int '+key+' = 0;',largest?'Digits cannot be negative. Zero is a safe starting candidate.':key==='rev'?'Begin with a reversed value of zero. We have not moved any digits yet.':'Begin at zero before counting any digits.');
+    if(count){
+      add('zero','if (n == 0) {','Zero would fail the loop test immediately. Handle the single written digit 0 here.');
+      add('special','  return 1;','Stop and report one digit for the number zero.');
+      add('close','}','Nonzero numbers continue below.');
+    }
+    add('check','while (left > 0) {','Repeat while a positive part of the original number remains. Test again after every division.');
+    if(odd)add('test','  if ((left % 10) % 2 != 0) {','The remainder left % 10 is the last digit. Its remainder after division by 2 is nonzero precisely for odd digits.');
+    if(odd||count)add('take',(odd?'    ':'  ')+'count++;',odd?'This digit is odd. Increase count by one.':'There is at least one digit left. Increase count by one before removing it.');
+    else if(largest)add('take','  best = Math.max(best, left % 10);','The larger of best and the last digit becomes the new best. If the two are equal, the value stays the same.');
+    else add('take','  rev = rev * 10 + left % 10;','Multiply the old reverse by 10 and add the last digit from left. This puts that digit on the right. For inputs up to 5000 the result stays below 10000.');
+    if(odd)add('after','  }','Rejoin the path taken for even digits. Both paths must shorten left.');
+    add('drop','  left /= 10; // Remove one digit','This is short for left = left / 10. Division of nonnegative integers discards the fractional part, dropping the last digit.');
+    add('loop','}','Repeat the while test with the shorter number.');
+    add('end',palin?'return n == rev;':'return '+key+';',palin?'Double equals compares two values. The result is true only if the original and the reverse match.':'Give back the final value of '+key+'.');
+    const primary=program('decimal',diagram,idea,
+      'O(d) time, where d is the number of decimal digits. Each pass removes one digit and does a fixed amount of work. Zero takes a single check.',
+      'O(1) extra space. The method only keeps a working number and one result, regardless of how many digits it reads.',
+      [java,palin?'boolean':'int','int n'],body,(v,record)=>{
+        v.left=null;v[key]=null;
+        let index=0,digit=null;
+        function step(event,phase,actor,speech,note,result){
+          record(line[event]??2,phase,actor,speech,note,v,result,{digit,index});
+        }
+        step('open','start','kit',opening,`Read ${v.n} as a whole number.`);
+        v.left=v.n;
+        step('copy','start','prof','Save the original.',`Copy ${v.n} into left.`);
+        v[key]=0;
+        step('init','start','pip','Start at zero.',`Set ${key} to 0 before reading any digits.`);
+        if(count){
+          step('zero','zero','pip','What if the label says 0?',`${v.n} == 0 is ${v.n===0}, so ${v.n?'continue to the loop':'use the special answer'}.`);
+          if(!v.n){
+            step('special','end','prof','Zero is one written digit.', 'Return 1 for the label 0.',1);
+            return;
+          }
+        }
+        for(;;){
+          digit=v.left?v.left%10:null;
+          step('check','check','kit','Anything left to read?',`${v.left} > 0 is ${v.left>0} — ${v.left?'take the rightmost digit':'stop the loop'}.`);
+          if(!v.left)break;
+          if(odd)step('test','test','pip',digit%2?'An odd visitor!':'That one is even.',`${digit} % 2 is ${digit%2}, so ${digit%2?'count this digit':'keep count unchanged'}.`);
+          if(count||odd){
+            if(count||digit%2){
+              v.count++;
+              step('take','take','kit',count?'One more stamp!':'Count this ladybug!',`Include ${digit} and increase count to ${v.count}.`);
+            }
+          }else if(largest){
+            const old=v.best;
+            v.best=Math.max(old,digit);
+            step('take','take','prof',digit>old?'A higher number!':'Keep the best number.',`Compare ${old} with ${digit} and keep ${v.best}.`);
+          }else{
+            const old=v.rev;
+            v.rev=old*10+digit;
+            step('take','take','kit',old===0&&digit===0?'A leading zero disappears.':palin?'Build the reflection.':'Join the next coach.',`${old} × 10 + ${digit} makes ${v.rev}.`);
+          }
+          const old=v.left;
+          v.left=Math.trunc(v.left/10);index++;
+          step('drop','drop','prof','Remove the digit we read.',`Divide ${old} by 10 and keep the whole part, ${v.left}.`);
+        }
+        const answer=palin?v.rev===v.n:v[key];
+        step('end','end','pip',palin?(answer?'They match!':'A different reflection!'):'Every digit checked.',
+          palin?`Return ${answer} because ${v.n} ${answer?'matches':'differs from'} ${v.rev}.`:`Return ${answer}, the final value of ${key}.`,answer);
+      });
+    const result=article(id,title,slug,task,diagram,[['n','Whole number',0,5000]],examples,[primary],title+' decimal maths remainder '+diagram);
+    return {...result,notes:notes[id],group:'Basic Maths',collection:'digits',guided:false,
+      level:id==='reverse'?'Medium':'Easy',url:'https://takeuforward.org/practice/dsa/'+slug};
+  });
+}
+if(typeof module!=='undefined')module.exports=makeDigitLabs;
+
+// Objects are keyed by their distance from the right edge. A dropped digit
+// keeps its identity when we go back, including repeated digits and zeroes.
+const DigitArt = (() => {
+  const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const at=(x,y,svg,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${svg}</g>`;
+  const prop=(key,svg)=>`<g data-fx="${key}">${svg}</g>`;
+  const text=(key,y=8,size=23,ink='#492938')=>`<text data-fx="${key}" y="${y}" font-size="${size}" fill="${ink}" font-weight="900" text-anchor="middle"/>`;
+  const sign=at(638,241,`<rect x="-72" y="-19" width="144" height="38" rx="16" fill="#273e56" stroke="#fff8d4" stroke-width="3"/>${text('counter',7,19,'#fff9da')}`);
+  const spark='<path class="spark" d="M0-12Q2-1 10 0Q2 1 0 12Q-2 1-10 0Q-2-1 0-12" fill="#fffcab" stroke="#ffc241" stroke-width="1.7"/>';
+  const shadow=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="9" fill="#372047" opacity=".19"/>`;
+  const glint=prop('glint',at(-25,-20,spark)+at(23,19,spark,.8));
+  const pip=()=>prop('pip',`<g class="pip">${Art.puppets.pip}</g>`);
+  const prof=()=>prop('prof',`<g transform="scale(-1 1)"><g class="prof">${Art.puppets.prof}</g></g>`);
+  const sky='<rect width="720" height="280" fill="url(#digit-sky)"/>';
+  const clouds=times(4,i=>at(i*184+45,36+i%2*24,'<path d="M-52 0Q-60-19-34-14Q-24-46-7-26Q16-51 32-19Q59-17 53 0Z" fill="#fffdec" opacity=".83"/>'));
+  const pointer=prop('pointer','<path d="M-12-9H12L0 4Z" fill="#fff4a1" stroke="#8f4e2d" stroke-width="2.6"/>');
+  const field=`${sky}${clouds}
+    <path d="M0 121Q87 57 178 110Q332 31 469 114Q579 35 720 107V280H0Z" fill="#68bba4"/>
+    <path d="M0 156Q147 89 310 143Q465 91 720 139V280H0Z" fill="#b6d972"/>`;
+  function kit(hat=''){
+    return prop('kit',`<g class="kit"><g stroke="#763720" stroke-width="4">
+      <path d="M-21 85Q-93 94-83 41Q-139 75-87 107L-33 110Z" fill="url(#fur)"/>
+      <path d="M-83 41Q-101 54-107 69L-96 65L-96 76L-79 61Z" stroke="none" fill="url(#cream)"/>
+      ${times(2,i=>at(i?32:-32,107,'<rect x="-20" y="-17" width="40" height="28" fill="#364860"/><rect x="-22" y="2" width="44" height="18" rx="8" fill="url(#cream)"/>'))}
+      </g>${Art.puppets.kit}
+      <g stroke="#773823" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        ${hat}
+        <path d="M-60 75Q-21 63-27 88Q-57 107-64 85Z" fill="url(#cream)"/>
+        ${at(46,75,prop('hand',`<path d="M-3-10L38-13V12H-3" fill="#179b83"/>
+          <path d="M34-10Q40-19 50-11Q72-12 63 8Q54 18 34 11Z" fill="url(#cream)"/>`))}
+      </g></g>`);
+  }
+
+  function parcels(){
+    const box=`<rect x="-47" y="-39" width="94" height="78" rx="5" fill="#dd8c57" stroke="#914934" stroke-width="3"/>
+      <rect x="-10" y="-37" width="20" height="74" fill="#f9c376"/><path d="M-46-12H46" stroke="#a55d40" stroke-width="2"/>`;
+    const cap=`<path d="M-52-43L-65-79Q0-94 63-77L54-43Z" fill="#297699"/>
+      <path d="M-60-50H58Q35-24 0-30Q-43-24-60-50" fill="#215576"/>
+      <rect x="-19" y="-74" width="38" height="22" fill="#fff0d8"/><path d="M-17-71L0-59L17-71" fill="none"/>`;
+    return `${sky}${times(8,i=>at(40+i*96,120,box+at(0,-81,box)))}
+      ${kit(cap)}${prof()}
+      <rect y="175" width="720" height="105" fill="#f3b56a"/>
+      <path d="M0 185H720M0 261H720" stroke="#ffe4a3" stroke-width="8"/>
+      <rect x="199" y="75" width="358" height="110" rx="11" fill="#aa513a" stroke="#764437" stroke-width="3"/>
+      <rect x="206" y="80" width="344" height="91" rx="8" fill="#ffefcf" stroke="#d38450" stroke-width="3"/>
+      ${times(2,j=>times(15,i=>at(218+i*22,j?165:87,`<path d="M-7 0L6-1" stroke="${i%2?'#d5504f':'#5583b7'}" stroke-width="5"/>`)))}
+      <rect x="199" y="193" width="358" height="70" rx="17" fill="#6b4044" stroke="#e08b44" stroke-width="5"/>
+      ${times(4,i=>at(252+i*84,228,'<rect x="-27" y="-27" width="54" height="54" rx="9" fill="#90585b"/>'))}
+      ${times(4,i=>prop('item'+i,`<rect x="-29" y="-28" width="58" height="56" rx="5" fill="#fffbd6" stroke="#764637" stroke-width="2"/>
+        <rect x="-25" y="-24" width="50" height="48" fill="${i%2?'#b2e0e4':'#fed58c'}" stroke="#a75a45" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <circle r="18.5" fill="#fff5d9"/>${text('num'+i,10,29)}`))}
+      ${pointer}${glint}${pip()}${sign}`;
+  }
+  function count({move,act,write},s) {
+    const {atIndex,index,active,take,done,zero,vars:v,answer}=s;
+    const collecting=take||zero&&done;
+    act(collecting?134:100,136,.7,collecting?-18:6);
+    move('prof',642,142,.67,active?-8:5);
+    move('pip',Math.max(337,atIndex(index)),44,.55,take?12:-8);
+    move('pointer',atIndex(index),90,1,0,active&&!take);
+    move('glint',252+index*84,228,1,0,collecting&&!zero);
+    for(let i=0;i<4;i++){
+      const picked=i<index||(take&&i===index)||zero&&done;
+      move('item'+i,picked?252+i*84:atIndex(i),picked?228:126,picked?.86:1,picked?i%2?-5:4:0,s.has(i));
+    }
+    const total=done?answer:v.count;
+    write('counter',total==null?'–':total+(total===1?' digit':' digits'));
+  }
+
+  function meadow(){
+    const leaf=`<path d="M-39 10Q-23-8 0 1Q28-9 40-1Q32 35 0 29Q-35 32-39 10Z" fill="#40905b" stroke="#326542" stroke-width="2"/>
+      <path d="M-27 11Q-2 17 26 9" stroke="#9dd567" stroke-width="4" fill="none"/>`;
+    const flower=`${times(7,i=>`<ellipse transform="rotate(${i*360/7})" cy="-24" rx="12" ry="17" fill="#fffadf"/>`)}
+      <circle r="22" fill="#ffc652"/>`;
+    return `${field}<path d="M0 201Q222 140 720 191V280H0Z" fill="#7ab358"/>
+      <path d="M0 240Q310 196 720 228V280H0Z" fill="#b1d562"/>
+      ${times(12,i=>at(i*67,254+(i*19)%22,flower,.36))}
+      ${shadow(101,238,68)}${shadow(638,209,55)}
+      ${kit('<path d="M-75-39Q-33-66 0-55Q34-66 75-39L55-26Q2-47-57-26Z" fill="#f7d26f"/><path d="M-56-49Q-5-103 56-49" fill="#ecaf4a"/>')}${prof()}
+      <path d="M184 155Q370 136 565 161" stroke="#327356" stroke-width="10" fill="none"/>
+      ${times(4,i=>at(252+i*84,216,flower))}
+      ${times(4,i=>prop('nest'+i,leaf))}
+      ${times(4,i=>prop('item'+i,`
+        <path d="M-3-25Q-22-51-22-32M3-25Q22-51 22-32" stroke="#37243e" stroke-width="3" fill="none"/>
+        <ellipse cy="-19" rx="18" ry="14" fill="#39293e"/>
+        ${times(2,j=>at(j?7:-7,-23,'<circle r="5" fill="white"/><circle r="2.7" fill="#2e1f2a"/>'))}
+        <ellipse cy="6" rx="30" ry="24" fill="#ec5241" stroke="#542733" stroke-width="3"/>
+        ${times(4,j=>at(j%2?21:-21,j>1?13:-1,'<circle r="4" fill="#321f36"/>'))}
+        <circle cy="6" r="16" fill="#fff6e5"/>${text('num'+i,14,24)}`))}
+      ${prop('lens','<path d="M-29 26L-63 57" stroke="#834135" stroke-width="11" stroke-linecap="round"/><circle r="40" fill="none" stroke="#e5fbfe" stroke-width="7"/><circle r="44" fill="none" stroke="#335267" stroke-width="3"/>')}
+      ${glint}${pip()}${sign}`;
+  }
+  function hunt({move,act,write},s){
+    const {index,active,take,done,vars:v,answer,atIndex}=s;
+    const test=s.phase==='test';
+    act(test?135:96,156,.64,test?-9:take?-46:43);
+    move('prof',642,159,.62,done?8:-4);
+    move('pip',test?525:404,55,.61,take?12:-9);
+    move('lens',atIndex(index),124,.93,0,test);
+    let found=0;
+    for(let i=0;i<4;i++){
+      const picked=(i<index||i===index&&take)&&s.values[i]%2===1;
+      const x=picked?252+found*84:atIndex(i);
+      const away=i<index&&!picked&&!s.zero;
+      move('nest'+i,atIndex(i),144,.98,0,s.has(i));
+      move('item'+i,x,picked?214:away?45:123,picked?.9:1,away?22:0,s.has(i)&&!away);
+      if(picked) found++;
+    }
+    move('glint',252+(found-1)*84,216,1,0,take);
+    const total=done?answer:v.count;
+    write('counter',total==null?'–':total+' odd');
+  }
+
+  function railway(){
+    const coach=i=>`<path d="M-37 13H37" stroke="#32435c" stroke-width="7"/>
+      <rect x="-30" y="-24" width="60" height="42" rx="5" fill="${['#ed8861','#4abeae','#eba93e','#9079be'][i]}" stroke="#384052" stroke-width="3"/>
+      <rect x="-23" y="-19" width="46" height="32" rx="6" fill="#fff8db"/>
+      <rect x="-33" y="-28" width="66" height="8" rx="4" fill="#27384e"/>
+      ${times(2,j=>at(j?18:-18,20,'<circle r="8" fill="#38445b"/><circle r="4" fill="#b6cbcf"/>'))}
+      ${text('num'+i,7,29)}`;
+    const track=`<rect x="118" y="-2" width="438" height="13" fill="#9b6749"/>
+      ${times(15,i=>at(126+i*30,0,'<rect width="9" height="14" fill="#70453c"/>'))}
+      <path d="M110 0H561" stroke="#455266" stroke-width="5" stroke-linecap="round"/>`;
+    const engine=`<path d="M-62 14V-9H-27V-32H9V16Z" fill="#ed6a49" stroke="#493744" stroke-width="3"/>
+      <path d="M-52-10V-25H-40V-10Z" fill="#35596e"/>
+      <rect x="-32" y="-35" width="45" height="8" rx="4" fill="#254657"/>
+      <rect x="-21" y="-23" width="23" height="19" rx="4" fill="#bdeef1"/>
+      ${times(2,i=>at(i?0:-46,18,'<circle r="11" fill="#33425a"/><circle r="6" fill="#ffce60"/>'))}`;
+    return `${field}<path d="M0 212Q330 144 720 212V280H0Z" fill="#e7bf7b"/>
+      ${at(0,150,track)}${at(0,237,track)}
+      ${at(215,122,engine)}${at(215,209,engine)}
+      ${shadow(638,210,58)}${prof()}
+      ${kit('<path d="M-54-38L-67-78Q0-94 67-78L54-38Z" fill="#30628a"/><path d="M-60-51H60Q34-22 0-31Q-32-22-60-51Z" fill="#ffd465"/><circle cy="-65" r="11" fill="#ffe28a"/>')}
+      ${times(4,i=>prop('item'+i,coach(i)))}
+      ${dropped()}${pointer}${glint}${pip()}${sign}`;
+  }
+  const dropped=()=>times(4,i=>prop('cross'+i,`<path d="M-17 16L17-16" stroke="#fffbeb" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-17 16L17-16" stroke="#bc354b" stroke-width="4" stroke-linecap="round"/>`));
+  function lake(){
+    const lantern=(key,mirror)=>`<path d="M0-25V-36" stroke="#fed36a" stroke-width="3"/>
+      <rect x="-11" y="-27" width="22" height="54" rx="4" fill="#e49838"/>
+      <rect x="-27" y="-22" width="54" height="44" rx="18" fill="${mirror?'#61d5db':'#f87749'}" stroke="#5a3443" stroke-width="2.7"/>
+      <ellipse rx="19" ry="21" fill="#fff3ac"/>${text(key,10,28)}`;
+    return `${sky}
+      <path d="M353 11Q349 49 391 41A25 25 0 1 1 353 11" fill="#fff9ce"/>
+      ${times(20,i=>at(19+i*111%703,9+i*63%111,spark,.25+i%5*.07))}
+      <path d="M0 115L128 53L216 132L400 59L494 121L630 69L720 118V280H0Z" fill="#68487a"/>
+      <rect y="153" width="720" height="127" fill="#31638b"/>
+      ${times(33,i=>at(15+i*83%708,169+i*53%106,'<path d="M-18 0H18" stroke="#9deaea" opacity=".36" stroke-width="3" stroke-linecap="round"/>'))}
+      <path d="M0 205H203V232H0ZM569 196H720V221H569Z" fill="#96534f" stroke="#773f38" stroke-width="4"/>
+      <path d="M177 79H566" stroke="#feb360" stroke-width="4"/>
+      ${kit('<path d="M-73-37L-4-91L74-37Q0-50-73-37" fill="#f8c25b"/>')}${prof()}
+      ${times(4,i=>prop('source'+i,lantern('old'+i,false))+prop('item'+i,lantern('num'+i,true)))}
+      ${times(4,i=>prop('match'+i,`<circle r="14" fill="currentColor" stroke="#fff6dc" stroke-width="2"/>${text('mark'+i,7,21,'#fffdf5')}`))}
+      ${dropped()}${pointer}${glint}${pip()}${sign}`;
+  }
+
+  // The objects arrive in right-to-left order. Only zeroes before the first
+  // nonzero digit go to the crossed-out area, never a zero inside the number.
+  function backwards({move,act,write,colour},s) {
+    const {index,active,take,done,zero,values,vars:v,answer}=s;
+    const mirror=s.id==='palin', top=mirror?114:122, bottom=mirror?202:209;
+    const first=zero?0:values.findIndex(d=>d!==0);
+    const used=zero&&done?1:index+Number(take);
+    const width=mirror?77:71;
+    const left=mirror?371-(values.length-1)*width/2:252;
+    const original=i=>left+(values.length-1-i)*width;
+    act(take?108:89,mirror?139:150,mirror?.53:.63,take?-20:40);
+    move('prof',640,mirror?149:160,.62,done?7:-5);
+    move('pip',done?547:445,47,.57,take?10:-9);
+    move('pointer',original(index),top-35,1,0,active&&!take);
+    move('glint',left+(index-first)*width,bottom,.95,0,take&&index>=first);
+    const result=String(v.rev??'');
+    for(let i=0;i<4;i++){
+      const read=i<used, hiddenZero=read&&i<first;
+      const x=hiddenZero?244+45*i:read?left+width*(i-first):original(i);
+      const y=hiddenZero?258:read?bottom:top;
+      move('item'+i,x,y,hiddenZero?.51:1,0,s.has(i)&&(!mirror||read));
+      move('cross'+i,x,y,.72,0,hiddenZero);
+      if(mirror) {
+        const k=values.length-1-i;
+        const same=String(values[i])===result[k];
+        move('source'+i,original(i),top,1,0,s.has(i));
+        write('old'+i,values[i]??'');
+        move('match'+i,original(i),157,1,0,s.has(i)&&done);
+        colour('match'+i,same?'#158268':'#b52a45');
+        write('mark'+i,same?'✓':'×');
+      }
+    }
+    write('counter',mirror&&done?(answer?'Match':'Different'):v.rev==null?'–':'rev '+v.rev);
+  }
+
+  function beach(){
+    const umbrella=`<path d="M0 0V144" stroke="#7a5133" stroke-width="7"/>
+      <path d="M-110 0Q-88-64 0-61Q82-61 110 0Z" fill="#e65f4b"/>
+      <path d="M-68 0Q-52-58 0-61Q-19-31-18 0ZM18 0Q15-38 0-61Q51-55 68 0Z" fill="#fff5d5"/>`;
+    return `${sky}${clouds}<circle cx="387" cy="62" r="42" fill="#fff1a6"/>
+      <rect y="112" width="720" height="168" fill="#37bacc"/>
+      <path d="M0 146Q98 204 273 162Q508 118 720 175V280H0Z" fill="#b1f4e7"/>
+      <path d="M0 166Q97 216 268 177Q535 141 720 189V280H0Z" fill="#ffe3a4" stroke="white" stroke-width="6"/>
+      ${at(78,112,umbrella,.76)}${at(675,93,umbrella,.75)}
+      ${shadow(104,240,69)}${shadow(638,208,54)}
+      ${kit('<path d="M-61-5Q0-19 61-5M-52-12L-66-27M52-12L66-27" stroke-width="7" fill="none"/><path d="M-56-11L-10-9Q-21 30-51 6ZM56-11L10-9Q21 30 51 6Z" fill="#286077"/><path d="M-40-5L-45 1M40-5L35 1" stroke="#b6f9ee"/>')}${prof()}
+      <path d="M434 252H558L544 228H448Z" fill="#e7a144" stroke="#955331" stroke-width="3"/>
+      ${prop('crown','<path d="M-26 0L-30-23L-12-13L0-32L12-13L30-23L26 0Z" fill="#ffdd47" stroke="#9f542a" stroke-width="3"/>')}
+      ${times(4,i=>prop('item'+i,`<path d="M0-51Q35-32 23 44L0 50L-23 44Q-35-32 0-51Z" fill="${['#fc7a51','#38bda6','#f8c541','#a580d4'][i]}" stroke="#694036" stroke-width="3"/>
+        <path d="M0-44V45" stroke="#fff4d0" stroke-width="6"/><circle r="19" fill="#fff9d1"/>${text('num'+i,10,29)}`))}
+      ${pointer}${glint}${pip()}${sign}`;
+  }
+  function surf({move,act,write},s) {
+    const {values,index,active,take,done,vars:v,atIndex}=s;
+    const used=s.zero&&done?1:index+Number(take);
+    const winner=values.findIndex((value,i)=>i<used&&value===v.best);
+    act(take?124:97,157,.65,take?-28:34);
+    move('prof',640,160,.63,take?9:-7);
+    move('pip',461,45,.54,take?12:-8);
+    move('pointer',atIndex(index),75,1,0,active&&!take);
+    move('crown',496,151,.84,0,winner>=0);
+    move('glint',496,191,1.31,0,done||take&&winner===index);
+    for(let i=0;i<4;i++){
+      const selected=i===winner, behind=i<used&&!selected;
+      move('item'+i,selected?496:behind?210+43*i:atIndex(i),selected?196:behind?226:136,
+        selected?.92:behind?.54:1,selected?0:behind?-9:i%2?6:-5,s.has(i));
+    }
+    write('counter',v.best==null?'–':'Best '+v.best);
+  }
+
+  const scenes={digits:parcels,odd:meadow,reverse:railway,palin:lake,largest:beach};
+  const render={digits:count,odd:hunt,reverse:backwards,palin:backwards,largest:surf};
+  function scene(id) {
+    const [top,bottom]=id==='palin'?['#2e265b','#ee927b']:id==='digits'?['#ffdc93','#ce8f66']:['#86d5f0','#fff7d1'];
+    return `<svg class="digitScene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="digit-sky" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+      <style>
+        .digitScene [data-fx]{transform-box:view-box;transform-origin:0 0}
+        .digitScene[data-face="joy"] .kit .joy,.digitScene[data-face="think"] .kit .hmm{opacity:1}
+        .digitScene[data-face="joy"] .kit .blink,.digitScene[data-face="think"] .kit .smile{visibility:hidden}
+        .digitScene[data-face="think"] .kit .head{transform:rotate(-6deg)}
+        .digitScene[data-face="joy"] .kit .head{transform:rotate(4deg) translateY(-3px)}
+        @media (prefers-reduced-motion:no-preference) {
+          .digitScene[data-motion="on"] [data-fx]{transition:transform .45s cubic-bezier(.22,.67,.28,1),opacity .3s ease}
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .digitScene *{animation:none!important;transition:none!important}
+        }
+      </style>
+      ${scenes[id]()}
+    </svg>`;
+  }
+  function update(root,id,frame,prior){
+    const svg=root.querySelector('.digitScene');
+    const get=name=>root.querySelector(`[data-fx="${name}"]`);
+    const write=(name,value)=>{get(name).textContent=value;};
+    const colour=(name,value)=>{get(name).style.color=value;};
+    function move(name,x,y,k=1,turn=0,visible=true) {
+      const node=get(name);
+      node.style.transform=`translate(${x}px,${y}px) rotate(${turn}deg) scale(${k})`;
+      node.style.opacity=visible?'1':'0';
+    }
+    function act(x,y,k,hand) {
+      move('kit',x,y,k);
+      move('hand',0,0,1,hand);
+    }
+    const {vars,index,phase,result:answer}=frame;
+    const values=Array.from(String(vars.n),Number).reverse();
+    const has=i=>i>=0&&i<values.length;
+    const atIndex=i=>(id==='largest'?321:378)+((values.length-1)/2-i)*(id==='largest'?68:84);
+    const take=phase==='take', done=phase==='end', active=has(index)&&['check','test','take'].includes(phase);
+    svg.setAttribute('data-face',done?'joy':phase==='check'||phase==='test'?'think':'');
+    svg.setAttribute('data-motion',prior?'on':'off');
+    for(let i=0;i<4;i++) write('num'+i,values[i]??'');
+    render[id]({act,move,write,colour},{id,values,vars,index,phase,answer,take,done,active,atIndex,has,zero:vars.n===0});
+  }
+  return {scene,update};
+})();
+
+'use strict';
+
+const DigitDiagrams = (() => {
+  const stories = {
+    digits:{item:'stamp',scene:'parcel label',key:'count',begin:'starting the stamp count at zero'},
+    odd:{item:'ladybug',scene:'line of ladybugs',key:'count',begin:'starting with no odd numbers counted'},
+    reverse:{item:'coach',scene:'numbered train',key:'rev',begin:'starting the new train with a value of zero'},
+    palin:{item:'lantern',scene:'row of lanterns by the lake',key:'rev',begin:'starting the reflection at zero'},
+    largest:{item:'surfboard',scene:'surfboards on the beach',key:'best',begin:'starting the beach record at zero'}
+  };
+  const safe = value => escapeHTML(String(value));
+  const plural = (n,thing) => `${n} ${thing}${n===1?'':'s'}`;
+
+  // A frame already contains the result of its Java line. At drop the
+  // removed digit belongs to the previous position, even on reverse playback.
+  function explain(id,frame){
+    const {vars:v,digit:d,index,phase,line,result}=frame;
+    const {key,item,scene,begin}=stories[id];
+    switch(phase){
+      case 'start':
+        if(line===2)return ['Read from the right',`reading the ${scene}`];
+        if(line===3)return [`left starts at ${v.left}`,`copying ${v.n} so Kit can keep the original number`];
+        return [`${key} starts at ${v[key]}`,begin];
+      case 'zero':
+        return [`${v.n} == 0 → ${v.n===0}`,'checking for a parcel labelled with just one zero'];
+      case 'check':
+        return [`${v.left} > 0 → ${v.left>0}`,`checking whether another ${item} needs a turn`];
+      case 'test':
+        return [`${v.left} % 10 = ${d} · ${d%2?'odd':'even'}`,
+          `checking the last ladybug’s number, ${d}, to see if it is odd`];
+      case 'take':
+        if(key==='count'){
+          return [`${v.count-1} + 1 = ${v.count}`,
+            id==='digits' ? `counting the stamp marked ${d}` : `counting the ladybug with the odd number ${d}`];
+        }
+        if(key==='rev'){
+          const previous=Math.trunc(v.rev/10);
+          const story=id==='reverse' ? `adding coach ${d} to the new train` : `adding lantern ${d} to the reflection`;
+          return [`${previous} × 10 + ${d} = ${v.rev}`,
+            v.rev===0 ? `${story} while its number stays zero` : story];
+        }
+        // The processed suffix holds all the surfboards seen before this one.
+        const oldBest=Math.max(0,...String(v.n).slice(String(v.n).length-index).split('').map(Number));
+        return [`max(${oldBest}, ${d}) = ${v.best}`,
+          `comparing surfboard ${d} with the previous record of ${oldBest}`];
+      case 'drop':
+        return [`${v.left*10+d} ÷ 10 → ${v.left}`,`setting aside the ${item} marked ${d} on the right`];
+      case 'end':
+        if(id==='digits' && v.n===0)return ['0 has one digit','counting the single zero on the label'];
+        if(id==='palin')return [`${v.n} == ${v.rev} → ${result}`,'checking whether the lanterns and their reflection read the same'];
+        if(id==='reverse')return [v.n>0 && v.n%10===0 ? 'No zeros before the first digit' : `Reversed number · ${v.rev}`,
+          `reading the new train’s number, ${v.rev}`];
+        if(id==='largest')return [`Largest digit · ${v.best}`,`reporting the highest surfboard number, ${v.best}`];
+        return [plural(v.count,id==='odd'?'odd digit':'digit'),
+          `reporting ${plural(v.count,id==='odd'?'odd ladybug number':'stamp')}`];
+    }
+  }
+
+  function draw(lab,method,frame){
+    const {id}=lab;
+    const {key}=stories[id];
+    const {vars:v,index,phase,line,result}=frame;
+    const original=String(v.n);
+    const end=phase==='end', dropping=phase==='drop', taking=phase==='take';
+    const cursor=original.length-1-index+Number(dropping);
+    const [math]=explain(id,frame);
+    const compare=end && id==='palin';
+    const cells=Array.from(original,(digit,i)=>{
+      const value=Number(digit);
+      const passed=i>=original.length-index;
+      const current=i===cursor;
+      const processed=passed || (taking && current);
+      const mark=(id==='odd' && processed && value%2===1) ||
+        (id==='largest' && (processed || end) && value===v.best);
+      const classes=['dgm-cell'];
+      if(passed && !compare)classes.push('dgm-past');
+      if(mark)classes.push('dgm-marked');
+      if(current && phase==='check' && v.left>0)classes.push('dgm-next');
+      if(current && (taking || phase==='test' || (phase==='zero' && v.n===0)))classes.push('dgm-active');
+      if(current && dropping)classes.push('dgm-away');
+      return `<span class="${classes.join(' ')}"><b>${digit}</b></span>`;
+    }).join('');
+    const zeroAnswer=end && id==='digits' && v.n===0;
+    const title=zeroAnswer?'answer':key;
+    const value=zeroAnswer?result:v[key];
+    const active=taking || end || (phase==='start' && line===4);
+    const label=`Original number ${v.n}. Left is ${v.left ?? 'not set yet'}. ${title} is ${value ?? 'not set yet'}. ${math}.`;
+    return `<div class="dgm dgm-${id}" role="img" aria-label="${safe(label)}">
+      <div class="dgm-input"><span>n = ${v.n}</span><span>left = ${v.left ?? '—'}</span></div>
+      <div class="dgm-cells">${cells}</div>
+      <span class="dgm-arrow">${compare ? result?'=':'≠' : '→'}</span>
+      <div class="dgm-value${active?' dgm-changed':''}">${title}<b>${value ?? '—'}</b></div>
+      <span class="dgm-math">${safe(math)}</span>
+    </div>`;
+  }
+
+  function bridge(lab,method,frame){
+    const [,story]=explain(lab.id,frame);
+    const java=method.lines[frame.line-1].code.trim();
+    return `In the story this was ${safe(story)}, in the code it is <code>${safe(java)}</code>.`;
+  }
+  return {draw,bridge};
+})();
+
 'use strict';
 // A guided exercise belongs to a sheet article. Its input limits keep each
 // object count small enough to draw and let us verify the entire input space.
@@ -2371,8 +3182,8 @@ const CourseLabs=(()=>{
     ].map(([code,why])=>({code,why}));
     function trace(input){
       const frames=[];
-      function record(line,phase,actor,speech,note,vars,result){
-        frames.push({line,phase,actor,speech,note,vars:{...vars},result});
+      function record(line,phase,actor,speech,note,vars,result,details={}){
+        frames.push({line,phase,actor,speech,note,vars:{...vars},result,...details});
       }
       run({...input},record);
       return frames;
@@ -2391,6 +3202,8 @@ const CourseLabs=(()=>{
       const text=String(data[key]).trim();
       if(!/^-?\d+$/.test(text)||Number(text)<min||Number(text)>max)
         throw Error(label+' needs a whole number from '+min+' to '+max+'.');
+      if(lab.collection==='digits'&&!/^(0|[1-9]\d*)$/.test(text))
+        throw Error('Write the number without leading zeros. Use 0 for zero.');
       values[key]=Number(text);
     }
     return values;
@@ -2552,6 +3365,8 @@ const CourseLabs=(()=>{
   ];
   const makePath=typeof module!=='undefined'?require('./path-labs.js'):makePathLabs;
   labs.push(...makePath({article,program,constant,fixed}));
+  const makeDigits=typeof module!=='undefined'?require('./digit-labs.js'):makeDigitLabs;
+  labs.push(...makeDigits({article,program}));
   return {labs,parse};
 })();
 if(typeof module!=='undefined')module.exports=CourseLabs;
@@ -3642,7 +4457,7 @@ const PatternNotes = {
       ['Ring', 'One square layer of tiles around the centre.'],
       ['Math.abs', 'Java gives the distance of a number from zero. Both −3 and 3 give 3.'],
       ['Math.max', 'A Java method that selects the larger of two values. If they match, it returns that value.'],
-      ['Separator', 'The space between two tiles in the printed output. The first number on a line needs no separator before it.']
+      ['Separator', 'The space between two tile numbers. In col == 1 ? "" : " ", Java chooses empty text for the first column and one space for later columns.']
     ],
     exam: 'Use a square of side 2 × n − 1 with centre (n, n). Find the absolute differences between each position and the centre along the two directions. Print 1 plus the larger difference. This labels the centre 1 and the outer ring n. Separate values by spaces and end each row with a line break.',
     viva: [
@@ -3652,7 +4467,7 @@ const PatternNotes = {
     quiz: [
       ['For n = 3, how many numbers are in each row?', ['5', '3', '6'], 0, 'There are two tiles to the left, one centre tile and two to the right.'],
       ['For n = 4, what number goes at row 2, column 5?', ['2', '3', '4'], 1, 'The distances from (4, 4) are 2 and 1. The larger is 2. Add 1 to get 3.'],
-      ['Which operation gives the distance to the correct square ring?', ['Add both distances', 'Take the smaller distance', 'Take the larger distance'], 2, 'A square extends the same amount on both axes. The larger distance is the smallest reach that covers the tile.']
+      ['Which operation gives the distance to the correct square ring?', ['Add both distances', 'Take the smaller distance', 'Take the larger distance'], 2, 'A square reaches just as far sideways as it does upwards. Use the larger distance to cover both directions.']
     ],
     pseudo: [
       'Read n and work out the side length 2 × n − 1.',
@@ -7140,7 +7955,7 @@ const searchSource={
 const sheet=buildSheet(SheetData,[...CourseLabs.labs,...Patterns,searchSource]);
 const library=sheet.filter(l=>l.playable),searchLesson=library.find(l=>l.id==='search'),savedRuns=new Map();
 let current=searchLesson,lab=null,values={},prefs={done:[],save:[],dark:false};
-const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams}};
+const visuals={fundamentals:{art:FundamentalArt,diagrams:Diagrams},path:{art:PathArt,diagrams:PathDiagrams},pattern:{art:PatternArt,diagrams:PatternDiagrams},digits:{art:DigitArt,diagrams:DigitDiagrams}};
 const visual=()=>visuals[lab.collection||'fundamentals'];
 const selectedMethod=()=>lab.methods.find(m=>m.id===method);
 const javaLines=()=>lab?selectedMethod().lines.map(l=>l.code):Search.lines[method];

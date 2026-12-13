@@ -15,7 +15,12 @@ const answers={
   path:({n})=>(n&1)===0,
   cpp:({body,arms})=>body+arms,
   java:({seeds,more})=>seeds+more,
-  python:({cookies,friends})=>cookies-Math.floor(cookies/friends)*friends
+  python:({cookies,friends})=>cookies-Math.floor(cookies/friends)*friends,
+  digits:({n})=>String(n).length,
+  odd:({n})=>[...String(n)].filter(ch=>'13579'.includes(ch)).length,
+  reverse:({n})=>Number([...String(n)].reverse().join('')),
+  palin:({n})=>String(n)===[...String(n)].reverse().join(''),
+  largest:({n})=>Math.max(...String(n).split('').map(Number))
 };
 function cases(lab){
   return lab.fields.reduce((rows,[key,,min,max])=>rows.flatMap(row=>
@@ -25,6 +30,7 @@ test('custom input never silently rounds or treats an empty field as zero',()=>{
   for(const lab of labs){
     const start=lab.examples[0].values;
     assert.deepEqual(parse(lab,start),start);
+    if(lab.collection==='digits')assert.throws(()=>parse(lab,{n:'0012'}));
     for(const [key,,min,max] of lab.fields)
       for(const bad of [min-1,max+1,'1.5','1e1','',null,'0x1','1 apples'])
         assert.throws(()=>parse(lab,{...start,[key]:bad}));
@@ -67,11 +73,13 @@ test('compile exact Java and compare every variable, line and output on every al
     const source=m.lines.map(l=>l.code).join('\n');
     const className=source.match(/class (\w+)/)[1];
     programs.push(source,instrument(m,inputs,vars));
+    const numeric=lab.collection==='digits';
+    if(numeric)calls.push('for(int n=0;n<=5000;n++){log.append("out ").append('+className+'.solve(n)).append("\\n");log.append("out "+Trace'+className+'.solve(n)+"\\n");}');
     for(const data of cases(lab)){
       const frames=m.trace(data), want=answers[lab.id](data);
       const call=className+'.solve('+inputs.map(k=>data[k]).join(',')+')';
       assert.equal(frames.at(-1).result,want,call);
-      calls.push('System.out.println("out "+'+call+');System.out.println("out "+Trace'+call+');');
+      if(!numeric)calls.push('log.append("out "+'+call+'+"\\n");log.append("out "+Trace'+call+'+"\\n");');
       expected.push('out '+want);
       for(const [i,f] of frames.entries()){
         assert.equal(f.result!==undefined,i===frames.length-1);
@@ -85,9 +93,9 @@ test('compile exact Java and compare every variable, line and output on every al
   fs.mkdirSync('.tools',{recursive:true});
   const dir=fs.mkdtempSync(path.resolve('.tools','java-'));
   const file=path.join(dir,'Runner.java');
-  fs.writeFileSync(file,programs.join('\n')+'\nclass Runner { static boolean step(int line,Object... values){System.out.print(line);for(Object v:values) System.out.print(" "+v); System.out.println();return true;} public static void main(String[] args){\n'+calls.join('\n')+'\n}}');
+  fs.writeFileSync(file,programs.join('\n')+'\nclass Runner { static StringBuilder log=new StringBuilder();static boolean step(int line,Object... values){log.append(line);for(Object v:values)log.append(" ").append(v);log.append("\\n");return true;} public static void main(String[] args){\n'+calls.join('\n')+'\nSystem.out.print(log);}}');
   execFileSync('javac',['-encoding','UTF-8',file],{cwd:dir});
-  const got=execFileSync('java',['-cp',dir,'Runner'],{encoding:'utf8'}).trim().split(/\r?\n/);
+  const got=execFileSync('java',['-cp',dir,'Runner'],{encoding:'utf8',maxBuffer:40e6}).trim().split(/\r?\n/);
   assert.equal(got.length,expected.length);
   got.forEach((line,i)=>assert.equal(line,expected[i],'Java output at event '+i));
 });
